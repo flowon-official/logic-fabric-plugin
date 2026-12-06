@@ -11,10 +11,17 @@ folder remembers its module in `.logic-fabric.json` at its root. What the user g
    `server` (the Logic Fabric Server's address) and its `module`. Then call `ListModules`: the modules the user may
    work on, each with its `url` (the Server's address, then `/mcp/authoring/modules/<module>`).
    - If the `logicfabric` server lists no tools, or says it needs authentication, the user isn't signed in. They sign
-     in themselves, in their browser: in Claude Code, `/mcp`, select `logicfabric`, then Authenticate; in Codex,
-     `codex mcp login logicfabric` in their own terminal; in GitHub Copilot, the client asks when it starts the
-     server (`/mcp` in the Copilot CLI shows its state). Never sign in for them, and never ask for a token or a
-     password. When they say it is done, call `ListModules` again.
+     in themselves, in their browser: in Claude Code, `/mcp`, select `logicfabric`, then Authenticate; in the Claude
+     desktop app, the sign-in it offers for the session's `logicfabric` server, or, if that doesn't take, `claude` in
+     a terminal and `/mcp` there (the app and Claude Code keep one sign-in); in Codex, `codex mcp login logicfabric`
+     in their own terminal; in GitHub Copilot, the client asks when it starts the server (`/mcp` in the Copilot CLI
+     shows its state). Never sign in for them, and never ask for a token or a password.
+   - When they say it is done, call `ListModules` again: the sign-in took only if the `logicfabric` server's own
+     `ListModules` answers. Don't take their word, or a button they picked, for it. If its tools still aren't there,
+     say the sign-in didn't take (a new session loads a server signed in since it started) and stop.
+   - Work only with the `logicfabric` server's tools. Another MCP server that reaches the same Logic Fabric Server - a
+     "Logic Fabric" connector added in claude.ai, say - is not the plugin's: it signs in apart, and the plugin's
+     agents can't use it. Never go on with it instead; say the plugin's server isn't signed in.
    - If it can't be reached, or the address is wrong: the Server's address is the plugin's own setting. In Claude
      Code, `/plugin`, Logic Fabric, and its `server_url` option (`https://<the Server>/mcp/authoring`); in Codex and
      Copilot, the `setup` skill writes it into the repository. Then the server is reconnected (`/mcp` in Claude
@@ -37,10 +44,12 @@ folder remembers its module in `.logic-fabric.json` at its root. What the user g
    ```
 
    It holds no secret. Committed, it gives everyone who works in the repository the same module, each signed in as
-   themselves.
+   themselves. A folder the client made for this session alone (the Claude desktop app's session with no folder
+   chosen works in one under `scratch-workspaces`) is gone with the session, and the choice with it: say so, and
+   suggest opening the project's folder and choosing there.
 5. Tell the user, in one or two lines, which Server and module the folder now works on, and that the next session
-   here starts there. Then offer the next step as a choice in your question tool: where the module's changes stand
-   (`/logic-fabric:status`), or a new change (`/logic-fabric:start`).
+   in this folder starts there. Then offer the next step as a choice in your question tool: where the module's
+   changes stand (`/logic-fabric:status`), or a new change (`/logic-fabric:start`).
 
 A change belongs to its module on its Server. After choosing another module, the active change of the one before
 isn't this one's: read the state again (`ListChanges`, `GetChange`, with the new module) before going on with

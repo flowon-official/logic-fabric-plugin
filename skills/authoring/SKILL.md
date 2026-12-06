@@ -203,7 +203,9 @@ every call, and give it to every agent you hand work to. `ListModules` lists the
 that isn't there; a call that changes a module the user may only read is refused too.
 
 If the server lists no tools, or says it needs authentication, the user isn't signed in: they sign in themselves, in
-their browser (`/logic-fabric:server` says how in each client); never sign in for them. If the folder names no
+their browser (`/logic-fabric:server` says how in each client); never sign in for them, and never go on with another
+MCP server that reaches the same Logic Fabric Server (a "Logic Fabric" connector added in claude.ai, say): it signs
+in apart, and the plugin's agents can't use its tools. If the folder names no
 module, ask which with `/logic-fabric:server` before anything else: don't guess one. If it lists the module tools
 but none of the change tools, this Server keeps no changes: say so, and that the workflow needs a Server that does.
 If a sign-in that may only read lists only the tools that read, among them `ListChanges`, `GetChange` and
