@@ -6,7 +6,7 @@ source, check it, and release it to the `flowon` marketplace,
 [flowon-official/ai-plugins](https://github.com/flowon-official/ai-plugins). The repository is the plugin: everything in
 it is installed.
 
-The plugin is text for an agent, and one launcher. The Logic Fabric Server keeps a change (its documents, tasks,
+The plugin is text for an agent, and the address of one MCP server. The Logic Fabric Server keeps a change (its documents, tasks,
 tests and decisions) and holds the workflow: it refuses what a stage doesn't allow, and takes a decision only from a
 person in the Console. So the plugin has no hooks, keeps no state and checks nothing on the user's machine. Keep it
 that way: a rule the plugin should hold is a rule for the Server to hold, for every client.
@@ -19,7 +19,7 @@ that way: a rule the plugin should hold is a rule for the Server to hold, for ev
 .codex-plugin/plugin.json     Codex's manifest (generated)
 .github/plugin/plugin.json    Copilot's manifest (generated)
 .github/workflows/            CI on pull requests; release on main (plugin-tools' workflows)
-.mcp.json                     the logicfabric server for Claude Code: scripts/mcp.mjs
+.mcp.json                     the logicfabric server for Claude Code: the Server's /mcp/authoring, over HTTP
 README.md                     the plugin's documentation, for its users
 CHANGELOG.md                  one entry per release: the release notes
 skills/                       authoring (the workflow, the change and its tools, the rules, the documents' templates),
@@ -29,9 +29,8 @@ commands/                     one per stage (start, spec, plan, build, review, a
                               server (which Logic Fabric Server and module the folder works on)
 agents/                       explorer, reviewer, security-reviewer (they only read), documenter
 ports/                        Codex and Copilot: command skills and agents (generated); config.json and
-                              skills/setup/ (configures lf mcp for Codex or Copilot) are hand-written
-scripts/                      mcp.mjs (starts lf mcp for the session's folder); document.mjs (the document command's
-                              Word and PDF) and bpmn.mjs (its process diagrams)
+                              skills/setup/ (writes the server's address for Codex or Copilot) are hand-written
+scripts/                      document.mjs (the document command's Word and PDF) and bpmn.mjs (its process diagrams)
 tests/                        node --test: the launcher, the templates as the Server reads them, what the text names
                               against what the Server has, the document's formats and diagrams
 ```
@@ -67,14 +66,14 @@ change can break. The workflow is specified in the platform's `docs/module-chang
   (`AuthoringToolCatalog.IsReadOnlyTool`). The Server lets exactly those through in every stage, and the reviewing
   agents are given no others.
 - **The knowledge base's topic names** (`01-app-structure` to `17-tests`), which the skills and agents cite.
-- **The `lf` tool** (`Flowon.LogicFabric.Cli`: `LfMcpSession`, `LfProfiles`, `LfFolders`): `lf mcp --folder`, which
-  starts at the Server and module named (`--server`, `--module`, else `LF_SERVER`, `LF_MODULE`), else those the
-  folder remembers, else the default sign-in with no module; its own tools `ListServers`, `SelectServer(server,
-  module?)` and `SelectModule(module?)`, the keys of their answers (`selected`, `servers`, `problem`, `now`,
-  `pinned`, `instructions`), and that it tells the client its tools changed; `lf login --server --name`,
-  `lf servers`, `lf modules`. In Claude Code the launcher passes the session's folder, and `LF_SERVER` and
-  `LF_MODULE` from the folder's `.claude/settings.local.json` or `.claude/settings.json` (`env`) as a pin. Which
-  Server and module a folder works on is the one thing kept on the client, by `lf`.
+- **The authoring server's tenant endpoint** (`/mcp/authoring`, `AuthoringMcp` in `Flowon.LogicFabric.Server.Assistant.AspNetCore`,
+  the platform's `docs/mcp-sign-in-specs` §7): `ListModules` (each module's `name`, `description` and `url`), the
+  knowledge base, and every module tool, each taking the module it works on as its first, required `module`
+  argument, run as that module's own endpoint runs it; its refusals ("There is no module '...' you can work on",
+  "You may only read module '...'"); and the MCP sign-in (OAuth with dynamic registration) every client does by
+  itself. The plugin's server is that endpoint, at the address in the plugin's `server_url` option (Claude Code) or
+  written by `setup` (Codex, Copilot). Which module a folder works on is the one thing kept on the client, in the
+  folder's `.logic-fabric.json` (`server`, `module`).
 
 When one of these changes, change the skills, the commands and the tests with it.
 
@@ -100,14 +99,15 @@ When one of these changes, change the skills, the commands and the tests with it
 
 ## Checks to make by hand before a release
 
-The tests check the launcher, the templates and what the text names; they don't run a client or a Server. Before a
+The tests check the server's configuration, the templates and what the text names; they don't run a client or a Server. Before a
 release, in a folder bound to a module with a design environment, against a Server that keeps changes:
 
-- **The server's binding.** In a folder that has no module, `start` asks for one, selects it, and the server's
-  tools are the module's at once, with the change tools among them and no reconnect; a new session in the folder
-  starts there. `server` lists the sign-ins, and selecting another Server changes the tools the same way; with
-  `lf` signed in nowhere, the server still starts and `server` says how to sign in. In Codex and Copilot, the
-  same after `setup` (note whether the client lists the tools again by itself, or needs its one restart).
+- **The server and the module.** A fresh install asks for the endpoint; `/mcp` shows the server as needing
+  authentication until the user signs in in their browser, and `server` says how. In a folder that has no module,
+  `start` asks for one and writes `.logic-fabric.json`; a new session in the folder starts there, and every module
+  tool call names the module. Two sessions in two folders on two modules work at once, each on its own. A folder
+  whose `.logic-fabric.json` names another Server says so. In Codex and Copilot, the same after `setup` and the
+  client's own sign-in.
 - **A change from start to acceptance**, in each client: `start` opens the change and saves its request; `spec` and
   `plan` each save, ask and stop with the Console address; after Approve in the Console, "go on" starts the next
   stage; after Request Changes, the document is revised from the comment and asked again; `build` marks each task

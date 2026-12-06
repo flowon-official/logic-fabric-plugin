@@ -2,6 +2,22 @@
 
 Each release is tagged `v<version>`.
 
+## 0.2.0 (2026-12-06)
+
+- The plugin no longer needs the `lf` command-line tool, or .NET: its `logicfabric` server is your Logic Fabric
+  Server's own authoring endpoint (`https://<your Server>/mcp/authoring`), reached over HTTP. You sign in to it in
+  your browser, once per client (in Claude Code, `/mcp`, then Authenticate), and the client keeps the sign-in.
+- Claude Code asks for the endpoint when the plugin is installed (its `server_url` option, changed later in
+  `/plugin`). In Codex and Copilot, `setup` takes the Server's address and writes the endpoint into the repository.
+- Every module is on one server: each module tool names the module it works on in its `module` argument, so nothing
+  reconnects when the folder's module changes, and several sessions work on several modules at once. It needs a
+  Logic Fabric Server from release 2026-12-06 on, whose tenant endpoint offers the module tools.
+- A folder remembers its module in `.logic-fabric.json` at its root (`server`, `module`), written by `server` (or by
+  `start`, the first time). Commit it to give everyone in a repository the same module. It replaces `lf`'s
+  remembered folders and the `LF_SERVER` and `LF_MODULE` pins.
+- `server` picks the folder's module; the Server is the plugin's setting. The `lf` tools `ListServers`,
+  `SelectServer` and `SelectModule` are gone, and so is the plugin's launcher script.
+
 ## 0.1.0 (2026-12-04)
 
 - The first version of the Logic Fabric plugin, for Claude Code, OpenAI Codex and GitHub Copilot: a change to a logic

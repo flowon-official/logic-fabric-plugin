@@ -8,7 +8,8 @@ description: How to read, create and change the artifacts of a Logic Fabric modu
 A module is its artifacts: each is a JSON document, `{ kind, name, revision, displayName, description, metadata }`,
 whose `metadata` has the kind's own shape. The Server's **knowledge base** documents every shape and is the only
 grammar: read it through the authoring server (`GetArtifactSchema`, `ReadKnowledgeBaseTopic`,
-`SearchKnowledgeBase`); this skill only says how to use the tools.
+`SearchKnowledgeBase`); this skill only says how to use the tools. Every tool here but the knowledge base's takes
+the module it works on as its `module` argument: the folder's module (the `authoring` skill).
 
 ## Kinds and where they are documented
 
@@ -40,7 +41,7 @@ that are easy to invert.
   which of its parts are items.
 - `GetArtifactDependants(artifactId)`: what references it. Read it before changing a signature or deleting.
 - The module's draft isn't kept as files here: read through the server, by kind when you need many artifacts at
-  once. `lf pull` and `lf push` are not part of this workflow.
+  once. Pulling the module to files and pushing them back is not part of this workflow.
 
 ## Creating
 

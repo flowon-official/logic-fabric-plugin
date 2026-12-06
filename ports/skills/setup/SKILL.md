@@ -1,64 +1,55 @@
 ---
 name: setup
-description: "Connect Codex or GitHub Copilot to the Logic Fabric authoring server in this repository, and install the workflow's agents. Run it once per repository, and again after the plugin is updated (Claude Code starts the server itself, and doesn't need it). Which Logic Fabric Server and module the repository works on is chosen afterwards, with the server skill."
-argument-hint: "[module to pin for everyone]"
+description: "Connect Codex or GitHub Copilot to your Logic Fabric Server's authoring server in this repository, and install the workflow's agents. Run it once per repository, and again after the plugin is updated (Claude Code connects through the plugin's own setting, and doesn't need it). Which module the repository works on is chosen afterwards, with the server skill."
+argument-hint: "[the Logic Fabric Server's address]"
 user-invocable: true
 disable-model-invocation: true
 ---
 
 Set up the Logic Fabric plugin in this repository for the client you are running in (Codex, or GitHub Copilot in the
 CLI or Visual Studio Code). The workflow's skills expect the Logic Fabric authoring server under the name
-`logicfabric`: never give it another name. The server is the Logic Fabric command-line tool, `lf mcp`, which runs on
-the user's machine, signed in as the user. It keeps a sign-in per Logic Fabric Server and remembers, for each
-working folder, the Server and the module the folder works on; its tools `ListServers`, `SelectServer` and
-`SelectModule` choose them while it runs. So all that is set up here is the command: a change, its documents and its
-approvals are kept by the Logic Fabric Server, not in the repository.
+`logicfabric`: never give it another name. The server is your Logic Fabric Server's own authoring endpoint, reached
+over HTTP: `https://<the Server's address>/mcp/authoring`. The user signs in to it in their browser, the first time
+the client connects, and the client keeps that sign-in. Every module the user may work on is there, each call naming
+its module; which module this repository works on is kept in `.logic-fabric.json` at its root, written by the
+`server` skill. So all that is set up here is the address: a change, its documents and its approvals are kept by the
+Logic Fabric Server, not in the repository.
 
-1. **The command-line tool.** Run `lf servers`: it lists the Logic Fabric Servers the user is signed in to, which
-   also shows that `lf` is installed. If it isn't installed, give the user the command and stop:
-   `dotnet tool install -g Flowon.LogicFabric.Cli` (it needs .NET 10). If it lists none, the user signs in
-   themselves, in their own terminal: `lf login --server <the Logic Fabric Server's address>` (with
-   `--name <a short name>` to pick it by, when they work with several), then approves the code it shows in the
-   Console. Never sign in for them and never ask for a token.
+1. **The address.** Take the Server's address the user gave after the skill's name; otherwise ask for it (the
+   address they open the Console at, e.g. `https://contoso.logicfabric.example`). The endpoint is that address,
+   without a trailing slash, followed by `/mcp/authoring`. Never ask for a token or a password: there is none to
+   give.
 
-2. **A pin, only if asked for.** Normally the files below name no Server and no module: each person's folder
-   remembers what they selected. If the user gave a module's name after the skill's name, they want the repository
-   pinned to it for everyone who works in it: add `"--module", "<module>"` to the server's arguments below (and
-   `"--server", "<the Server's address>"` before it, when they name the Server too). A pinned server starts there in
-   every session; another module can still be selected for one session.
-
-3. **GitHub Copilot CLI**: write `.github/mcp.json` at the repository's root. Keep any other server it has; add or
+2. **GitHub Copilot CLI**: write `.github/mcp.json` at the repository's root. Keep any other server it has; add or
    replace `logicfabric`:
 
    ```json
    {
      "mcpServers": {
        "logicfabric": {
-         "type": "local",
-         "command": "lf",
-         "args": ["mcp"],
+         "type": "http",
+         "url": "https://<the Server's address>/mcp/authoring",
          "tools": ["*"]
        }
      }
    }
    ```
 
-   **Visual Studio Code** reads `.vscode/mcp.json` instead, with the servers under `servers`, `"type": "stdio"` and
-   the folder named, since it may start the server elsewhere: `"args": ["mcp", "--folder", "${workspaceFolder}"]`.
-   Write the same server there when the user works in Visual Studio Code. Don't write a `.mcp.json` at the
-   repository's root: Claude Code reads that file too, and its plugin already starts the server.
+   **Visual Studio Code** reads `.vscode/mcp.json` instead, with the servers under `servers`:
+   `{"servers": {"logicfabric": {"type": "http", "url": "https://<the Server's address>/mcp/authoring"}}}`. Write the
+   same server there when the user works in Visual Studio Code. Don't write a `.mcp.json` at the repository's root:
+   Claude Code reads that file too, and its plugin already connects to the server.
 
    Then tell the user: Copilot loads a repository's MCP servers only from a trusted folder (it asks the first time);
-   restart Copilot, and `/mcp` shows the server's state. Copilot reads the plugin's agents itself.
+   restart Copilot, and sign in in the browser page it opens (`/mcp` shows the server's state; in Visual Studio
+   Code, Start the server in `.vscode/mcp.json` and it asks to sign in). Copilot reads the plugin's agents itself.
 
-4. **Codex**: write the server into `.codex/config.toml` at the repository's root, keeping everything else the file
+3. **Codex**: write the server into `.codex/config.toml` at the repository's root, keeping everything else the file
    has and replacing a `[mcp_servers.logicfabric]` table already there:
 
    ```toml
    [mcp_servers.logicfabric]
-   command = "lf"
-   args = ["mcp"]
-   startup_timeout_sec = 30
+   url = "https://<the Server's address>/mcp/authoring"
    tool_timeout_sec = 600
    ```
 
@@ -71,17 +62,16 @@ approvals are kept by the Logic Fabric Server, not in the repository.
      `logic_fabric_*.toml` files already there. A plugin can't install Codex agents itself, so the copies don't follow
      plugin updates: running this skill again after an update refreshes them.
    - Tell the user that Codex reads a repository's `.codex/` folder (the server and the agents) only once they trust
-     the project, and to restart Codex.
+     the project, to sign in once with `codex mcp login logicfabric`, in their own terminal in the repository's
+     folder (it opens their browser), and to restart Codex.
 
-5. Check the connection if the `logicfabric` tools are already listed in this session: call `ListServers`.
-   Otherwise say that the server starts with the client's next start. If it answers with a `problem` (not signed in,
-   a Server that can't be reached), say what it says and how to sign in (above), and stop; don't retry in a loop.
+4. Check the connection if the `logicfabric` tools are already listed in this session: call `ListModules`.
+   Otherwise say that the server connects at the client's next start. If it says the user isn't signed in, or the
+   Server can't be reached, say so and how to sign in (above), and stop; don't retry in a loop.
 
-6. Tell the user what comes next: the `server` skill chooses the Logic Fabric Server and the module this repository
-   works on (no restart is needed for it; where the client doesn't show the module's tools afterwards, one restart
-   does, and the choice is remembered), and the `start` skill finds the module's open changes, or opens a new one
-   for a request.
+5. Tell the user what comes next: the `server` skill chooses the module this repository works on and remembers it in
+   `.logic-fabric.json`, and the `start` skill finds the module's open changes, or opens a new one for a request.
 
-These files name only the command (and a pinned module's name, if asked for), never a secret: `lf` keeps the user's
-sign-ins in its own profile. They can be committed, so that everyone working in the repository gets the same server,
+These files name only the Server's address, never a secret: each client keeps the user's sign-in itself. They can be
+committed, with `.logic-fabric.json`, so that everyone working in the repository gets the same server and module,
 each signed in as themselves.

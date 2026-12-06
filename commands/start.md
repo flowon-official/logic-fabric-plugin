@@ -5,25 +5,22 @@ argument-hint: "<what the business needs>"
 
 Follow the `logic-fabric:authoring` skill. The request: $ARGUMENTS
 
-1. **The Server and the module.** If the `logicfabric` server offers no tools at all, `lf` isn't installed: give
-   the user the command to run themselves (`dotnet tool install -g Flowon.LogicFabric.Cli`), have them reconnect
-   the server, and stop.
+1. **The Server and the module.** Read `.logic-fabric.json` at the root of the folder you work in, and call
+   `ListModules`.
+   - If the `logicfabric` server lists no tools, or says it needs authentication, the user isn't signed in: follow
+     `/logic-fabric:server`, which says how they sign in, in their browser. Never sign in for them, and never ask
+     for a token.
+   - If the folder names no module yet (no `.logic-fabric.json`, or no `module` in it), let the user pick one of
+     `ListModules`' list and write it, as `/logic-fabric:server` does. A module that doesn't exist yet can't be
+     created from here: the user creates it in the Console (Modules, then New), with its design environment, and
+     says when it's there; then list again. Create nothing another way.
+   - If the folder's module isn't in `ListModules`' list, or its `server` isn't the Server in the list's urls, say
+     so and follow `/logic-fabric:server`: the folder was set up for another Server, or the user can't work on that
+     module.
 
-   If it offers only `ListServers`, `SelectServer` and `SelectModule`, it reaches no Logic Fabric Server: follow
-   `/logic-fabric:server`, which says how the user signs in (`lf login --server <the Server's address>`, in their
-   own terminal). Never sign in for them, and never ask for a token.
-
-   If it lists `ListModules` and the knowledge base tools but no module's tools, this folder works on no module
-   yet:
-   - List the modules the user can work on with `ListModules` and let them pick one. A module that doesn't exist yet
-     can't be created from here: the user creates it in the Console (Modules, then New), with its design
-     environment, and says when it's there; then list again. Create nothing another way.
-   - `SelectModule` with the module's name. The server's tools become the module's at once, with no reconnect, and
-     the folder remembers it; go on. (If your tool list still shows the old ones, list them again.)
-
-   Say in one line which Server and module the change will be on (`ListServers` names them under `selected`)
-   when the user is signed in to more than one Server: a change opened on the wrong one is a change to cancel. To
-   work on another, `/logic-fabric:server`.
+   Say in one line which Server and module the change will be on: a change opened on the wrong one is a change to
+   cancel. Every module tool you call from here on names that module in its `module` argument. To work on another,
+   `/logic-fabric:server`.
 2. **The module's changes.** Call `ListChanges`.
    - It names an active change (`active`): call `GetChange`. If the request is that change's work, or no request was
      given, go on with that change from its `next` instead of opening another.

@@ -18,22 +18,14 @@ on your machine or in a repository, and you approve in the Console, not in the c
 
 You need:
 
-- **The address of your Logic Fabric Server** (your tenant's host), and a user who may edit the module.
+- **The address of your Logic Fabric Server** (your tenant's host, where you open the Console), and a user who may
+  edit the module.
 - **A logic module** with its design environment. Modules are created in the Console; the plugin builds in one that
   exists.
-- **The Logic Fabric command-line tool**, `lf`, signed in as you (it needs .NET 10):
-
-  ```bash
-  dotnet tool install -g Flowon.LogicFabric.Cli
-  lf login --server https://<your Logic Fabric Server>
-  ```
-
-  `lf login` shows a code that you approve in the Console. The plugin reaches the Server only through `lf`, so it
-  never holds your sign-in.
-- **Claude Code** and **Node.js 18 or later** (the plugin starts `lf` and makes the Word and PDF documents with
-  Node.js).
-- **A folder to work in.** A folder works on one module of one Logic Fabric Server at a time, and remembers which.
-  It doesn't have to be a repository: nothing of a change is kept in it.
+- **Claude Code**, and **Node.js 18 or later** for the Word and PDF documents. Nothing else: the plugin connects to
+  your Server's authoring endpoint over HTTP, and you sign in to it in your browser.
+- **A folder to work in.** A folder works on one module at a time, and remembers which in `.logic-fabric.json`. It
+  doesn't have to be a repository: nothing of a change is kept in it.
 
 ## Install
 
@@ -44,45 +36,38 @@ You need:
    claude plugin install logic-fabric@flowon
    ```
 
-2. Restart Claude Code in your folder. `/mcp` lists **plugin:logic-fabric:logicfabric**: until the folder has a
-   module, it offers your modules and the Server's knowledge base.
+   Claude Code asks for the plugin's one setting, **Logic Fabric authoring endpoint**: your Server's address followed
+   by `/mcp/authoring`, e.g. `https://contoso.logicfabric.example/mcp/authoring`. To change it later: `/plugin`,
+   Logic Fabric, its options.
+2. Restart Claude Code in your folder, open `/mcp`, select **plugin:logic-fabric:logicfabric** and choose
+   **Authenticate**. Your browser opens the Server's sign-in, then a page that asks you to allow the client, with
+   read or write access; Claude Code keeps the sign-in and renews it. The server then offers your modules, the
+   Server's knowledge base and every module tool.
 3. Run `/logic-fabric:start <what the business needs>`. The first time, it asks which module the folder is for and
-   selects it: the module's tools are there at once, with no reconnect.
+   writes it to `.logic-fabric.json`.
 
-## Several Logic Fabric Servers
+## Modules and Servers
 
-`lf` keeps a sign-in for each Logic Fabric Server you work with, each under a name:
+The `logicfabric` server is your Logic Fabric Server's **tenant endpoint**: every module you may work on, each tool
+call naming the module it works on. So nothing reconnects when you change module, and several sessions - in
+several folders, or worktrees of one repository - work on several modules at the same time, each on its own.
 
-```bash
-lf login --server https://staging.contoso.example --name staging
-lf login --server https://contoso.example --name production
-lf servers                     # the sign-ins; * marks the default
-lf servers use staging         # the default: what a folder that selected nothing works on
-lf logout production           # forgets one
-```
-
-In a session, **`/logic-fabric:server`** lists them and lets you pick the Server, then the module, that the folder
-works on. You can also name them: `/logic-fabric:server staging Sales`. The `logicfabric` server is pointed there
-at once: its tools become that Server's and that module's, with no reconnect and no restart, and the next session in
-the folder starts there. `/logic-fabric:status` says which Server and module a folder works on.
-
-Which Server and module a folder works on is the one thing kept on your machine, and `lf` keeps it
-(`~/.lf/folders.json`, beside your sign-ins), not the folder. A sign-in is only ever sent to the Server it was made
-at.
-
-To pin a folder for everyone who works in it, name the module, the Server, or both in its Claude Code settings,
-`.claude/settings.json` (or `.claude/settings.local.json` for yourself):
+**`/logic-fabric:server`** lists the modules you may work on and lets you pick the folder's; you can also name it:
+`/logic-fabric:server Sales`. The folder remembers it in `.logic-fabric.json` at its root:
 
 ```json
-{ "env": { "LF_SERVER": "https://contoso.example", "LF_MODULE": "Sales" } }
+{ "server": "https://contoso.logicfabric.example", "module": "Sales" }
 ```
 
-`LF_SERVER` is a Server's address, or the name of a sign-in. Every session in a pinned folder starts at the pin; a
-session can still select another for itself.
+It holds no secret. Commit it, and everyone who works in the repository works on the same module, each signed in as
+themselves. `/logic-fabric:status` says which Server and module a folder works on.
 
-If you installed the `lf` plug-in that comes with the Logic Fabric platform's sources, uninstall it: it starts the
-same server, and you would see every tool twice. If the folder has a `.mcp.json` written by `lf use`, remove its
-`logicfabric` entry for the same reason.
+The plugin reaches one Logic Fabric Server at a time: the one its setting names. To work on another (staging, then
+production), change the setting (`/plugin`, Logic Fabric, its options) and sign in to that Server in `/mcp`. A folder
+set up for one Server says so when the plugin reaches another, rather than work on a module of the same name there.
+
+If you installed the Claude Code plug-in that comes with the Logic Fabric platform's sources, or added a server of
+your own for the same endpoint, remove it: you would see every tool twice.
 
 ## Views in the conversation
 
@@ -99,7 +84,7 @@ them.
 ## Codex and GitHub Copilot
 
 The plugin works the same way in OpenAI Codex and in GitHub Copilot (the Copilot CLI, and Visual Studio Code). It
-needs `lf` and Node.js 18 or later there too.
+needs Node.js 18 or later there too, for the Word and PDF documents.
 
 1. Install it:
 
@@ -111,27 +96,29 @@ needs `lf` and Node.js 18 or later there too.
    codex plugin add logic-fabric@flowon
    ```
 
-2. In your repository, run the plugin's `setup` skill: `/logic-fabric:setup` in Copilot, `$logic-fabric:setup` in
-   Codex. It writes the `logicfabric` server (`lf mcp`) into the repository's `.github/mcp.json` for Copilot, or
-   `.codex/config.toml` for Codex, where it also copies the plugin's agents into `.codex/agents/`. These files
-   hold no secret and can be committed.
-3. Trust the repository's folder when the client asks (neither loads a repository's servers otherwise), and restart
+2. In your repository, run the plugin's `setup` skill with your Server's address: `/logic-fabric:setup
+   https://contoso.logicfabric.example` in Copilot, `$logic-fabric:setup https://contoso.logicfabric.example` in
+   Codex. It writes the `logicfabric` server (the Server's `/mcp/authoring` endpoint) into the repository's
+   `.github/mcp.json` for Copilot (`.vscode/mcp.json` for Visual Studio Code), or `.codex/config.toml` for Codex,
+   where it also copies the plugin's agents into `.codex/agents/`. These files hold no secret and can be committed.
+3. Trust the repository's folder when the client asks (neither loads a repository's servers otherwise), and sign in:
+   Copilot opens your browser when it connects; in Codex, run `codex mcp login logicfabric` in the repository's
+   folder. Then restart the client.
+4. Choose the module with the `server` skill (`/logic-fabric:server`, `$logic-fabric:server`), or let `start` ask for
    it.
-4. Choose the Server and the module with the `server` skill (`/logic-fabric:server`, `$logic-fabric:server`), or
-   let `start` ask for the module.
 
 What differs from Claude Code:
 
 - The commands are skills you run by name: `/logic-fabric:plan` in the Copilot CLI, `$logic-fabric:plan` in Codex.
   In Copilot you can pick the next step instead, as in Claude Code; Codex names it and takes it when you answer
   yes.
-- A client that doesn't list a server's tools again when they change shows the module's tools only after one
-  restart; the folder remembers the choice, so the restart is all it takes. `setup` with a module's name
-  (`setup Sales`) pins the repository to that module for everyone instead.
+- The Server's address is written into the repository by `setup`, not kept as a setting of the plugin: run it again
+  to point the repository at another Server.
 - In Codex, run `setup` again after a plugin update, to refresh the agents.
 
 Everything else is the same in the three clients, because the Server holds it: the stages, your approvals and what
 a change may do.
+
 
 ## How a change is built
 
@@ -282,7 +269,7 @@ Then tell Claude to go on. It reads your decision from the Server: after an appr
 after a comment it revises the document from what you wrote and asks again.
 
 A decision is a person's. The Server takes one only from someone signed in to the Console in a browser, who may
-edit the module. It refuses one from the `lf` sign-in Claude works with, from a personal access token and from an
+edit the module. It refuses one from the sign-in Claude works with, from a personal access token and from an
 automation client, so Claude can't approve its own plan, whatever it is asked and whichever client it runs in.
 Saying "approved" in the chat approves nothing: Claude gives you the address again.
 
@@ -318,11 +305,11 @@ doesn't allow.
 a module *outside* any change is the module's own setting, off by default. To require a change for every edit an
 agent makes, open the module's **Changes** tab in the Console and switch on **Require a change**, in the list's
 toolbar; it asks you to confirm. From then on the Server refuses an agent's edit that belongs to no change, from
-this plugin or any other client that works through the authoring server or `lf`. People's edits in Studio are never
+this plugin or any other client that works through the authoring server. People's edits in Studio are never
 affected.
 
-What this doesn't cover: the Server's own generation when it is started outside the authoring server (`lf generate`,
-or Generate from documents in Studio) isn't part of a change. And the workflow holds an agent to what you approved;
+What this doesn't cover: the Server's own generation when it is started outside the authoring server (from the
+command line, or Generate from documents in Studio) isn't part of a change. And the workflow holds an agent to what you approved;
 what keeps a module safe is still who may edit it, and that nothing reaches an environment before you publish and
 release it.
 
@@ -365,7 +352,7 @@ You can also just ask, for example "Which flows write to Order, and who may run 
 | Skills | `authoring`, `artifacts`, `testing` | The workflow, the change and its rules; how to build each kind of artifact with the authoring server's tools; tests |
 | Commands | `start`, `spec`, `plan`, `build`, `review`, `accept`, `status`, `test`, `document`, `server` | The stages, where changes stand, running tests, the requirements document, and which Server and module the folder works on |
 | Agents | `explorer`, `reviewer`, `security-reviewer`, `documenter` | Specialists that read the module; the first three write nothing, the documenter writes the requirements document |
-| MCP server | `logicfabric` | `lf mcp`, the connection to your Logic Fabric Server's authoring server, for the folder's Server and module; its own tools `ListServers`, `SelectServer` and `SelectModule` choose them |
+| MCP server | `logicfabric` | Your Logic Fabric Server's authoring endpoint (`/mcp/authoring`), over HTTP and signed in as you: every module you may work on, each call naming its module |
 
 The plugin does not include or host a server, it has no hooks, and it holds no copy of the artifact grammar: the
 Server's knowledge base documents every kind of artifact, and Claude reads it from your Server, so it always matches
@@ -375,13 +362,12 @@ your version.
 
 | What you see | What to do |
 |---|---|
-| "The Logic Fabric command-line tool (lf) isn't installed or isn't on the PATH" | Install it (`dotnet tool install -g Flowon.LogicFabric.Cli`), sign in (`lf login --server <address>`), then reconnect the `logicfabric` server in `/mcp`. |
-| The server lists only `ListServers`, `SelectServer` and `SelectModule` | It reaches no Logic Fabric Server: you aren't signed in, the folder remembers a sign-in you removed, or the Server is away. `/logic-fabric:server` says which, and picks another. |
-| The server lists only `ListModules` and the knowledge base | The folder works on no module yet: `/logic-fabric:start` asks which, or `/logic-fabric:server` picks one. |
-| You picked a module, and its tools don't show | The client didn't list the server's tools again. Reconnect it in `/mcp`, or restart the client: the folder remembers the choice. |
-| The folder goes back to another Server or module with every session | It is pinned: `LF_SERVER` or `LF_MODULE` in the folder's `.claude/settings.json` or `.claude/settings.local.json` (in Codex and Copilot, `--server` or `--module` in the server's arguments). Remove the pin, or change it. |
-| The module's tools are listed, but none for changes (`ListChanges`, `OpenChange`) | Your Logic Fabric Server doesn't keep changes: the workflow needs a version that does. Ask your administrator. |
-| A tool answers that you aren't signed in, or `401` | Your sign-in ended. Run `lf login --server <address>` in your terminal, then `/logic-fabric:server` to select it again. |
+| `/mcp` shows `logicfabric` as needing authentication, or the server lists no tools | You aren't signed in, or your sign-in ended. In `/mcp`, select it and choose Authenticate (Codex: `codex mcp login logicfabric`). |
+| The server can't be reached, or the wrong Server answers | The plugin's setting names another address: `/plugin`, Logic Fabric, its options (`https://<your Server>/mcp/authoring`); in Codex and Copilot, run `setup` again. Then reconnect in `/mcp`, or restart the client. |
+| Claude asks which module, every time | The folder has no `.logic-fabric.json`, or it names no module: `/logic-fabric:server` picks one and writes it. |
+| "There is no module '...' you can work on" | The module's name is wrong, it was renamed, or you may not read it (a sign-in for one module covers only it). `/logic-fabric:server` lists the ones you can. |
+| "You may only read module '...'" | You may read the module but not edit it. Ask its owner or your administrator for the permission, or sign in again with write access. |
+| The module tools are listed, but none for changes (`ListChanges`, `OpenChange`) | Your Logic Fabric Server doesn't keep changes: the workflow needs a version that does. Ask your administrator. |
 | Claude says the change still waits, but you decided | Tell it to go on, or run `/logic-fabric:status`: it reads your decision from the Server. |
 | The change's page shows nothing to approve | Nothing waits for a decision (its Overview says what the change waits for), or you may not edit the module. |
 | `[ChangeRequired]` | The module takes agents' edits only in a change (its owner switched that on). Run `/logic-fabric:start` to open a change or take one up. |
@@ -405,7 +391,8 @@ your version.
 
 ## Privacy and license
 
-The plugin sends your requests only to your own Logic Fabric Server, through `lf`, signed in as you. Credentials of
+The plugin sends your requests only to your own Logic Fabric Server, signed in as you; the client you use keeps the
+sign-in, and the plugin never sees it. Credentials of
 the systems a module integrates with stay in the design environment's instances and never reach Claude. See the
 Flowon [privacy policy](https://www.flowon.com/privacy-policy). Use of the plugin is subject to the Flowon software
 license in [LICENSE](LICENSE) and requires a Logic Fabric subscription.

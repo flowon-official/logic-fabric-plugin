@@ -5,9 +5,9 @@ argument-hint: "[change number]"
 
 Read the state from the Server; keep none of your own. Change nothing unless the user picks a step.
 
-Start with one line saying which Logic Fabric Server and module this folder works on (`ListServers`, under
-`selected`). If no Server is reached, or no module is selected, say so and point to `/logic-fabric:server`
-instead of going on.
+Start with one line saying which Logic Fabric Server and module this folder works on (`.logic-fabric.json` at its
+root). If it names no module, or the `logicfabric` server can't be reached or isn't signed in, say so and point to
+`/logic-fabric:server` instead of going on.
 
 1. `GetChange` (with the number, if one was given: $ARGUMENTS). For that change show:
    - its number, title and stage, and whether it is a quick change;

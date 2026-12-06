@@ -7,7 +7,8 @@ description: How to design, write and run the tests of a Logic Fabric module - s
 
 A module's tests belong to the module: they are **suites** of **tests** kept on the Server with it, edited by
 people in Test Center, and run in the module's **design environment**, on its real stores. Never against a
-production environment. Every acceptance criterion traces to at least one test.
+production environment. Every acceptance criterion traces to at least one test. The test tools, like every module
+tool, name the module they work on in their `module` argument: the folder's module (the `authoring` skill).
 
 Tests are **designed** in the plan stage, from the spec's acceptance criteria, so the owner approves them with the
 plan (its "Tests" table: each test's name, the data it makes, what it calls, what it expects, its stubs). They are
