@@ -60,33 +60,52 @@ test('a change\'s tool or refusal code named anywhere is one the Server has', ()
   }
 });
 
-// lf's own tools (LfMcpSession): which Logic Fabric Server and module the folder works on. ListModules is the Server's.
-const LF_TOOLS = ['ListServers', 'SelectServer', 'SelectModule'];
+// The plugin needs no tool on the user's machine: its server is the Logic Fabric Server's own authoring endpoint, over
+// HTTP, every module on it and each call naming its module. ListModules is the only tool that lists one.
+test('the server is the Logic Fabric Server\'s authoring endpoint over HTTP, at the address the user configures', () => {
+  const server = JSON.parse(read('.mcp.json')).mcpServers.logicfabric;
+  const option = JSON.parse(read('.claude-plugin', 'plugin.json')).userConfig?.server_url;
 
-test('a tool that lists or selects a Server or a module is one lf has, and the server command uses all three', () => {
-  const known = new Set([...LF_TOOLS, 'ListModules']);
+  assert.deepEqual(server, { type: 'http', url: '${user_config.server_url}' });
+  assert.equal(option?.type, 'string');
+  assert.equal(option?.required, true);
+  assert.match(option?.description ?? '', /\/mcp\/authoring\b/);
 
+  // Codex and Copilot get the same endpoint, written into the repository by setup.
+  const setup = read('ports', 'skills', 'setup', 'SKILL.md');
+
+  assert.match(setup, /"type": "http",\n\s+"url": "https:\/\/<the Server's address>\/mcp\/authoring"/);
+  assert.match(setup, /^\s*url = "https:\/\/<the Server's address>\/mcp\/authoring"$/m);
+});
+
+test('nothing names the lf command-line tool, or a tool that selects a Server or a module', () => {
   for (const { file, text } of WITH_README) {
+    assert.doesNotMatch(text, /`lf\b|\blf (mcp|login|logout|servers|modules|pull|push|use|generate)\b|LF_(SERVER|MODULE|CLI)|Flowon\.LogicFabric\.Cli/, `${file} names lf`);
+
     for (const [word] of text.matchAll(/\b(?:List|Select|Use|Switch|Set|Pick|Choose)(?:Active)?(?:Server|Module)s?\b/g)) {
-      assert.ok(known.has(word), `${file} names ${word}, which lf doesn't have`);
+      assert.equal(word, 'ListModules', `${file} names ${word}, which the Server doesn't have`);
     }
+
+    // Signing in is the user's, in their browser: no text has the agent hold a token.
+    assert.doesNotMatch(text, /--token\b|Authorization: Bearer/, `${file}: a token`);
+  }
+});
+
+test('the folder\'s module is kept in .logic-fabric.json, and every module tool is told it', () => {
+  // The server command writes it; start and status read it; the skills and agents pass it in each call.
+  assert.match(read('commands', 'server.md'), /Write `\.logic-fabric\.json`/);
+
+  for (const command of ['start', 'status']) {
+    assert.match(read('commands', `${command}.md`), /`\.logic-fabric\.json`/, `${command} reads the folder's module`);
   }
 
-  const command = read('commands', 'server.md');
-
-  for (const tool of LF_TOOLS) {
-    assert.ok(command.includes('`' + tool + '`'), `the server command doesn't call ${tool}`);
+  for (const skill of ['authoring', 'artifacts', 'testing']) {
+    assert.match(read('skills', skill, 'SKILL.md'), /`module` argument/, `the ${skill} skill names the module argument`);
   }
 
-  // Selecting is lf's, signing in is the user's: no text has the agent sign in with a token.
-  for (const { file, text } of TEXT) {
-    assert.doesNotMatch(text, /lf login[^\n]*--token/, `${file}: a token on a command line`);
+  for (const agent of AGENTS) {
+    assert.match(read('agents', `${agent}.md`), /`module` argument/, `the ${agent} agent passes the module`);
   }
-
-  // A module is selected, not written to a settings file and reconnected to.
-  assert.doesNotMatch(read('commands', 'start.md'), /settings\.local\.json/);
-  assert.match(read('commands', 'start.md'), /`SelectModule`/);
-  assert.match(read('commands', 'status.md'), /`ListServers`/);
 });
 
 test('the authoring skill teaches every tool of a change, and every refusal an agent can meet', () => {
@@ -186,7 +205,7 @@ test('nothing of a change is kept in the folder: no command, skill or agent name
   assert.deepEqual(writers, ['agents/documenter.md', 'commands/document.md']);
 });
 
-test('the server\'s launcher is the plugin\'s only script besides the document\'s', () => {
-  assert.deepEqual(readdirSync(join(root, 'scripts')).sort(), ['bpmn.mjs', 'document.mjs', 'mcp.mjs']);
-  assert.match(JSON.parse(read('.mcp.json')).mcpServers.logicfabric.args.join(' '), /scripts\/mcp\.mjs$/);
+test('the plugin starts nothing on the machine: its only scripts are the document\'s', () => {
+  assert.deepEqual(readdirSync(join(root, 'scripts')).sort(), ['bpmn.mjs', 'document.mjs']);
+  assert.equal('command' in JSON.parse(read('.mcp.json')).mcpServers.logicfabric, false);
 });

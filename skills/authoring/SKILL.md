@@ -11,9 +11,10 @@ owner approves, then a build plan the owner approves, then a build with tests, a
 stage, the tasks, the test runs and what was built. Nothing of the workflow is kept on disk: don't write a spec, a
 plan, a status or a log to a file.
 
-You work through the **Logic Fabric authoring server** (the MCP server `logicfabric`), signed in as the user through
-the `lf` command-line tool. It changes the **draft** of one logic module, the one the folder you work in names,
-exactly as Studio's edits do, and it can only do what the user's permissions on that module allow.
+You work through the **Logic Fabric authoring server** (the MCP server `logicfabric`), signed in as the user. It
+changes the **draft** of the logic module each call names - the one the folder you work in names, in
+`.logic-fabric.json` - exactly as Studio's edits do, and it can only do what the user's permissions on that module
+allow.
 
 ## 1. The workflow
 
@@ -93,8 +94,8 @@ are on the authoring server, with the module's other tools.
 **A decision is a person's, made in the Console, never yours.** There are three gates: the spec, the plan, and the
 acceptance. At each one the owner approves, or sends it back with a comment; at the acceptance they accept, or send
 the change back to its build or to its spec. They may also cancel the change. No tool decides, and the Server
-refuses a decision that comes from the `lf` sign-in, a personal access token or an automation client: only someone
-signed in to the Console in a browser can make one.
+refuses a decision that comes from the sign-in you work with, a personal access token or an automation client: only
+someone signed in to the Console in a browser can make one.
 
 1. **Ask.** `RequestApproval` with `spec`, `plan` or `acceptance`. It records the request on the version saved and
    puts a notice in the owner's Console feed.
@@ -194,17 +195,19 @@ The server offers a small set of tools over every kind of artifact (the `artifac
 | `ListTestSuites`, `GetTestSuite`, `SaveTestSuite`, `AddTest`, `UpdateTest`, `DeleteTest`, `RunTestSuites`, `GetTestRuns`, `GenerateTests`, `CreateTestFromRun` | The module's tests (the `testing` skill) |
 | `StartGeneration`, `GetGeneration`, `UpdateGenerationBlueprint`, `ApproveGeneration`, `CancelGeneration` | The Server's own generation from a blueprint (see below) |
 
-Three more tools are the `logicfabric` server's own, not the Logic Fabric Server's: `ListServers` (the Servers the
-user is signed in to, and which one and which module the folder works on), `SelectServer` and `SelectModule`. They
-point the server at another Logic Fabric Server or module while it runs: its tools change at once, with no
-reconnect, and the folder remembers the choice. `/logic-fabric:server` is the command for it.
+**Every module tool names its module.** The server is the Server's, not one module's: each tool above takes the
+module it works on as its `module` argument (the module's name), and the knowledge base tools and `ListModules`
+take none. Pass the folder's module - `module` in `.logic-fabric.json` at the root of the folder you work in - in
+every call, and give it to every agent you hand work to. `ListModules` lists the modules the user may work on, and
+`/logic-fabric:server` chooses the folder's. A call that names a module the user can't work on is refused as one
+that isn't there; a call that changes a module the user may only read is refused too.
 
-If the server lists only those three, it reaches no Logic Fabric Server: `ListServers` says why (`problem`), and
-the user signs in themselves (`lf login --server <address>`, in their terminal). If it lists `ListModules` and
-the knowledge base tools but no module's tools, the folder works on no module yet: `ListModules`, the user picks,
-`SelectModule`. Don't try to work without the module's tools. If it lists the module's tools but none of the change tools, this Server keeps no changes: say so, and that
-the workflow needs a Server that does. If it lists only the three that read (`ListChanges`, `GetChange`,
-`ReadChangeDocument`), the user may read the module but not change it.
+If the server lists no tools, or says it needs authentication, the user isn't signed in: they sign in themselves, in
+their browser (`/logic-fabric:server` says how in each client); never sign in for them. If the folder names no
+module, ask which with `/logic-fabric:server` before anything else: don't guess one. If it lists the module tools
+but none of the change tools, this Server keeps no changes: say so, and that the workflow needs a Server that does.
+If a sign-in that may only read lists only the tools that read, among them `ListChanges`, `GetChange` and
+`ReadChangeDocument`, the user may read the modules but not change them.
 
 **Views.** Some clients show a page beside the answers of the change tools, the test runs and the validation (the
 user sees the change, the run or the issues drawn out, and can refresh them, run the tests again, or send you a
@@ -212,11 +215,12 @@ message from them: "this test fails, look into it"). You can't tell whether your
 what matters - the stage, what waits, the Console address, what failed - in a line or two, without repeating a whole
 document or run. A message that comes from a view is the user's request like any other: do it inside the change.
 
-**One folder, one module at a time.** The server serves the module the folder last selected, on the Server it
-last selected. A change that needs another module's artifacts adds a dependency on it (`AddModuleDependency`); it
-doesn't edit that module, and it doesn't select it. A change is its module's, on its Server: after `SelectServer`
-or `SelectModule`, read the state again (`ListChanges`, `GetChange`) and carry nothing over - no change number,
-no document, no artifact revision.
+**One folder, one module.** A folder works on the module its `.logic-fabric.json` names, on the Server the
+`logicfabric` server reaches. A change that needs another module's artifacts adds a dependency on it
+(`AddModuleDependency`); it doesn't edit that module. A change is its module's, on its Server: after the folder's
+module changes (`/logic-fabric:server`), read the state again (`ListChanges`, `GetChange`) and carry nothing over -
+no change number, no document, no artifact revision. Another session, in another folder, can work on another
+module at the same time: each call names its own.
 
 **The Server's generation.** `StartGeneration` hands a blueprint to the Server, which then builds the module itself
 with its own model, outside the plan's tasks. Use it only when the approved plan has a task that says so and holds
@@ -224,8 +228,8 @@ the blueprint (a fenced block under the task, written as knowledge base topic `1
 what it made like any other task: `ListArtifacts`, `ValidateModule`, tests. `ApproveGeneration` there is your call to
 make only because the owner approved that plan. What a generation makes is recorded as the Server's own work, not
 in the change's list of artifacts: name what it made in a note (`AddChangeNote`). Never start one another way
-(`lf generate`, the Server's REST API), and never push files with `lf push`: the module's draft isn't kept as files
-in this workflow, and those go around the change.
+(a command-line tool, the Server's REST API), and never push files to the module: its draft isn't kept as files in
+this workflow, and those go around the change.
 
 ### Work the authoring server can't do
 
