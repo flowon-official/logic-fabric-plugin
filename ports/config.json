@@ -1,0 +1,16 @@
+{
+  "short": "Build Logic Fabric modules",
+  "category": "Developer Tools",
+  "codexAgentPrefix": "logic_fabric",
+  "servers": {
+    "logicfabric": {
+      "title": "Logic Fabric authoring"
+    }
+  },
+  "rewrites": [
+    {
+      "pattern": "```\\nnode \"\\$\\{CLAUDE_PLUGIN_ROOT\\}\\/scripts\\/document\\.mjs\" \"<the \\.md file>\" --format <markdown, word or pdf>\\n```\\n\\nIf the path above still shows `\\$\\{CLAUDE_PLUGIN_ROOT\\}`, the script is `scripts\\/document\\.mjs` in this plugin's folder\\n\\(`[^`]+`, under `~\\/\\.claude\\/plugins\\/`\\): find it with Glob and run it the same way\\.",
+      "replacement": "```\nnode \"<plugin folder>/scripts/document.mjs\" \"<the .md file>\" --format <markdown, word or pdf>\n```\n\nThe plugin folder (`{plugin}`) is three folders above this skill's `SKILL.md` (`ports/skills/document/`)."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+---
+description: Independent review of the change's artifacts against its approved spec and plan and the authoring rules; saves the review on the Server and hands findings back to the build.
+argument-hint: "[artifact names, to review only those]"
+disable-model-invocation: false
+---
+
+Follow the `logic-fabric:authoring` skill. The review of your active change, or a review of the named artifacts:
+$ARGUMENTS
+
+1. Call `GetChange`: the stage must be `review`. In `build`, the build isn't done: `/logic-fabric:build` finishes it
+   and moves the change on. With no active change, review the artifacts that were named, report the findings in
+   your reply, and skip the rest: there is no change to save them on.
+2. Hand the review to the `logic-fabric:reviewer` agent with: the module, the change's number, and the artifacts
+   the change created, changed and deleted (`artifacts` in `GetChange`). It reads the change's documents itself.
+   Don't pass it your own opinion of the work.
+3. If the change touches who can run what (an execution policy, a permission or role, an API path, an MCP tool, an
+   agent, a service, an external connection), also hand the same to the `logic-fabric:security-reviewer` agent.
+4. The agents return their findings to you; they save nothing. Merge them into the `review` document (template in
+   the `authoring` skill): one row per finding with severity, artifact, path, rule, evidence, fix and status, and
+   what `ValidateModule` reports in its header; and under `## Failing tests`, each test that fails in the change's
+   latest run of every suite, as the run names it (`<suite> / <test>`), with what it means for the change - the
+   Server asks for the acceptance only when each is named there. Save it: `SaveChangeDocument review`.
+5. Every blocker or major finding is fixed, unless the owner chooses to accept it as a risk (ask them; it stays in
+   the review as `accepted as a risk`, with their reason). To fix:
+   1. `SetChangeStage build`, with a note that names the findings to fix. The module changes only in the build.
+   2. Fix each in its artifact, validate it and run its tests, as the build does, and add a note of the fix
+      (`AddChangeNote`). A fix that needs what the plan doesn't have (a new artifact, a changed signature, a delete)
+      is a plan amendment, approved like any other (`/logic-fabric:build`, step 4).
+   3. Run every suite again (`RunTestSuites` with no names), then `SetChangeStage review`, its note naming any
+      failing test the owner chose to leave (`/logic-fabric:build`, step 6).
+   4. Review again, only the artifacts the fixes changed, and save a new version of the `review` with each finding
+      `fixed` or still `open`.
+6. When no blocker or major finding is open, offer the next step as a choice in your question tool: the acceptance
+   (`/logic-fabric:accept`), or not now ("Offer the next step" in the authoring skill says how).
