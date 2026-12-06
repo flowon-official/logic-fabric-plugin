@@ -25,7 +25,8 @@ You need:
 - **Claude Code**, and **Node.js 18 or later** for the Word and PDF documents. Nothing else: the plugin connects to
   your Server's authoring endpoint over HTTP, and you sign in to it in your browser.
 - **A folder to work in.** A folder works on one module at a time, and remembers which in `.logic-fabric.json`. It
-  doesn't have to be a repository: nothing of a change is kept in it.
+  doesn't have to be a repository: nothing of a change is kept in it. In the Claude desktop app, choose the folder:
+  a session without one works in a folder made for it alone, and the module chosen there goes with the session.
 
 ## Install
 
@@ -42,7 +43,9 @@ You need:
 2. Restart Claude Code in your folder, open `/mcp`, select **plugin:logic-fabric:logicfabric** and choose
    **Authenticate**. Your browser opens the Server's sign-in, then a page that asks you to allow the client, with
    read or write access; Claude Code keeps the sign-in and renews it. The server then offers your modules, the
-   Server's knowledge base and every module tool.
+   Server's knowledge base and every module tool. In the Claude desktop app, sign in where it offers it for the
+   session's `logicfabric` server; if that doesn't take, sign in from a terminal (`claude`, then `/mcp`): the app
+   and Claude Code keep one sign-in. A session started before the sign-in needs a new one.
 3. Run `/logic-fabric:start <what the business needs>`. The first time, it asks which module the folder is for and
    writes it to `.logic-fabric.json`.
 
@@ -67,7 +70,9 @@ production), change the setting (`/plugin`, Logic Fabric, its options) and sign 
 set up for one Server says so when the plugin reaches another, rather than work on a module of the same name there.
 
 If you installed the Claude Code plug-in that comes with the Logic Fabric platform's sources, or added a server of
-your own for the same endpoint, remove it: you would see every tool twice.
+your own for the same endpoint, remove it: you would see every tool twice. A "Logic Fabric" connector added in
+claude.ai is another such server: it signs in apart, and signing in to it doesn't sign in the plugin. The plugin's
+commands and agents work only with its own `logicfabric` server.
 
 ## Views in the conversation
 

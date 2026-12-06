@@ -108,6 +108,30 @@ test('the folder\'s module is kept in .logic-fabric.json, and every module tool 
   }
 });
 
+// 2026-12-06, the Claude desktop app: the plugin's server waited for its sign-in, the user picked "Signed in" without
+// signing in, and the session went on with a claude.ai connector to the same Server - whose tools the plugin's agents
+// can't use. The folder was the app's scratch folder, and the status of a change of 110 tasks (92 KB) was more than
+// a client takes from one tool.
+test('a sign-in is checked on the plugin\'s own server, and never worked around with another server', () => {
+  const server = read('commands', 'server.md');
+
+  assert.match(server, /the sign-in took only if the `logicfabric` server's own\s+`ListModules`\s+answers/);
+  assert.match(server, /Never go on with it instead/);
+  assert.match(server, /`scratch-workspaces`/, 'server says when the folder goes with the session');
+  assert.match(read('commands', 'status.md'), /never\s+another server that reaches the same Logic Fabric Server/);
+  assert.match(read('skills', 'authoring', 'SKILL.md'), /never go on with another\s+MCP server that reaches the same Logic Fabric Server/);
+});
+
+test('status reads a change\'s summary, which a change of any size fits in', () => {
+  const status = read('commands', 'status.md');
+
+  assert.match(status, /`GetChange` with `summary` true/);
+
+  for (const field of ['taskStates', 'unfinishedTasks', 'artifactsByKind']) {
+    assert.match(status, new RegExp(`\`${field}\``), `status shows ${field}`);
+  }
+});
+
 test('the authoring skill teaches every tool of a change, and every refusal an agent can meet', () => {
   const skill = read('skills', 'authoring', 'SKILL.md');
 

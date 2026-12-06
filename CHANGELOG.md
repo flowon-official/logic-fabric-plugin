@@ -2,6 +2,19 @@
 
 Each release is tagged `v<version>`.
 
+## 0.2.1 (2026-12-06)
+
+- `status` asks the Server for a change's summary (`GetChange` with `summary`): its tasks counted by state with only
+  the open and blocked ones listed, and what it built counted by kind. A change of a hundred tasks answered more than
+  a client takes from one tool. A Server that doesn't take `summary` yet answers the whole lists, and the agent
+  counts them.
+- The sign-in is checked, not taken on the user's word: after "done", the `logicfabric` server's own `ListModules`
+  has to answer. The agent never goes on with another MCP server that reaches the same Logic Fabric Server, such as
+  a "Logic Fabric" connector added in claude.ai: it signs in apart, and the plugin's agents can't use it. `server`
+  says how to sign in from the Claude desktop app.
+- `server` says when the folder is one the client made for that session alone (the Claude desktop app with no
+  folder chosen): its `.logic-fabric.json` goes with the session.
+
 ## 0.2.0 (2026-12-06)
 
 - The plugin no longer needs the `lf` command-line tool, or .NET: its `logicfabric` server is your Logic Fabric
