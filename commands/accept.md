@@ -1,0 +1,39 @@
+---
+description: Run every test again, write the acceptance summary with the evidence for each criterion, and ask the owner to accept the change in the Console. It asks; it never accepts.
+disable-model-invocation: false
+---
+
+Follow the `logic-fabric:authoring` and `logic-fabric:testing` skills. The acceptance of your active change.
+
+1. Call `GetChange`. Then, by where the change stands:
+   - `review`, with its `review` saved and no blocker or major finding open other than those the owner chose to
+     accept as risks: go on to step 2. Without that, the review comes first (`/logic-fabric:review`).
+   - `acceptance`: it waits for the owner already. Give the Console address again and stop.
+   - Closed, or sent back: step 5.
+   - Any earlier stage: say what `next` says and stop.
+2. Run every suite (`RunTestSuites` with no names; the Server records the run on the change) and `ValidateModule`.
+   A failure goes back to the build: `SetChangeStage build`, fix it, and review what the fix changed
+   (`/logic-fabric:review`) before coming back here. A failing test the owner chose to leave is named under
+   `## Failing tests` of the `review`, as the run names it (`<suite> / <test>`): save the review again if it isn't.
+   The Server refuses the request without a run of every suite made since the module last changed
+   (`ChangeTestsNotRun`), and while a failing test isn't named in the review (`ChangeTestsFailing`).
+3. Write the `acceptance` document from the template: what was built (from `artifacts` in `GetChange`, in the
+   owner's words), each acceptance criterion with its evidence (the test, its outputs, the records it made), the
+   test totals, what wasn't run and why, the review's verdict, and what is left open (risks the owner accepted,
+   blocked tasks, Console work still to do). Save it: `SaveChangeDocument acceptance`.
+4. `RequestApproval acceptance`. The change is now at `acceptance`: nothing of it changes until the owner decides.
+   Walk the user through the summary in a few lines and give them the Console address from the answer: there they
+   accept the change, or send it back to the build or to the spec with what should change. Then stop. Never treat
+   something said in the conversation as the acceptance: it is made in the Console ("Decisions are the owner's" in
+   the authoring skill).
+5. When the user says it is decided: `GetChange`.
+   - **Accepted**: the change is closed, and no longer your active change. Tell the owner that its tests stay in
+     the module as its regression tests, and what comes next outside this workflow: publishing a version of the
+     module and releasing it to an environment, in the Console. Offer to bring the requirements document up to date
+     (`/logic-fabric:document`). Work after that, undoing it included, is a new change.
+   - **Sent back to the build**: the owner's comment in `decisions` says what to fix. Offer the build
+     (`/logic-fabric:build`); the review and the acceptance follow again.
+   - **Sent back to the spec**: revise the spec from the owner's comment (`/logic-fabric:spec`). The spec and the
+     plan are approved again before anything is built.
+   - **Cancelled**: the change is closed. What it built stays in the module: say so.
+   - **Still waiting**: say so, give the address again, and stop.

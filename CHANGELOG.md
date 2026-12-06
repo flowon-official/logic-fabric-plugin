@@ -1,0 +1,50 @@
+# Changelog
+
+Each release is tagged `v<version>`.
+
+## 0.1.0 (2026-12-04)
+
+- The first version of the Logic Fabric plugin, for Claude Code, OpenAI Codex and GitHub Copilot: a change to a logic
+  module goes from a request to a spec, a build plan, a build with tests, a review and an acceptance.
+- The Logic Fabric Server keeps the change: its request, spec, plan, tasks, test runs, review, acceptance summary
+  and every decision are stored with the module and shown on the change's page in the Console. Nothing of a change
+  is kept on the user's machine or in a repository, so a change can be taken up in another client, or by a
+  colleague.
+- Approvals are the owner's, made in the Console: the agent asks for a decision on the spec, the plan and the
+  finished change, gives the address of the change's page and stops. After an approval it goes on from where the
+  Server says the change stands; after a comment it revises the document and asks again.
+- The Server holds the workflow, for every client: the module changes only in a change's build, against the
+  approved spec and plan; a delete, a removed or rewritten test or a removed dependency must be named in the
+  approved plan, by its kind and whole name, unless the change created it; a change goes to its review and to its
+  acceptance only with every test suite run since its last edit, each failing test fixed or named; and nothing of
+  a change is altered while it waits for acceptance.
+  The plugin has no hooks. A module's owner makes the workflow mandatory for agents with the module's switch in
+  the Console, "Require a change".
+- It builds through the Logic Fabric Server's authoring MCP server, reached with the `lf` command-line tool, signed
+  in as the user (the `logicfabric` server). In Claude Code the plugin starts it; the `setup` skill configures it
+  for Codex and Copilot.
+- Several Logic Fabric Servers: `lf` keeps a sign-in per Server, and `server` picks the Server and the module a
+  folder works on. The `logicfabric` server is pointed there while it runs - its tools change at once, with no
+  reconnect - and the folder remembers the choice. A folder can be pinned to a Server or a module for everyone
+  (`LF_SERVER`, `LF_MODULE` in its Claude Code settings).
+- In a client that renders MCP Apps, the Server's answers come with views: a module's changes and each change, a
+  change's document, a test run and a validation, with refresh, run again, open in the Console and "hand this to
+  the agent". A view never decides. Terminals answer in text as before.
+- Commands: `start`, `spec`, `plan`, `build`, `review`, `accept`, `status`, `test`, `document`, `server`. Agents: `explorer`,
+  `reviewer`, `security-reviewer`, `documenter`. Skills: `authoring`, `artifacts`, `testing`. The artifact grammar
+  isn't copied: the skills point to the Server's knowledge base.
+- A change's tests are one suite, each test named by the acceptance criteria it proves, and they stay in the module
+  as its regression tests.
+- A quick change, of at most two artifacts and no data model change, has no plan: its tasks end the spec, and the
+  spec's approval opens the build.
+- `document` writes the module's business requirements document as built (Markdown, Word or PDF, with a BPMN
+  diagram of each business process) to `docs/` or where the user says.
+- From the first change worked against a Server from its request to its acceptance: `start` says, before a change is
+  opened, that a module with no design environment can't run its tests (so its changes stop at the end of their
+  build) and that a person creates one in the Console; and `setup` gives Codex ten minutes for a tool call, since a
+  run of the tests that first starts the design environment outlasts its 60 seconds.
+- From the first module built whole through the plugin (every artifact kind, eight suites): the skills say how an
+  artifact is read when two kinds share its name (`<kind>:<name>`), that capability tags and the organization block
+  are patched with the artifact, how a test removes its data (`cleanup`, `cleanUpCreated`, `beforeEach`, a cleanup
+  step marked Continue on error), how a persona's suite is run as that persona's user (`runAs`, by name or email),
+  and how a run's coverage (`untouched`) is read. `DocumentExtractor` is in the kinds table.

@@ -1,0 +1,411 @@
+# Logic Fabric
+
+Build Logic Fabric modules the way software is built. You describe what the business needs; Claude writes a spec in
+Logic Fabric terms for you to approve, then a build plan with its tests for you to approve, then builds the data
+models, logic blocks, flows, business processes, APIs, security, integrations, agents and journeys, tests them, has
+them reviewed, and shows you the results to accept. It can also document a module as built.
+
+Claude works through your **Logic Fabric Server's authoring server**, signed in as you. It changes the **draft** of
+one module, exactly as Studio's edits do, and it can only see and change what your permissions on that module allow.
+Tests run in the module's design environment. Publishing a version and releasing it to an environment stay in the
+Console.
+
+The work itself is kept by the Server too. Each piece of work is a **change** of the module: its request, spec, plan,
+tasks, tests, review and your decisions are stored with the module and shown in the Console. Nothing of it is kept
+on your machine or in a repository, and you approve in the Console, not in the chat.
+
+## Before you start
+
+You need:
+
+- **The address of your Logic Fabric Server** (your tenant's host), and a user who may edit the module.
+- **A logic module** with its design environment. Modules are created in the Console; the plugin builds in one that
+  exists.
+- **The Logic Fabric command-line tool**, `lf`, signed in as you (it needs .NET 10):
+
+  ```bash
+  dotnet tool install -g Flowon.LogicFabric.Cli
+  lf login --server https://<your Logic Fabric Server>
+  ```
+
+  `lf login` shows a code that you approve in the Console. The plugin reaches the Server only through `lf`, so it
+  never holds your sign-in.
+- **Claude Code** and **Node.js 18 or later** (the plugin starts `lf` and makes the Word and PDF documents with
+  Node.js).
+- **A folder to work in.** A folder works on one module of one Logic Fabric Server at a time, and remembers which.
+  It doesn't have to be a repository: nothing of a change is kept in it.
+
+## Install
+
+1. Add the marketplace and install the plugin:
+
+   ```bash
+   claude plugin marketplace add flowon-official/ai-plugins
+   claude plugin install logic-fabric@flowon
+   ```
+
+2. Restart Claude Code in your folder. `/mcp` lists **plugin:logic-fabric:logicfabric**: until the folder has a
+   module, it offers your modules and the Server's knowledge base.
+3. Run `/logic-fabric:start <what the business needs>`. The first time, it asks which module the folder is for and
+   selects it: the module's tools are there at once, with no reconnect.
+
+## Several Logic Fabric Servers
+
+`lf` keeps a sign-in for each Logic Fabric Server you work with, each under a name:
+
+```bash
+lf login --server https://staging.contoso.example --name staging
+lf login --server https://contoso.example --name production
+lf servers                     # the sign-ins; * marks the default
+lf servers use staging         # the default: what a folder that selected nothing works on
+lf logout production           # forgets one
+```
+
+In a session, **`/logic-fabric:server`** lists them and lets you pick the Server, then the module, that the folder
+works on. You can also name them: `/logic-fabric:server staging Sales`. The `logicfabric` server is pointed there
+at once: its tools become that Server's and that module's, with no reconnect and no restart, and the next session in
+the folder starts there. `/logic-fabric:status` says which Server and module a folder works on.
+
+Which Server and module a folder works on is the one thing kept on your machine, and `lf` keeps it
+(`~/.lf/folders.json`, beside your sign-ins), not the folder. A sign-in is only ever sent to the Server it was made
+at.
+
+To pin a folder for everyone who works in it, name the module, the Server, or both in its Claude Code settings,
+`.claude/settings.json` (or `.claude/settings.local.json` for yourself):
+
+```json
+{ "env": { "LF_SERVER": "https://contoso.example", "LF_MODULE": "Sales" } }
+```
+
+`LF_SERVER` is a Server's address, or the name of a sign-in. Every session in a pinned folder starts at the pin; a
+session can still select another for itself.
+
+If you installed the `lf` plug-in that comes with the Logic Fabric platform's sources, uninstall it: it starts the
+same server, and you would see every tool twice. If the folder has a `.mcp.json` written by `lf use`, remove its
+`logicfabric` entry for the same reason.
+
+## Views in the conversation
+
+In a client that shows a page beside a tool's answer (MCP Apps: Claude on the web and the desktop, Visual Studio
+Code's Copilot chat), the Server's answers come with a view: the module's changes and each change (its stage, what
+waits for you, its documents, your decisions, tasks, tests and what it built), a change's document as you read it, a
+test run with its failing tests, and a validation's issues by artifact. A view can refresh, run the tests again, open
+the change in the Console, and hand a failing test or an issue to the agent as a message in the conversation. It
+never decides: approving, sending back and accepting stay on the change's page in the Console.
+
+A terminal shows no views (Claude Code, Codex and the Copilot CLI answer in text); nothing of the workflow needs
+them.
+
+## Codex and GitHub Copilot
+
+The plugin works the same way in OpenAI Codex and in GitHub Copilot (the Copilot CLI, and Visual Studio Code). It
+needs `lf` and Node.js 18 or later there too.
+
+1. Install it:
+
+   ```bash
+   copilot plugin marketplace add flowon-official/ai-plugins     # GitHub Copilot
+   copilot plugin install logic-fabric@flowon
+
+   codex plugin marketplace add flowon-official/ai-plugins       # Codex
+   codex plugin add logic-fabric@flowon
+   ```
+
+2. In your repository, run the plugin's `setup` skill: `/logic-fabric:setup` in Copilot, `$logic-fabric:setup` in
+   Codex. It writes the `logicfabric` server (`lf mcp`) into the repository's `.github/mcp.json` for Copilot, or
+   `.codex/config.toml` for Codex, where it also copies the plugin's agents into `.codex/agents/`. These files
+   hold no secret and can be committed.
+3. Trust the repository's folder when the client asks (neither loads a repository's servers otherwise), and restart
+   it.
+4. Choose the Server and the module with the `server` skill (`/logic-fabric:server`, `$logic-fabric:server`), or
+   let `start` ask for the module.
+
+What differs from Claude Code:
+
+- The commands are skills you run by name: `/logic-fabric:plan` in the Copilot CLI, `$logic-fabric:plan` in Codex.
+  In Copilot you can pick the next step instead, as in Claude Code; Codex names it and takes it when you answer
+  yes.
+- A client that doesn't list a server's tools again when they change shows the module's tools only after one
+  restart; the folder remembers the choice, so the restart is all it takes. `setup` with a module's name
+  (`setup Sales`) pins the repository to that module for everyone instead.
+- In Codex, run `setup` again after a plugin update, to refresh the agents.
+
+Everything else is the same in the three clients, because the Server holds it: the stages, your approvals and what
+a change may do.
+
+## How a change is built
+
+Every change goes through the same stages, the way a software change does. Claude does the work in each stage and
+stops at the gates for you: nothing is built until you approve what will be built, and nothing is finished until
+you accept it.
+
+```mermaid
+flowchart TD
+    request["Request<br/>start"] --> spec["Spec<br/>spec"]
+    spec -- "you approve" --> plan["Build plan<br/>plan"]
+    spec -. "quick change:<br/>one approval" .-> build
+    plan -- "you approve" --> build["Build<br/>build"]
+    build -- "every task done,<br/>every test passes" --> review["Review<br/>review"]
+    review -- "findings to fix" --> build
+    review -- "nothing major open" --> accept["Acceptance<br/>accept"]
+    accept -- "you accept" --> done(["Accepted:<br/>ready to publish"])
+    accept -. "you send it back" .-> build
+    accept -. "you send it back" .-> spec
+```
+
+| Stage | Command | What Claude does | Your part | Kept on the Server |
+|---|---|---|---|---|
+| Request | `start <request>` | Looks at what the module has, opens the change and asks the questions the spec depends on | Answer them | The change and its request |
+| Spec | `spec` | Writes the requirements, who may run what, and the acceptance criteria | Approve it in the Console, or send it back | The spec, every version; your decision |
+| Build plan | `plan` | Orders the work into tasks and designs the tests that prove each one | Approve it in the Console, or send it back | The plan, every version; your decision |
+| Build | `build` | Creates, validates and tests each artifact, then tests everything together | | Each task's state, the build's notes, the test runs, what was created, changed and deleted |
+| Review | `review` | Has the change reviewed independently against the spec and the rules | | The review |
+| Acceptance | `accept` | Runs every test again and writes up the evidence | Accept it in the Console, or send it back | The acceptance summary; your decision |
+
+Each command is `/logic-fabric:<command>`. After `start` you rarely type one: when a stage is done, Claude asks what
+to do next, with the next step as the first choice. Run `/logic-fabric:status` at any time to see the stage, what
+waits for you, the tasks done and open, the last test run, what was built, the address of the change's page in the
+Console, and the next step.
+
+### Request
+
+```
+/logic-fabric:start When an order over 10,000 is placed, route it to a sales manager for approval and tell the customer
+```
+
+Claude first looks at the module's changes: if the request belongs to one that is already open, it takes that one
+up instead of opening another. Run `start` with no request to take up where you left off.
+
+For new work, Claude reads what already exists: the artifacts the request touches and what references them, the
+data involved, the permissions and roles, what the design environment offers to import. It then opens the change on
+the Server, with your request in your own words, and tells you its number and the address of its page in the
+Console. It asks the questions the spec can't do without (who may run it, thresholds, which records, what happens
+on failure) in one message, and saves the request with what it found and your answers. Nothing in the module is
+changed in this stage.
+
+### Spec
+
+`spec` writes the spec in your business's words and Logic Fabric terms:
+
+- the data model, with every entity, property and value set checked against the module or declared new;
+- the permissions and roles the change needs;
+- one requirement per behaviour (`REQ-1`, `REQ-2`, ...), each naming the artifact that will do it, for example the
+  flow `ApproveOrder`;
+- an access statement for every entry point (an API operation, an MCP tool, an agent, a job, an event handler, a
+  process people start): who may run it, under which condition, and what a refused caller is told;
+- acceptance criteria with concrete values: *Given a Gold customer's order of 12,000, when it is placed, then it
+  waits for a sales manager and the customer is told.*
+
+Claude checks the spec (criteria for every requirement, nothing named that doesn't exist, no "to be decided"), saves
+it on the Server, asks for your approval, gives you the address of the change's page, and stops (see
+[Approvals](#approvals)).
+
+### Build plan
+
+`plan` turns the approved spec into the build plan, one task per artifact, in the order they can be built (the
+Server's own build order): dependencies and security first, then value sets and the data model, blocks before the
+flows that call them, processes, and last what runs or exposes them (jobs, event handlers, API paths, MCP tools,
+agents) and journeys. Each task lists its inputs, outputs and errors, its access rule, its tests and when it is
+done. A change to an existing artifact lists what references it.
+
+The plan also designs the tests: every acceptance criterion, the boundaries (10,000 and 10,001), the failures, and
+for every access rule a caller who may run it and one who may not. And it names what only people can do in the
+Console (an instance to add to the design environment, a role to assign), so you see that work before you approve.
+
+The plan's summary tells you what will exist, what changes, what runs on its own once built, what is deleted, and
+the risks. Claude saves it, asks for your approval and stops, as for the spec.
+
+### Build
+
+`build` works through the tasks in order. For each one, Claude reads how the kind is written from the Server's
+knowledge base, creates or changes the artifact through the authoring server, has the Server validate it and fixes
+what it reports, writes the task's tests into the change's test suite, and runs them in the design environment.
+It marks each task done on the Server as it goes, and notes what is worth knowing later; the Server records what
+the change created, changed and deleted, and each test run.
+
+When every task is done, Claude validates the whole module and runs every test suite, including those of earlier
+changes, then hands the change to the review.
+
+If a task still fails after three attempts, Claude stops, marks it blocked with the error and tells you. If the
+build needs something the plan doesn't have (a new artifact, a changed input, a data model change, a delete), Claude
+saves a new version of the plan and asks you to approve it again: the Server puts the change back to its plan
+stage, and nothing more is built until you do.
+
+### Review
+
+`review` gives the change to a reviewer agent that sees the artifacts, the spec and the plan, but not Claude's
+opinion of its own work. It checks them against the spec, the plan, the Server's validation and the knowledge base's
+rules. A change to who can run what also gets a security review. Claude saves the findings as the change's review,
+each with its severity, where it is, the rule, the evidence and the fix. Every blocker or major finding is fixed:
+the change goes back to the build, and is reviewed again.
+
+### Acceptance
+
+`accept` runs every test again and writes the acceptance summary: what was built, each acceptance criterion with
+its evidence, the test totals and the review's verdict. It then asks you to accept, and stops. From then on nothing
+of the change can be altered until you decide, on the change's page in the Console:
+
+- **Accept** closes the change. Its tests stay in the module as its regression tests, and the module is ready for
+  you to publish a version and release it, in the Console.
+- **Request Changes** sends it back, to the build or to the spec, with what should change. Back to the spec, the
+  spec and the plan are approved again before anything is built.
+
+### Quick changes
+
+A change of at most two artifacts with no data model change is a quick change: it has no plan. The tasks go at the
+end of the spec, and the spec's approval opens the build. A change is opened as quick, or not; it doesn't become one
+later.
+
+### Changing or removing what a change built
+
+An accepted change is closed. To change or remove what it built, start a new change. When a plan deletes an
+artifact, it names it on a line of its own (`Delete Block HandlingFee: <reason>`) and a task first checks that
+nothing references it. A test of an earlier change is removed the same way
+(`Delete test <suite> / <test>: <reason>`), never because it fails, and rewritten only by a line of its own
+(`Change test <suite> / <test>: <reason>`).
+
+### Approvals
+
+An approval is yours, never Claude's, and you give it in the Console.
+
+When a spec, a plan or a finished change is ready for you, Claude asks the Server for your decision, gives you the
+address of the change's page (`https://<your Server>/logic/modules/<module id>/changes/<number>`) and stops. The
+Server also puts a notification in your Console feed. On the page:
+
+- the document's tab shows the version that waits, its fingerprint, and what changed since the version you decided
+  on before;
+- **Approve** lets the change go on; **Request Changes** sends the document back, with a comment that says what
+  should change. At the acceptance the two are **Accept** and **Request Changes**, which then asks whether the
+  change goes back to its build or to its spec.
+
+Then tell Claude to go on. It reads your decision from the Server: after an approval it starts the next stage, and
+after a comment it revises the document from what you wrote and asks again.
+
+A decision is a person's. The Server takes one only from someone signed in to the Console in a browser, who may
+edit the module. It refuses one from the `lf` sign-in Claude works with, from a personal access token and from an
+automation client, so Claude can't approve its own plan, whatever it is asked and whichever client it runs in.
+Saying "approved" in the chat approves nothing: Claude gives you the address again.
+
+Each decision is on a version: the Server records the document's version and fingerprint, who decided, when, and
+the comment. A new version of an approved spec or plan needs your approval again.
+
+### What the Server holds
+
+The Server holds the workflow itself, for every client and every session. The plugin has no hooks and checks
+nothing on your machine: its commands and skills tell Claude how to work, and the Server refuses what the workflow
+doesn't allow.
+
+- In a change, Claude can change the module (create, change, delete, import, generate) only while the change is in
+  its build stage, which it reaches only through your approvals: the spec's and the plan's (the spec's alone, for a
+  quick change). Reading is always allowed; tests also run during the review and the acceptance.
+- The build is always against what you approved. Saving a new version of the spec puts the change back to its spec
+  stage, and a new version of the plan back to its plan stage; what was asked of you about the old version is
+  withdrawn.
+- A delete goes through only when the approved plan names it, or when the change created the artifact itself. The
+  same holds for the tests of earlier changes, removed or rewritten, and for the module's dependencies. The plan's
+  line names the kind and the whole name: `Delete Entity OrderLine: <reason>` lets the entity `OrderLine` go, not
+  `Order`, and no flow of that name.
+- The build can't be handed to the review while a task is neither done nor blocked, and your acceptance can't be
+  asked for without the review and the acceptance summary. Both also need a run of every test suite made since the
+  module last changed. A test that still fails is fixed, or named with why it is left: in the note of the move to
+  the review (the change's Activity) and in the review itself.
+- While a change waits for your acceptance, nothing of it changes. An accepted or cancelled change takes nothing
+  more.
+- Every decision is yours, made in the Console (see [Approvals](#approvals)). You can also cancel an open change
+  there, with a reason; what it built so far stays in the module.
+
+**Making the workflow mandatory.** The rules above apply to edits made in a change. Whether an agent may also edit
+a module *outside* any change is the module's own setting, off by default. To require a change for every edit an
+agent makes, open the module's **Changes** tab in the Console and switch on **Require a change**, in the list's
+toolbar; it asks you to confirm. From then on the Server refuses an agent's edit that belongs to no change, from
+this plugin or any other client that works through the authoring server or `lf`. People's edits in Studio are never
+affected.
+
+What this doesn't cover: the Server's own generation when it is started outside the authoring server (`lf generate`,
+or Generate from documents in Studio) isn't part of a change. And the workflow holds an agent to what you approved;
+what keeps a module safe is still who may edit it, and that nothing reaches an environment before you publish and
+release it.
+
+### Where a change is kept
+
+On the Server, with the module. Nothing of it is written to your folder: the Console shows it all, to everyone who
+may read the module.
+
+- The **Changes** tab of the module's page lists every change, with its stage or the decision it waits for, tasks
+  done, tests passed, who opened it and its last activity. Three tiles above the list count the changes that wait
+  for a decision, those in progress and those done, and filter it.
+- A change's page shows what waits for you at the top and, in tabs, the Overview (stage, tasks, tests and artifacts
+  as figures, the request, every decision with its comment), the Spec, the Plan with its tasks and their state, the
+  Tests (the runs, and the tests the change wrote), the Artifacts it created, changed and deleted, the Review with
+  the acceptance summary, and the Activity: every step, note and decision.
+
+A change belongs to the module, not to a session or a machine: start it in one client and take it up in another,
+or let a colleague take it up, with `/logic-fabric:start`.
+
+## Document a module
+
+`/logic-fabric:document` changes nothing in the module, runs at any time, and writes the business requirements
+document of the module as built: its processes, flows, business rules, data model, APIs, agents and tools, jobs,
+events, integrations, configurations, security and journeys, in plain business language. It is the one thing the
+plugin writes to your disk: `docs/<module>-requirements.md` in your folder, or the file or folder you name. It is
+Markdown, or Word or PDF when you add `word` or `pdf`, for example `/logic-fabric:document pdf`. The plugin makes
+the Word file itself. It prints the PDF with Microsoft Edge, Google Chrome or Chromium; with none of them, it writes
+an HTML page that you can print to PDF from a browser.
+
+The Word and PDF files start with a contents page, with page numbers (Word asks to update them when it opens the
+file). Each business process is drawn as a BPMN diagram, and is also saved next to the document as a `.bpmn` file,
+which BPMN tools such as Camunda Modeler or bpmn.io open and edit.
+
+You can also just ask, for example "Which flows write to Order, and who may run them?".
+
+## What's in the plugin
+
+| Part | Names | Purpose |
+|---|---|---|
+| Skills | `authoring`, `artifacts`, `testing` | The workflow, the change and its rules; how to build each kind of artifact with the authoring server's tools; tests |
+| Commands | `start`, `spec`, `plan`, `build`, `review`, `accept`, `status`, `test`, `document`, `server` | The stages, where changes stand, running tests, the requirements document, and which Server and module the folder works on |
+| Agents | `explorer`, `reviewer`, `security-reviewer`, `documenter` | Specialists that read the module; the first three write nothing, the documenter writes the requirements document |
+| MCP server | `logicfabric` | `lf mcp`, the connection to your Logic Fabric Server's authoring server, for the folder's Server and module; its own tools `ListServers`, `SelectServer` and `SelectModule` choose them |
+
+The plugin does not include or host a server, it has no hooks, and it holds no copy of the artifact grammar: the
+Server's knowledge base documents every kind of artifact, and Claude reads it from your Server, so it always matches
+your version.
+
+## Troubleshooting
+
+| What you see | What to do |
+|---|---|
+| "The Logic Fabric command-line tool (lf) isn't installed or isn't on the PATH" | Install it (`dotnet tool install -g Flowon.LogicFabric.Cli`), sign in (`lf login --server <address>`), then reconnect the `logicfabric` server in `/mcp`. |
+| The server lists only `ListServers`, `SelectServer` and `SelectModule` | It reaches no Logic Fabric Server: you aren't signed in, the folder remembers a sign-in you removed, or the Server is away. `/logic-fabric:server` says which, and picks another. |
+| The server lists only `ListModules` and the knowledge base | The folder works on no module yet: `/logic-fabric:start` asks which, or `/logic-fabric:server` picks one. |
+| You picked a module, and its tools don't show | The client didn't list the server's tools again. Reconnect it in `/mcp`, or restart the client: the folder remembers the choice. |
+| The folder goes back to another Server or module with every session | It is pinned: `LF_SERVER` or `LF_MODULE` in the folder's `.claude/settings.json` or `.claude/settings.local.json` (in Codex and Copilot, `--server` or `--module` in the server's arguments). Remove the pin, or change it. |
+| The module's tools are listed, but none for changes (`ListChanges`, `OpenChange`) | Your Logic Fabric Server doesn't keep changes: the workflow needs a version that does. Ask your administrator. |
+| A tool answers that you aren't signed in, or `401` | Your sign-in ended. Run `lf login --server <address>` in your terminal, then `/logic-fabric:server` to select it again. |
+| Claude says the change still waits, but you decided | Tell it to go on, or run `/logic-fabric:status`: it reads your decision from the Server. |
+| The change's page shows nothing to approve | Nothing waits for a decision (its Overview says what the change waits for), or you may not edit the module. |
+| `[ChangeRequired]` | The module takes agents' edits only in a change (its owner switched that on). Run `/logic-fabric:start` to open a change or take one up. |
+| `[ChangeNotInBuild]` | The module changes only while a change is being built. `/logic-fabric:status` shows what the change waits for: usually your approval, in the Console. |
+| `[ChangeAwaitingAcceptance]` | The change waits for your acceptance, and nothing of it changes until then. Accept it or send it back, in the Console. |
+| `[ChangeStage]` | The step doesn't fit the change's stage, for example a plan before the spec is approved. `/logic-fabric:status` shows the stage and the next step. |
+| `[ChangeTasksOpen]` | The build isn't over: a task is still open. Claude finishes it, or marks it blocked with what blocks it. |
+| `[DeleteNotListed]` | The approved plan doesn't name that delete. Claude adds its line to the plan and asks you to approve the plan again. |
+| `[RewriteNotListed]` | The approved plan doesn't name the earlier test that would be rewritten. Claude adds its line to the plan and asks you to approve the plan again, or writes a new test instead. |
+| `[ChangeTestsNotRun]` | The change's tests haven't all run since the module last changed. Claude runs every suite and repeats the step. |
+| `[ChangeTestsFailing]` | Tests fail in the latest run. Claude fixes them in the build, or asks you whether to go on with them named and explained. |
+| `[ChangeClosed]` | The change is accepted or cancelled. Further work on what it built is a new change: `/logic-fabric:start`. |
+| `[ChangeConflict]` | Someone else wrote the change at the same moment. Claude reads it again and repeats the step. |
+| `[ChangeDecisionNeedsPerson]` | A decision was tried with a sign-in that isn't a person's in a browser. Decide on the change's page in the Console, signed in yourself. |
+| A change is refused with `StaleRevision` | Someone changed the artifact, in Studio perhaps. Claude reads it again and redoes its change on what is there. |
+| A test can't run: the design environment isn't running, or an import finds no source | That is Console work: start the design environment, or add the instance to it, then tell Claude to go on. |
+| "The module has no design environment" | Its tests run there, and a change leaves its build only with a run of every suite. Create one on the module's page in the Console (Create Design Environment), then tell Claude to go on. |
+| A long tool call (a run of the tests that first starts the design environment) ends with no answer, or "response completed without a reply" | Something between you and the Server ended a response that took too long, or the client's own limit on a tool call did (Codex: `tool_timeout_sec` in `.codex/config.toml`, which `setup` writes). Tell Claude to run it again: the environment is usually up by then. A Server from 2026-12-05 on says that a call still runs while it does. |
+| Tests that run as someone else are listed as "Not run" | The authoring server can't run a test as another principal yet. Run that suite in Test Center as the persona. |
+| "Access denied" | Claude acts as you. Ask the module's owner or your administrator for the permission you need. |
+
+## Privacy and license
+
+The plugin sends your requests only to your own Logic Fabric Server, through `lf`, signed in as you. Credentials of
+the systems a module integrates with stay in the design environment's instances and never reach Claude. See the
+Flowon [privacy policy](https://www.flowon.com/privacy-policy). Use of the plugin is subject to the Flowon software
+license in [LICENSE](LICENSE) and requires a Logic Fabric subscription.
