@@ -2,6 +2,13 @@
 
 Each release is tagged `v<version>`.
 
+## 0.2.2 (2026-12-08)
+
+- Every display name the agent writes is in Title Case: an artifact's, a property's, an input's or output's, a value
+  set value's, a role's or group's (`Order Number`, `Permit Applicant`, `Date of Birth`, `VAT Number`), never the name
+  itself or sentence case. The Console, Studio and the Operations app show display names to a module's users. The
+  `authoring` and `artifacts` skills say so, and the reviewer reports a display name that isn't.
+
 ## 0.2.1 (2026-12-06)
 
 - `status` asks the Server for a change's summary (`GetChange` with `summary`): its tasks counted by state with only

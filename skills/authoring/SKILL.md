@@ -276,6 +276,13 @@ authoring server, never copied here.
 - **Every artifact and every property has a display name** a business reader understands; the server refuses one
   without. Names are short, unique and code-safe, and follow the module's existing ones (`ApproveOrder`,
   `SalesOrder`, `orderNumber`).
+- **Every display name is in Title Case** - an artifact's, a property's, an input's or output's, a value set value's,
+  a role's or group's, a process element's, a journey step's: each word starts with a capital, except `a`, `an`,
+  `the`, `and`, `or`, `of`, `in`, `on`, `to`, `for`, `by`, `at` and `with` unless they come first; an acronym stays in
+  capitals. `Order Number` for `orderNumber`, `Permit Applicant` for `PermitApplicant`, `Approve Purchase Order`,
+  `Date of Birth`, `VAT Number`, `API Key`. Never the name itself (`PermitApplicant`, `orderNumber`), sentence case
+  (`Order number`) or all capitals. The Console, Studio and the Operations app show display names to the module's
+  users; a name is for code. When you change an artifact, put a display name that isn't in Title Case right.
 - **Refer by the module's name**, never its id: `DataType:<Module>:<Name>`, `<Module>:<Flow>`. Check a reference
   with `ValidateReference` before wiring it in.
 - **Choose a data model's kind from the data's shape** (knowledge base `06-data-model`, "Which kind of data

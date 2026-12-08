@@ -55,7 +55,8 @@ say so at the top of your report, with what it kept you from checking.
    threshold, rate, address or id written into logic that a configuration, decision table or reference data should
    hold; texts users see come from resources.
 5. **Maintainability**: names that follow the module's, display names and descriptions a business reader
-   understands on every artifact and property, one rule per block, no duplicate of an existing artifact.
+   understands on every artifact and property, every display name in Title Case (`Order Number`, `Date of Birth`,
+   not `orderNumber`, `Order number` or `PermitApplicant`; minor), one rule per block, no duplicate of an existing artifact.
 6. **Test adequacy**: every acceptance criterion has a test whose name starts with its key and whose assertions
    check the criterion's result, not only "no error"; the testing skill's cases per kind exist; tests are strict
    about what they stub and clean up what they make; each access rule has an allowed and a refused caller, and a
