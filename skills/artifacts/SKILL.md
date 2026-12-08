@@ -46,7 +46,8 @@ that are easy to invert.
 ## Creating
 
 `CreateArtifactOfKind(kind, name, displayName, description?, metadataJson?, ...)` makes an artifact from its
-metadata and returns its id. Read `GetArtifactSchema(kind)` first. An entity, graph node, relationship type,
+metadata and returns its id. Its `displayName`, and every display name inside its metadata (properties, inputs,
+outputs, values), is in Title Case (`Order Number`, `Date of Birth`; the authoring skill's rules). Read `GetArtifactSchema(kind)` first. An entity, graph node, relationship type,
 relationship or query needs `dataModelName`; a full-text index or search query `fullTextModelName`; a file type
 `fileModelName`; an API node may go under another (`parentNodeId`).
 
