@@ -1,13 +1,14 @@
 {
   "name": "logic-fabric",
   "displayName": "Logic Fabric",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Build Logic Fabric modules like software: request, spec, approved build plan, build with tests, review and acceptance, through your Logic Fabric Server's authoring MCP server. Also documents a module as built.",
   "author": {
     "name": "Flowon"
   },
   "homepage": "https://github.com/flowon-official/logic-fabric-plugin",
   "repository": "https://github.com/flowon-official/logic-fabric-plugin",
+  "icon": "./.claude-plugin/icon.png",
   "license": "LicenseRef-Flowon",
   "privacyPolicyUrl": "https://www.flowon.com/privacy-policy",
   "keywords": [
