@@ -2,6 +2,24 @@
 
 Each release is tagged `v<version>`.
 
+## 0.3.0 (2026-12-11)
+
+- Solutions: a module is in a solution, whose modules are built, run and released together. A change opened on
+  the folder's module builds in the other modules of its solution too, and the agent checks them as one before the
+  review (`ValidateSolution`); the reviewer does the same, reading each artifact in the module the change names it
+  with. `ListModules` says each module's kind and solution, and `ListSolutions` lists a solution's modules.
+- Personas, journeys, views, experiences and pages are built in the solution's experience module, never in a logic
+  module, where the Server refuses them. The plan names that module in those tasks; if the solution has no
+  experience module, you add one on the solution's page in the Console.
+- It needs a Logic Fabric Server from release 2026-12-10 on, which keeps solutions. On an earlier one a module is
+  worked on alone, as before.
+- A change keeps the documents it was made from: `start` attaches each file the request came with, and `spec`,
+  `build` and `review` each document the user gives along the way, with a line about what it is
+  (`AddChangeAttachment`, then the `curl` command it answers: the file goes from your shell to the Server, never
+  through the model). The owner downloads them from the change's page in the Console; the spec cites them by name,
+  and the reviewer reads them (`ReadChangeAttachment`). A Server without attachments keeps none, and the change goes
+  on without them.
+
 ## 0.2.2 (2026-12-08)
 
 - Every display name the agent writes is in Title Case: an artifact's, a property's, an input's or output's, a value

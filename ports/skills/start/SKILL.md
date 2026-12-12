@@ -27,7 +27,8 @@ Follow the `logic-fabric:authoring` skill. The request: (the text the user gave 
    `/logic-fabric:server`.
 2. **The module's changes.** Call `ListChanges`.
    - It names an active change (`active`): call `GetChange`. If the request is that change's work, or no request was
-     given, go on with that change from its `next` instead of opening another.
+     given, go on with that change from its `next` instead of opening another. Its `attachments` are the documents
+     it was made from: read those the work needs (`ReadChangeAttachment`), and attach any new one the user gives.
    - Another open change is this request's work (opened in an earlier session, or by a colleague): ask, then
      `ResumeChange`, and go on from its `next`.
    - No request was given and nothing is active: show the open changes and ask which to take up, or what is needed.
@@ -46,11 +47,15 @@ Follow the `logic-fabric:authoring` skill. The request: (the text the user gave 
    a quick change (`quick: true`) only when what you found shows at most two artifacts and no data model change, and
    say so: a change is quick, or not, from here on. Tell the user the change's number and its Console address
    (`console` in the answer), where they can follow it.
+   Then **attach the documents the request came with**: each file the user gave or pointed you to for it, and each
+   text they pasted beyond the request itself (an email, rules typed out), with `about` saying what it is
+   (`AddChangeAttachment`, then the command it answers; "Files" in the authoring skill). Say which were attached.
 5. Ask the questions the spec can't be written without, in one message: who may run what, thresholds, which
    records, what happens on failure. Record the answers.
-6. Save the `request` document from the template (`SaveChangeDocument request`): the request as given, what exists
+6. Save the `request` document from the template (`SaveChangeDocument request`): the request as given, the
+   documents it came with (attached, by name; one that couldn't be attached, named as the user's), what exists
    today (including what could be reused), the questions with their answers, and the assumptions the user
-   confirmed.
+   confirmed. A document the user gives with their answers is attached too.
 7. Offer the next step as a choice in your question tool: write the spec (`/logic-fabric:spec`; "Offer the next
    step" in the authoring skill says how).
 

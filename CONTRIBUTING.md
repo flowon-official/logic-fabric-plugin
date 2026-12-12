@@ -41,8 +41,11 @@ The plugin holds no copy of the platform's grammar and none of its workflow; it 
 change can break. The workflow is specified in the platform's `docs/module-changes-specs`.
 
 - **The change tools** (`Flowon.LogicFabric.Server.Changes.AspNetCore`, `ChangeTools`): `ListChanges`, `GetChange`,
-  `ReadChangeDocument`, `OpenChange`, `ResumeChange`, `LeaveChange`, `SaveChangeDocument`, `RequestApproval`,
-  `UpdateChangeTask`, `AddChangeNote`, `SetChangeStage`, and that there is none that decides. The skills name what
+  `ReadChangeDocument`, `ReadChangeAttachment`, `OpenChange`, `ResumeChange`, `LeaveChange`, `SaveChangeDocument`,
+  `RequestApproval`, `UpdateChangeTask`, `AddChangeNote`, `AddChangeAttachment`, `SetChangeStage`, and that there is
+  none that decides. `AddChangeAttachment` answers an upload address and a `curl -T` command the agent runs (the
+  Server's `PUT api/logic/changes/attachments/{key}`), or with `text` the attachment at once; its limits (8 MB, 100 a
+  change, the types) are the Server's `ChangeAttachments`. The skills name what
   their answers carry: `stage`, `quick`, `active`, `waitingFor`, `next`, `console`, `documents`, `decisions` (with
   `gate`, `status`, `comment`, `returnTo`), `tasks`, `tests`, `artifacts`, `notes`, and `requireChange` in
   `ListChanges`.
@@ -67,13 +70,21 @@ change can break. The workflow is specified in the platform's `docs/module-chang
   agents are given no others.
 - **The knowledge base's topic names** (`01-app-structure` to `17-tests`), which the skills and agents cite.
 - **The authoring server's tenant endpoint** (`/mcp/authoring`, `AuthoringMcp` in `Flowon.LogicFabric.Server.Assistant.AspNetCore`,
-  the platform's `docs/mcp-sign-in-specs` §7): `ListModules` (each module's `name`, `description` and `url`), the
-  knowledge base, and every module tool, each taking the module it works on as its first, required `module`
+  the platform's `docs/mcp-sign-in-specs` §7): `ListModules` (each module's `name`, `description` and `url`, and
+  its `kind` and `solution`), the knowledge base, and every module tool, each taking the module it works on as its first, required `module`
   argument, run as that module's own endpoint runs it; its refusals ("There is no module '...' you can work on",
   "You may only read module '...'"); and the MCP sign-in (OAuth with dynamic registration) every client does by
   itself. The plugin's server is that endpoint, at the address in the plugin's `server_url` option (Claude Code) or
   written by `setup` (Codex, Copilot). Which module a folder works on is the one thing kept on the client, in the
   folder's `.logic-fabric.json` (`server`, `module`).
+
+- **Solutions** (`ModuleListing` in the same project, the platform's `docs/solution-specs` and
+  `docs/experience-module-specs`): `ListSolutions` (each solution's `name`, how many `members` it has and its
+  `modules` the user can view, with their `kind`: `Logic` or `Experience`) and `ValidateSolution` (the solution's
+  name; `valid`, each module's `issues` or why it was `notValidated`, and a `note` of the modules the user can't
+  view); that a persona, a journey, a view, an experience or a page is an experience module's and is refused in a
+  logic module; that an edit to another module of a change's solution belongs to that change; and the knowledge
+  base's "Solutions" section in `12-changing-artifacts`, which the `authoring` skill cites.
 
 When one of these changes, change the skills, the commands and the tests with it.
 

@@ -19,8 +19,10 @@ so: (the text the user gave after the skill's name)
      that does: a new version puts the change back to `spec`, the spec and then the plan are approved again, and
      nothing is built until they are.
    - `acceptance` or closed: nothing can be saved. Say so.
-2. Read the `request` (`ReadChangeDocument request`), and the latest `spec` when revising one. Write the spec from
-   the template, in the business's words and Logic Fabric terms:
+2. Read the `request` (`ReadChangeDocument request`), the change's files it stands on (`attachments` in `GetChange`;
+   `ReadChangeAttachment`), and the latest `spec` when revising one. A document the user gives now is attached first
+   (`AddChangeAttachment`; "Files" in the authoring skill). Write the spec from the template, in the business's words
+   and Logic Fabric terms, citing a file by its name where a requirement comes from it:
    - the data model: each data model with its kind (knowledge base `06-data-model`, "Which kind of data model"),
      every entity, property and value set read with `ReadArtifact` or declared new, and what is personal or
      sensitive;

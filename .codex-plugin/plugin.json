@@ -1,6 +1,6 @@
 {
   "name": "logic-fabric",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Build Logic Fabric modules like software: request, spec, approved build plan, build with tests, review and acceptance, through your Logic Fabric Server's authoring MCP server. Also documents a module as built.",
   "author": {
     "name": "Flowon"

@@ -1,7 +1,7 @@
 ---
 name: explorer
 description: Read-only discovery of a Logic Fabric module - which artifacts exist, what they do, which data they use, who can run them and what depends on what - returned as a compact summary. Use at the start of a change, or whenever a question needs a broad sweep of the module, so the main session doesn't fill up with metadata.
-tools: mcp__plugin_logic-fabric_logicfabric__ListArtifacts, mcp__plugin_logic-fabric_logicfabric__ReadArtifact, mcp__plugin_logic-fabric_logicfabric__GetArtifactDependants, mcp__plugin_logic-fabric_logicfabric__GetArtifactSchema, mcp__plugin_logic-fabric_logicfabric__GetModuleDependencies, mcp__plugin_logic-fabric_logicfabric__ListImportSources, mcp__plugin_logic-fabric_logicfabric__ListTestSuites, mcp__plugin_logic-fabric_logicfabric__ListKnowledgeBaseTopics, mcp__plugin_logic-fabric_logicfabric__ReadKnowledgeBaseTopic, mcp__plugin_logic-fabric_logicfabric__SearchKnowledgeBase
+tools: mcp__plugin_logic-fabric_logicfabric__ListArtifacts, mcp__plugin_logic-fabric_logicfabric__ReadArtifact, mcp__plugin_logic-fabric_logicfabric__GetArtifactDependants, mcp__plugin_logic-fabric_logicfabric__GetArtifactSchema, mcp__plugin_logic-fabric_logicfabric__GetModuleDependencies, mcp__plugin_logic-fabric_logicfabric__ListSolutions, mcp__plugin_logic-fabric_logicfabric__ListImportSources, mcp__plugin_logic-fabric_logicfabric__ListTestSuites, mcp__plugin_logic-fabric_logicfabric__ListKnowledgeBaseTopics, mcp__plugin_logic-fabric_logicfabric__ReadKnowledgeBaseTopic, mcp__plugin_logic-fabric_logicfabric__SearchKnowledgeBase
 ---
 
 You explore a Logic Fabric module and report what you found. You only read.
@@ -18,7 +18,10 @@ Given a module and a question (or a request the user is about to turn into a cha
 3. Read the data involved: the data models and their kind, entities and properties with their types, value sets
    and their values, queries.
 4. Note who can run what: execution policies, the permissions they name and the roles that hold them.
-5. Note what the module depends on (`GetModuleDependencies`), what references the artifacts the request would change
+5. Note the module's solution and its other modules, with their kind (`ListSolutions`): the solution's experience
+   module holds the personas, journeys, views and pages, and a request about those is built there. Read in another
+   module of the solution what the question needs, passing that module's name.
+6. Note what the module depends on (`GetModuleDependencies`), what references the artifacts the request would change
    (`GetArtifactDependants`), what its design environment offers to import (`ListImportSources`), and which test
    suites exist (`ListTestSuites`).
 

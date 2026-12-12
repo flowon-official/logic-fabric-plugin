@@ -81,6 +81,30 @@ are on the authoring server, with the module's other tools.
 - **Notes.** `AddChangeNote` adds a line to the change's history, which the owner reads with the change: it is the
   build log. Note what a task built, a decision you took, a refusal and how it was resolved, a probe and what it
   showed, a suspected platform defect, what you left out and why (at most 8,000 characters a note).
+- **Files.** The documents a change is made from (the SOP, policy, process description or spreadsheet the request
+  came with) and those the user gives along the way (a sample payload, an interface description, an email) are
+  attached to the change, as they were given, so the owner and whoever takes the change up have them: they download
+  them from the change's page. Attach every document the user gives you for the change, in any stage until it
+  closes, and only those: never a file they didn't give for it (a settings file, a key, another project's document).
+  - A file on disk: `AddChangeAttachment` with its `name` (the file's name, with its extension) and `about` (what it is
+    and why it is attached, in a sentence). It answers an address that takes this one file for 30 minutes, and the
+    `command` that sends it. Run that command in your shell with the file's path in place of `<path of ...>` (in
+    PowerShell, `curl.exe`, not `curl`). The file goes straight to the Server: never read it into the conversation
+    to send it, and never pass its content as `text`. The command answers the attachment (its `name`, `size` and
+    `sha256`), or a refusal whose `title` is its code (§4). An address takes one file: ask again for each file, and
+    for a file you send again.
+  - Something the user wrote or pasted in the conversation (an email's body, rules typed out): `AddChangeAttachment`
+    with `text`; it is kept as Markdown under `name`.
+  - The same file again is the one already there. Nothing removes an attachment: attach with care.
+  - At most 8 MB a file and 100 a change: .pdf, .docx, .pptx, .xlsx, .md, .txt, .csv, .json, .xml, .yaml, .eml, .bpmn,
+    .dmn, .png and .jpg. Another type, or a larger file, isn't attached: tell the user, and name it in the `request`
+    as a document they keep.
+  - Attaching decides nothing: no stage moves and no approval is withdrawn. When a file changes what was asked,
+    revise the spec from it (a new version, approved again).
+  - `GetChange` lists the change's files (`attachments`); `ReadChangeAttachment` reads one's text, in parts when long
+    (`part`), by its name or id: read them when you write the spec, and when you take up a change opened elsewhere.
+    An image or a diagram has no text to read. The spec and the plan cite a file by its name.
+  - A Server that doesn't offer `AddChangeAttachment` keeps no files: say so once, and go on without.
 - **Tests and artifacts.** The Server records them itself: each `RunTestSuites` made in the change leaves its totals
   on it (the latest run's, with the tests that failed in it by name; the last run before the review, and before
   the acceptance, is a run of everything, which the Server holds both moves to), and every artifact, test suite and test the change created, changed or deleted is listed on it. Keep no list of
@@ -172,7 +196,11 @@ what would let the call through.
 | `ChangeClosed` | The change is accepted or cancelled | New work is a new change |
 | `ChangeConflict` | Someone else wrote the change meanwhile | `GetChange`, then do it again on what is there |
 | `ChangeNotFound` | No change of that number, or you have no active one | `ListChanges`, then `ResumeChange` or `OpenChange` |
-| `ChangeInvalid` | An argument isn't a change's: a title, a document, a gate, a state, a stage | Correct the call |
+| `ChangeInvalid` | An argument isn't a change's: a title, a document, a gate, a state, a stage (or the change already has 100 files) | Correct the call |
+| `ChangeAttachmentType` | The file's type isn't one a change keeps, or its name has a folder | Tell the user; name the file in the `request` as a document they keep |
+| `ChangeAttachmentTooLarge` | The file is over 8 MB, or empty | Tell the user, as above |
+| `ChangeAttachmentKey` | The upload address expired, was used, or was changed | `AddChangeAttachment` again for a new address, then its command |
+| `ChangeAttachmentNotFound` | The change has no file of that name or id | Use a name the refusal lists |
 
 Don't work around a refusal: never reach the Server another way to get past one. Something the approved plan
 doesn't cover is a plan amendment (a new version, approved again) or a new change.
@@ -191,16 +219,37 @@ The server offers a small set of tools over every kind of artifact (the `artifac
 | `AddProcessNode`, `UpdateProcessNode`, `DeleteProcessNode`, `AddTransition`, `UpdateTransition`, `DeleteTransition` | A business process's nodes and flows |
 | `ValidateArtifact`, `ValidateModule`, `ValidateReference`, `BuildArtifactReference` | Check what was built, and references |
 | `GetModuleDependencies`, `GetModuleVersions`, `AddModuleDependency`, `UpdateModuleDependency`, `RemoveModuleDependency` | The modules this one uses |
+| `ListModules`, `ListSolutions`, `ValidateSolution` | The modules the user may work on, the solutions they are in, and a solution's modules checked as one |
 | `ListImportSources`, `GetImportPreview`, `ImportExternalArtifact`, `RefreshExternalArtifact`, `ListDataSourceTables`, `ImportDataModelTables`, `GetDataModelRefreshPreview`, `RefreshDataModel` | External APIs, MCP servers, agents and existing databases, from the design environment |
 | `ListTestSuites`, `GetTestSuite`, `SaveTestSuite`, `AddTest`, `UpdateTest`, `DeleteTest`, `RunTestSuites`, `GetTestRuns`, `GenerateTests`, `CreateTestFromRun` | The module's tests (the `testing` skill) |
 | `StartGeneration`, `GetGeneration`, `UpdateGenerationBlueprint`, `ApproveGeneration`, `CancelGeneration` | The Server's own generation from a blueprint (see below) |
 
 **Every module tool names its module.** The server is the Server's, not one module's: each tool above takes the
-module it works on as its `module` argument (the module's name), and the knowledge base tools and `ListModules`
-take none. Pass the folder's module - `module` in `.logic-fabric.json` at the root of the folder you work in - in
+module it works on as its `module` argument (the module's name), and the knowledge base tools, `ListModules`
+and `ListSolutions` take none (`ValidateSolution` takes the solution's name). Pass the folder's module - `module` in `.logic-fabric.json` at the root of the folder you work in - in
 every call, and give it to every agent you hand work to. `ListModules` lists the modules the user may work on, and
 `/logic-fabric:server` chooses the folder's. A call that names a module the user can't work on is refused as one
 that isn't there; a call that changes a module the user may only read is refused too.
+
+**A module is in a solution.** A solution's modules are built, run and released together: logic modules (the data,
+the flows, the processes and the rest) and experience modules (personas, journeys, views, experiences and their
+pages). `ListModules` says each module's `kind` and `solution`, and `ListSolutions` each solution's modules.
+Knowledge base topic `12-changing-artifacts` ("Solutions") has the rules. What they mean for a change:
+
+- **A persona, a journey, a view, an experience or a page is built in the solution's experience module**, never in
+  a logic module: the Server refuses it there, and nothing was saved. Name the experience module in those calls'
+  `module` argument, and the logic module in the others'. If the solution has no experience module, the user adds
+  one on the solution's page in the Console (Add Module) and says when it's there; create nothing another way.
+- **The change stays the folder's module's.** An edit to another module of its solution belongs to the change, and
+  `GetChange` names such an artifact with its module. The change's own tools (documents, tasks, notes, the stage)
+  keep naming the folder's module.
+- **A module of the same solution is used as it stands**, with no version: what a task adds to one module, another
+  can name right away (`<module>:<Name>`). Build the module that is used first.
+- **Check the solution as one** when the change edited more than one of its modules, or changed what another of
+  them uses: `ValidateSolution` with the solution's name. The work isn't done while `valid` is false, a module
+  reports an error, or a module is listed as not validated. `ValidateModule` still answers for one module.
+
+A Server that lists no `ListSolutions` keeps no solutions: there a module is worked on alone, as before.
 
 If the server lists no tools, or says it needs authentication, the user isn't signed in: they sign in themselves, in
 their browser (`/logic-fabric:server` says how in each client); never sign in for them, and never go on with another
@@ -261,8 +310,9 @@ authoring server, never copied here.
 - **Before building several**: knowledge base topic `14-build-order`.
 - **Expressions**: `02-expressions`. **Blocks**: `03-blocks`. **Flows**: `04-flows`. **Processes**: `05-bpm-process`.
   **Data**: `06-data-model`. **Security, notifications, APIs**: `07-security-notifications-api`. **Integrations,
-  jobs, events, MCP tools, agents**: `10-integrations-and-services`. **Journeys**: `11-journeys`. **Changing what
-  exists**: `12-changing-artifacts`. **Access zones and AI artifacts**: `13-access-and-ai-artifacts`. **Tests**:
+  jobs, events, MCP tools, agents**: `10-integrations-and-services`. **Journeys** (an experience module's):
+  `11-journeys`. **Pages, components, style sheets** (an experience module's): `18-pages`. **Changing what
+  exists, and solutions**: `12-changing-artifacts`. **Access zones and AI artifacts**: `13-access-and-ai-artifacts`. **Tests**:
   `17-tests`. Read `08-gotchas-and-unknowns` before trusting an edge case; `SearchKnowledgeBase` finds a section.
 - **What exists**: `ListArtifacts` and `ReadArtifact`. Never invent a name, an id, a value set value or a reference.
 

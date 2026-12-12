@@ -65,6 +65,14 @@ several folders, or worktrees of one repository - work on several modules at the
 It holds no secret. Commit it, and everyone who works in the repository works on the same module, each signed in as
 themselves. `/logic-fabric:status` says which Server and module a folder works on.
 
+**A module is in a solution.** A solution's modules are built, run and released together: logic modules, and
+experience modules, which hold the personas, journeys, views, experiences and pages. A change is opened on the
+folder's module and can build in the other modules of its solution too, so a request that needs a flow and the
+journey that uses it is one change: the flow in the logic module, the journey in the solution's experience module.
+The change's page in the Console names each artifact with its module, and the approvals stay those of the module
+the change is opened on. Before the review, Claude checks the solution's modules as one. A solution and its
+modules are created in the Console (Solutions).
+
 The plugin reaches one Logic Fabric Server at a time: the one its setting names. To work on another (staging, then
 production), change the setting (`/plugin`, Logic Fabric, its options) and sign in to that Server in `/mcp`. A folder
 set up for one Server says so when the plugin reaches another, rather than work on a module of the same name there.
@@ -389,7 +397,8 @@ your version.
 | `[ChangeDecisionNeedsPerson]` | A decision was tried with a sign-in that isn't a person's in a browser. Decide on the change's page in the Console, signed in yourself. |
 | A change is refused with `StaleRevision` | Someone changed the artifact, in Studio perhaps. Claude reads it again and redoes its change on what is there. |
 | A test can't run: the design environment isn't running, or an import finds no source | That is Console work: start the design environment, or add the instance to it, then tell Claude to go on. |
-| "The module has no design environment" | Its tests run there, and a change leaves its build only with a run of every suite. Create one on the module's page in the Console (Create Design Environment), then tell Claude to go on. |
+| "The module has no design environment" | Its tests run there, and a change leaves its build only with a run of every suite. Create one on the module's page in the Console (Create Design Environment), or on its solution's page when the solution has several modules, then tell Claude to go on. |
+| "A logic module holds no personas, journeys, views, experiences or pages" | Those are built in the solution's experience module. Claude builds them there; if the solution has none, add one on the solution's page in the Console (Add Module), then tell Claude to go on. |
 | A long tool call (a run of the tests that first starts the design environment) ends with no answer, or "response completed without a reply" | Something between you and the Server ended a response that took too long, or the client's own limit on a tool call did (Codex: `tool_timeout_sec` in `.codex/config.toml`, which `setup` writes). Tell Claude to run it again: the environment is usually up by then. A Server from 2026-12-05 on says that a call still runs while it does. |
 | Tests that run as someone else are listed as "Not run" | The authoring server can't run a test as another principal yet. Run that suite in Test Center as the persona. |
 | "Access denied" | Claude acts as you. Ask the module's owner or your administrator for the permission you need. |

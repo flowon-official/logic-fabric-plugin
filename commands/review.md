@@ -11,8 +11,10 @@ $ARGUMENTS
    and moves the change on. With no active change, review the artifacts that were named, report the findings in
    your reply, and skip the rest: there is no change to save them on.
 2. Hand the review to the `logic-fabric:reviewer` agent with: the module, the change's number, and the artifacts
-   the change created, changed and deleted (`artifacts` in `GetChange`). It reads the change's documents itself.
-   Don't pass it your own opinion of the work.
+   the change created, changed and deleted (`artifacts` in `GetChange`). It reads the change's documents and the
+   files the spec cites itself. Don't pass it your own opinion of the work. A document the user gives for the
+   review (a sign-off, a test record) is attached to the change (`AddChangeAttachment`; "Files" in the authoring
+   skill).
 3. If the change touches who can run what (an execution policy, a permission or role, an API path, an MCP tool, an
    agent, a service, an external connection), also hand the same to the `logic-fabric:security-reviewer` agent.
 4. The agents return their findings to you; they save nothing. Merge them into the `review` document (template in

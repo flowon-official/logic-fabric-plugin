@@ -23,7 +23,8 @@ the module it works on as its `module` argument: the folder's module (the `autho
 | `DataModel` (Relational, Documents, Graph), `Entity`, `GraphNode`, `RelationshipType`, `Relationship`, `Query`, `DataType`, `InputType`, `ValueSet`, `FullTextModel`, `FullTextIndex`, `SearchQuery` | `06-data-model` |
 | `Permission`, `Role`, `Group`, `Service`, `Notification`, `ApiNode` and its operations | `07-security-notifications-api` |
 | `McpTool`, `LogicAgent`, `ExternalRestApi`, `ExternalGraphQLApi`, `FileModel`, `FileType`, `Job`, `EventDefinition`, `EventHandler`, `Configuration`, `Resource`, `Recipe` | `10-integrations-and-services` |
-| `Persona`, `Journey`, `View`, `Experience` | `11-journeys` |
+| `Persona`, `Journey`, `View`, `Experience`: an experience module's, never a logic module's | `11-journeys` |
+| `Page`, `Component`, `StyleSheet`: an experience module's | `18-pages` |
 | `AccessZone`, `CapabilityTag`, `CapabilitySet`, `KnowledgeSource`, `DocumentExtractor`, `SecurityLogicAgent`, `ExternalMcpServer`, `ExternalAgent` | `13-access-and-ai-artifacts` |
 
 `ListArtifacts` gives the kinds this module has. Read `08-gotchas-and-unknowns` once per build: it lists the rules
@@ -125,7 +126,8 @@ Knowledge base topic `14-build-order` is the rule. In short: module dependencies
 roles, then groups and services); value sets; data types and input types; data models, then their entities; queries,
 full-text models, file models; configurations, resources, notifications; event definitions; blocks; flows, each with
 its steps right away; processes; what runs or exposes them (jobs, event handlers, API nodes, MCP tools, agents,
-recipes); journeys. Within a layer, what another artifact of that layer references comes first. Two artifacts that
+recipes); then, in the solution's experience module (the `authoring` skill, section 5), its dependency on the logic
+module, personas, views and journeys. Within a layer, what another artifact of that layer references comes first. Two artifacts that
 need each other: create one without the reference, the other with it, then add the missing reference.
 
 ## After each task
@@ -136,4 +138,6 @@ need each other: create one without the reference, the other with it, then add t
    the task created and changed on the change itself.
 
 And once at the end of the build: `ValidateModule`. It builds the module as Studio opens it and reports everything
-Studio would warn about; the module isn't done while it reports an error.
+Studio would warn about; the module isn't done while it reports an error. When the change edited another module of
+the solution too, or changed what another of them uses, `ValidateSolution` after it: every module of the solution,
+each checked the same way, with the others as they stand.
