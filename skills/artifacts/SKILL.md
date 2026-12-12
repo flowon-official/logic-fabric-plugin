@@ -1,6 +1,6 @@
 ---
 name: artifacts
-description: How to read, create and change the artifacts of a Logic Fabric module with the authoring server's tools - reading by name and part, JSON Patch with revisions, items and their ids, process nodes, imports from the design environment, the build order, validation, and which knowledge base topic documents each kind. Use when writing a plan's tasks or building them.
+description: How to read, create and change the artifacts of a Logic Fabric module with the authoring server's tools - reading by name and part, JSON Patch with revisions, items and their ids, process nodes, imports from the design environment, references to another module's artifacts, the build order inside a module and across a solution's modules, validation, and which knowledge base topic documents each kind. Use when writing a plan's tasks or building them.
 ---
 
 # Building a module's artifacts
@@ -9,23 +9,33 @@ A module is its artifacts: each is a JSON document, `{ kind, name, revision, dis
 whose `metadata` has the kind's own shape. The Server's **knowledge base** documents every shape and is the only
 grammar: read it through the authoring server (`GetArtifactSchema`, `ReadKnowledgeBaseTopic`,
 `SearchKnowledgeBase`); this skill only says how to use the tools. Every tool here but the knowledge base's takes
-the module it works on as its `module` argument: the folder's module (the `authoring` skill).
+the module it works on as its `module` argument: the folder's module or, in a solution's change, the module of the
+solution the task names (the `authoring` skill). One call works on one module: an artifact of another module is
+read and changed in a call that names that module.
 
 ## Kinds and where they are documented
 
 | Kinds | Knowledge base topic |
 |---|---|
-| The module itself, dependencies, how one artifact refers to another | `01-app-structure` |
+| The module itself, dependencies, how one artifact refers to another, the module's language and its translations, what an environment binds | `01-app-structure` |
+| A solution's modules: what each kind of module holds, what one module may name of another and in which form, where a thing goes, the order across modules | `15-solutions` |
 | Expressions (conditions, formulas, bindings) | `02-expressions` |
 | `Block`: Formula, DecisionTable, DecisionTree, Validation, ValidationSet | `03-blocks` |
 | `Flow`: inputs, outputs, errors, steps, the execution policy | `04-flows` |
 | `BusinessProcess`: nodes, events, gateways, user tasks, transitions, variables, run-as | `05-bpm-process` |
 | `DataModel` (Relational, Documents, Graph), `Entity`, `GraphNode`, `RelationshipType`, `Relationship`, `Query`, `DataType`, `InputType`, `ValueSet`, `FullTextModel`, `FullTextIndex`, `SearchQuery` | `06-data-model` |
 | `Permission`, `Role`, `Group`, `Service`, `Notification`, `ApiNode` and its operations | `07-security-notifications-api` |
-| `McpTool`, `LogicAgent`, `ExternalRestApi`, `ExternalGraphQLApi`, `FileModel`, `FileType`, `Job`, `EventDefinition`, `EventHandler`, `Configuration`, `Resource`, `Recipe` | `10-integrations-and-services` |
+| `McpTool`, `LogicAgent`, `ExternalRestApi`, `ExternalGraphQLApi`, `FileModel`, `FileType`, `Job`, `EventDefinition`, `EventHandler`, `Configuration`, `Resource` (a text, a file, a document template), `Recipe` | `10-integrations-and-services` |
 | `Persona`, `Journey`, `View`, `Experience`: an experience module's, never a logic module's | `11-journeys` |
 | `Page`, `Component`, `StyleSheet`: an experience module's | `18-pages` |
 | `AccessZone`, `CapabilityTag`, `CapabilitySet`, `KnowledgeSource`, `DocumentExtractor`, `SecurityLogicAgent`, `ExternalMcpServer`, `ExternalAgent` | `13-access-and-ai-artifacts` |
+| The tests of a module | `17-tests` (the `testing` skill) |
+
+A kind is named as `ListArtifacts` names it, which for a few differs from the `type` its file carries and the
+knowledge base heads its section with: `BusinessProcess` (a `Process`), `Entity` (a `RelationalEntity` or
+`DocumentEntity`), `Query`, `Permission`, `Role`, `Group`, `Service` (`Security...`). There is no kind for a state
+machine (a property's `stateMachine`, in `06-data-model`), a calculated property, an entity's own value list (a value
+set is an artifact) or an index other than an entity's keys: don't invent one.
 
 `ListArtifacts` gives the kinds this module has. Read `08-gotchas-and-unknowns` once per build: it lists the rules
 that are easy to invert.
@@ -111,24 +121,47 @@ On this server use:
 
 | They say | Use |
 |---|---|
+| Any tool you don't have | Knowledge base topic `09-mcp-tooling-gaps` maps each to this server's |
 | `GetArtifact`, `Get<Kind>Snapshot`, `GetProcessGraph` | `ReadArtifact` (by name; a part with `path`) |
 | `Create<Kind>` (`CreateFlow`, `CreateBlock`, `CreateValueSet`, `CreateRelationalDataModel`...) | `CreateArtifactOfKind` with that kind and the metadata the topic shows |
 | `UpdateArtifact` (a merge patch), `AddFlowStep` and other per-part tools | `PatchArtifact` or `ReplaceArtifact` |
-| The reference builders | `BuildArtifactReference` writes a reference to an artifact for you, and `ValidateReference` checks one: prefer them to a reference written by hand |
+| The reference builders | `BuildArtifactReference` writes a reference to an artifact for you (`ofModule` for an artifact of a module this one depends on), and `ValidateReference` checks one - one into a module of the solution against that module's draft: prefer them to a reference written by hand |
 | The expression builders | Write the expression as the JSON `02-expressions` shows; missing ids are filled in |
 | The journey drafting tools | `CreateArtifactOfKind` with the body `11-journeys` describes |
 
 Don't ask for a tool this server doesn't list, and don't guess that one exists.
 
+## Another module's artifacts
+
+- **Read them where they are**: `ListArtifacts` and `ReadArtifact` with that module in `module`. A name that says
+  another module (`common:Customer` in a call on `sales`) is refused, with the call to make.
+- **Name them with their module's name**, once this module depends on it (`AddModuleDependency`; a module of the
+  same solution takes no version): `common:Approve`, `ValueSet:common:Status`,
+  `Relational:common:Parties:common:Customer`. Knowledge base topic `15-solutions` has each kind's form, and what
+  never crosses a module: a lookup (entities that look each other up live in one data model of one module), an
+  entity added to another module's data model, a search query's scope.
+- **See who uses them**: `GetArtifactDependants` lists what uses an artifact in its own module and in the
+  solution's other modules, each with its `module`. A change to what another module uses is checked there too
+  (`ValidateSolution`); a delete of it is refused while it is used.
+
 ## The order
 
 Knowledge base topic `14-build-order` is the rule. In short: module dependencies; security (permissions, then
-roles, then groups and services); value sets; data types and input types; data models, then their entities; queries,
-full-text models, file models; configurations, resources, notifications; event definitions; blocks; flows, each with
-its steps right away; processes; what runs or exposes them (jobs, event handlers, API nodes, MCP tools, agents,
-recipes); then, in the solution's experience module (the `authoring` skill, section 5), its dependency on the logic
-module, personas, views and journeys. Within a layer, what another artifact of that layer references comes first. Two artifacts that
-need each other: create one without the reference, the other with it, then add the missing reference.
+roles, then groups and services); whenever users are needed, the access zones they come through, early - capability
+tags, then capability sets, then the zones -, so the users can be made while the rest is built; value sets; data
+types and input types; data models, then their entities; queries, full-text models, file models; what is imported
+(external REST and GraphQL APIs, MCP servers and agents); knowledge sources and document extractors; configurations,
+resources, notifications; event definitions; blocks; flows, each with its steps right away; processes; logic agents
+(after the flows, blocks and processes they call, before the flows and processes that run them), each agent's
+principal after it; what runs or exposes them (jobs, event handlers, API nodes, MCP tools, recipes); then what a
+zone waited for (a capability set's rule that names a capability, a zone's event flows); then, in the solution's
+experience module (the `authoring` skill, section 5), its dependency on the logic modules, personas, views, style
+sheets and components, pages, journeys, then experiences. Within a layer, what another artifact of that layer
+references comes first. Two artifacts that need each other: create one without the reference, the other with it,
+then add the missing reference.
+
+**Across a solution's modules**, build the module that is used first - common modules, then the feature modules
+that name their artifacts, then the experience module - and in each the order above (`15-solutions`).
 
 ## After each task
 
@@ -137,7 +170,7 @@ need each other: create one without the reference, the other with it, then add t
 3. `UpdateChangeTask` with `done` and what was built, so the change shows it. The Server records the artifacts
    the task created and changed on the change itself.
 
-And once at the end of the build: `ValidateModule`. It builds the module as Studio opens it and reports everything
-Studio would warn about; the module isn't done while it reports an error. When the change edited another module of
-the solution too, or changed what another of them uses, `ValidateSolution` after it: every module of the solution,
-each checked the same way, with the others as they stand.
+And once at the end of the build: `ValidateModule`, for each module the change edited. It builds the module as
+Studio opens it and reports everything Studio would warn about; the module isn't done while it reports an error.
+When the module is in a solution with others, `ValidateSolution` after it: every module of the solution, each
+checked the same way, with the others as they stand - what one module broke in another shows there.

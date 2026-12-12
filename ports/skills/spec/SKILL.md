@@ -34,17 +34,25 @@ so: (the text the user gave after the skill's name)
      its sign-in (required, optional or none) and strength, its trust level and channel, and what it exposes (its
      capability sets: which APIs, MCP tools, agents and experiences); and each persona's zone;
    - one requirement per behaviour (`REQ-n`), each naming its artifact kind and proposed name, following the
-     module's existing names;
+     module's existing names - in a solution's change, with the module it goes in (`<module>:<Name>`);
+   - in a solution's change, **where it goes** (the template's section 9): for everything the change adds or
+     reuses that more than one module is concerned with, the module it lives in and why, what is reused where it
+     is, what moves to a common module, each new module and why it is one, and the dependencies the change adds.
+     Place each thing by "How a solution is laid out" in the authoring skill: reuse first; what several modules use,
+     in the module they all depend on; entities that look each other up, in one data model of one module;
    - an **access statement** for every entry point (who may run it, under which condition, what a refused caller is
      told), and "internal, called only by ..." for the rest;
    - acceptance criteria (`AC-n.m`) as Given / When / Then with concrete values;
    - integrations: each external API, MCP server or agent with the instance of the design environment it is
      imported from (`ListImportSources`), or the Console work it needs first.
-   Choose artifact kinds as the `logic-fabric:artifacts` skill and the knowledge base describe; reuse what exists.
+   Choose artifact kinds as the `logic-fabric:artifacts` skill and the knowledge base describe; reuse what exists -
+   in a solution, what exists in any of its modules, named where it is.
 3. Run the spec checks: every requirement has criteria with concrete values; every entity, property, value and
    artifact it names exists or is declared new; every entry point has an access statement whose permissions and
    roles exist or are declared new; every persona, and every entry point a user calls, has an access zone that exists
-   or is declared new; names are unique in the module; no TBD. Fix what fails.
+   or is declared new; names are unique in their module; in a solution's change, nothing declared new exists
+   already in another module of the solution, every thing more than one module uses has a module they all depend
+   on, no lookup crosses a module, and no dependency points up or closes a cycle; no TBD. Fix what fails.
 4. `SaveChangeDocument spec`, then `RequestApproval spec`. Tell the user in a few lines what the spec says (the
    requirements, what is new and changed, the access rules), give them the Console address from the answer, where
    they read it and approve it or send it back, and say what its approval opens: the build plan (the build, for a
@@ -55,5 +63,5 @@ so: (the text the user gave after the skill's name)
 
 A **quick change** has no plan. Its spec ends with what a plan would hold, written as the plan template writes
 it: the task list (`- [ ] T-01 ...`), the `**Test suite:**` line, the deletions and rewritten tests
-(`Delete <kind> <name>: <reason>`, `Change test <suite> / <test>: <reason>`) and the tests table. One approval
-covers it all.
+(`Delete <kind> <name>: <reason>`, `Change test <suite> / <test>: <reason>`; in a solution's change each with its
+module, `Delete <kind> <name> in <module>: <reason>`) and the tests table. One approval covers it all.
