@@ -147,12 +147,14 @@ Don't ask for a tool this server doesn't list, and don't guess that one exists.
 ## The order
 
 Knowledge base topic `14-build-order` is the rule. In short: module dependencies; security (permissions, then
-roles, then groups and services); capability tags; value sets; data types and input types; data models, then their
-entities; queries, full-text models, file models; what is imported (external REST and GraphQL APIs, MCP servers and
-agents); knowledge sources and document extractors; configurations, resources, notifications; event definitions;
-blocks; flows, each with its steps right away; processes; logic agents (after the flows, blocks and processes they
-call, before the flows and processes that run them), each agent's principal after it; what runs or exposes them
-(jobs, event handlers, API nodes, MCP tools, recipes); capability sets, then access zones; then, in the solution's
+roles, then groups and services); whenever users are needed, the access zones they come through, early - capability
+tags, then capability sets, then the zones -, so the users can be made while the rest is built; value sets; data
+types and input types; data models, then their entities; queries, full-text models, file models; what is imported
+(external REST and GraphQL APIs, MCP servers and agents); knowledge sources and document extractors; configurations,
+resources, notifications; event definitions; blocks; flows, each with its steps right away; processes; logic agents
+(after the flows, blocks and processes they call, before the flows and processes that run them), each agent's
+principal after it; what runs or exposes them (jobs, event handlers, API nodes, MCP tools, recipes); then what a
+zone waited for (a capability set's rule that names a capability, a zone's event flows); then, in the solution's
 experience module (the `authoring` skill, section 5), its dependency on the logic modules, personas, views, style
 sheets and components, pages, journeys, then experiences. Within a layer, what another artifact of that layer
 references comes first. Two artifacts that need each other: create one without the reference, the other with it,
