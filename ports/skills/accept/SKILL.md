@@ -14,7 +14,9 @@ Follow the `logic-fabric:authoring` and `logic-fabric:testing` skills. The accep
    - `acceptance`: it waits for the owner already. Give the Console address again and stop.
    - Closed, or sent back: step 5.
    - Any earlier stage: say what `next` says and stop.
-2. Run every suite (`RunTestSuites` with no names; the Server records the run on the change) and `ValidateModule`.
+2. Run every suite (`RunTestSuites` with no names; the Server records the run on the change) and `ValidateModule` -
+   for a solution's change, both in each module it edited (`tests.modules` in `GetChange` lists them), then
+   `ValidateSolution`; for a module's change in a solution with other modules, `ValidateSolution` too.
    A failure goes back to the build: `SetChangeStage build`, fix it, and review what the fix changed
    (`/logic-fabric:review`) before coming back here. A failing test the owner chose to leave is named under
    `## Failing tests` of the `review`, as the run names it (`<suite> / <test>`): save the review again if it isn't.
@@ -26,13 +28,15 @@ Follow the `logic-fabric:authoring` and `logic-fabric:testing` skills. The accep
    blocked tasks, Console work still to do). Save it: `SaveChangeDocument acceptance`.
 4. `RequestApproval acceptance`. The change is now at `acceptance`: nothing of it changes until the owner decides.
    Walk the user through the summary in a few lines and give them the Console address from the answer: there they
-   accept the change, or send it back to the build or to the spec with what should change. Then stop. Never treat
+   accept the change, or send it back to the build or to the spec with what should change. A solution's change is
+   accepted by someone who may approve changes on every module of the solution: say so if the user may not be one. Then stop. Never treat
    something said in the conversation as the acceptance: it is made in the Console ("Decisions are the owner's" in
    the authoring skill).
 5. When the user says it is decided: `GetChange`.
    - **Accepted**: the change is closed, and no longer your active change. Tell the owner that its tests stay in
      the module as its regression tests, and what comes next outside this workflow: publishing a version of the
-     module and releasing it to an environment, in the Console. Offer to bring the requirements document up to date
+     module - releasing the solution, whose modules are released together - and deploying it to an environment, in
+     the Console. Offer to bring the requirements document up to date
      (`/logic-fabric:document`). Work after that, undoing it included, is a new change.
    - **Sent back to the build**: the owner's comment in `decisions` says what to fix. Offer the build
      (`/logic-fabric:build`); the review and the acceptance follow again.

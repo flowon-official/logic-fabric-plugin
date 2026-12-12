@@ -1,0 +1,123 @@
+# Build plan: <title>
+
+**Spec:** version <n> (the approved one) · **Solution:** <solution> · **Design environment:** <name>
+**Modules:** <each module the plan edits or creates, the one that is used first: `<common>`, `<feature>`, `<experience>`>
+**Test suite:** `<Suite>` (this change's tests, in each module it edits)
+
+## Summary for approval
+- Modules: <each module, what the plan does in it, and what it depends on; a new module, and why it is one>
+- New: <n> entities, <n> blocks, <n> flows, ... · Changed: <artifacts, each with its module> (what references them, in which modules: <...>)
+- Shared: <what goes in a common module because several modules use it, and which modules; what moves there from a feature module>
+- Data model: <data models, entities and properties added or changed, each with its module>
+- Security: <permissions, roles, groups and services added or changed, each with its module>
+- Access zones: <the zones the users come through, new or existing, the module each is in, and what each exposes; or "no users">
+- Runs on its own once built: <jobs, event handlers, API paths, MCP tools, agents: task IDs>
+- Console work: <what only a person can do in the Console, who does it, and the task that waits for it; or none>
+- Risks: <...>
+
+## Modules to create
+<"None.", or one line for each module the change creates, as the Server reads it: nothing but the kind of module
+between the verb and its name. The Server refuses to create a module no line names.>
+
+Create module <name>: <reason>
+Create experience module <name>: <reason>
+
+## Deletions and rewritten tests
+<"None.", or one line for each artifact, test or dependency the change removes, and for each test of an earlier
+change it rewrites, that it didn't create itself. Each on a line of its own: the kind right before the name, as
+`ListArtifacts` names it (Entity, Flow, BusinessProcess...), the name whole, then the module it is of, before the
+colon; a test with its suite. In a solution's change a line that names no module lets nothing go.>
+
+Delete <kind> <name> in <module>: <reason>
+Delete test <suite> / <test> in <module>: <reason>
+Change test <suite> / <test> in <module>: <reason>
+Remove dependency <dependency> from <module>: <reason>
+
+## Tasks
+<One line for each task: "- [ ] T-01 <title>", then two spaces or more before the requirement it serves. The id is
+T-, digits, and at most one small letter (T-07a); each id once, across the whole plan. Leave every box empty: a
+task's state is kept beside the plan (`UpdateChangeTask`), and the plan stays the text that was approved. A "###"
+heading groups the tasks under it: one group for each module and layer, "<module>: <layer>", the module that is used
+first, and in each module the layers in the build order. Every task says in its title which module it works in.>
+
+### <common>: Dependencies and security
+- [ ] T-01 Create module `<common>` (a logic module of `<solution>`)                 REQ-1
+      Done when: `ListModules` lists it in `<solution>`
+
+- [ ] T-02 Create permission `<Name>` and add it to role `<Role>` in `<common>`       REQ-4
+      Used by: `<feature>` (T-08), `<experience>` (T-12)
+      Done when: created, `ValidateArtifact` reports nothing
+
+### <common>: Data
+- [ ] T-03 Create value set `<Name>` in `<common>`                                   REQ-1
+      Values: <value = label, ...>
+      Used by: `<feature>` (T-06)
+
+- [ ] T-04 Create entity `<Name>` in data model `<Model>` (<Relational, Documents or Graph>) of `<common>`   REQ-1
+      Properties: <name (Type, required), ...>; keys: <...>; lookups: <only to entities of `<Model>`>
+      Depends on: T-03
+      Done when: created, `ValidateArtifact` reports nothing
+
+### <feature>: Dependencies and security
+- [ ] T-05 Add dependency on module `<common>` to `<feature>`                        REQ-2
+      Done when: `GetModuleDependencies` on `<feature>` lists it
+
+### <feature>: Data
+- [ ] T-06 Create entity `<Name>` in data model `<Model>` (<Relational, Documents or Graph>) of `<feature>`   REQ-2
+      Properties: <name (Type, required), ...; a value set of another module as `ValueSet:<common>:<Name>`>
+      Keeps: <the key of a `<common>` record in a plain property: a lookup never leaves its model>
+      Depends on: T-03, T-05
+
+### <feature>: Logic
+- [ ] T-07 Create block `<Name>` (<Formula, DecisionTable, DecisionTree, Validation or ValidationSet>) in `<feature>`   REQ-3
+      Inputs:  <name (Type, required)>, ...
+      Outputs: <name (Type)>, ...
+      Access: none, internal (called only by T-08 <flow>)
+      Tests: AC-3.1, AC-3.2; generated tests (`GenerateTests`)
+      Done when: created, validates, its tests pass
+
+- [ ] T-08 Create flow `<Name>` in `<feature>`                                       REQ-4
+      Inputs:  <name (Type, required)>, ... · Outputs: <...> · Errors: <CODE: message, ...>
+      Uses: `<common>:<Flow>`, `Relational:<common>:<Model>:<common>:<Entity>`
+      Access: entry point (<what calls it: API path, MCP tool, job, event handler, process, agent, page>)
+              authorization: <permission, as `<common>:<Name>`, or any signed-in principal>
+              condition: <business condition>, else <CODE>
+      Tests: AC-4.1 (allowed), AC-4.2 (refused, as persona <name>), AC-4.3 (condition: <CODE>)
+      Done when: created with its steps, validates, its tests pass
+
+### <feature>: Entry points
+- [ ] T-09 Create API path `<path>` with operation `<name>` (runs T-08) in `<feature>`   REQ-4
+      Done when: created, `ValidateArtifact` reports nothing
+
+### <experience>: Dependencies and security
+- [ ] T-10 Add dependency on module `<feature>` to `<experience>`                    REQ-5
+      Done when: `GetModuleDependencies` on `<experience>` lists it
+
+<Access zones whenever the change needs users: a user exists only in an access zone, and signs in through it. A zone
+goes in a module that depends on everything it fronts.>
+- [ ] T-11 Create capability set `<Name>` and access zone `<Zone>` in `<experience>`   REQ-5
+      Selects: <rules by module, kind (api, tool, agent, experience) and tags>
+      Sign-in: <required, optional or none>, <standard or strong> · Callers: <people, applications>
+      Done when: created, `ValidateArtifact` reports nothing
+
+### <experience>: Experience
+- [ ] T-12 Create persona `<Name>`, view `<Name>` and journey `<Name>` in `<experience>`   REQ-5
+      Calls: `<feature>:<Flow>` (T-08)
+      Done when: created, `ValidateArtifact` reports nothing
+
+- [ ] T-13 Console: the personas' test users in access zone `<Zone>`, and the Run As right   REQ-5
+      Who and where: <the owner or an administrator>, in the design environment: <persona: user, groups and roles>
+      Depends on: T-11, T-02
+      Done when: each persona's user exists in `<Zone>`, and the Run As right is granted
+
+### Finish
+- [ ] T-20 Validate the solution and run every suite of each module edited
+      Done when: `ValidateModule` reports nothing for `<common>`, `<feature>` and `<experience>`, `ValidateSolution`
+      answers `valid` with no module left unvalidated, and a run of every suite passes in each of them
+
+## Tests
+<One row for each test, in the suite of the module that holds what it calls.>
+
+| Module | Test | Proves | Makes | Calls | Expects | Stubs |
+|---|---|---|---|---|---|---|
+| <feature> | AC-3.1 <what it shows> | AC-3.1 | <the data it makes> | <the artifact it calls> | <the result it asserts> | <what it stubs, or none> |

@@ -10,6 +10,14 @@ names, or infer the business meaning), role names rather than ids.
 Every tool of the authoring server but the knowledge base's takes the module it works on as its `module` argument:
 pass the module you were given in each call.
 
+**A module of a solution uses other modules** (`GetModuleDependencies`): a common module's entities, value sets and
+roles, a logic module's flows behind an experience module's pages. You document the one module you were given, and
+say what it takes from another by that module's name in business words ("the customer record of the Common module").
+Read in the other module (the same tools, with that module's name) only what you need to say what a thing means;
+never describe another module's artifacts as this one's. When what you were given is a solution's experience
+module, sections 1 to 11 are mostly empty and section 12 is the document; for a logic module, section 12 says which
+module holds its personas and journeys.
+
 Read the module: `ListArtifacts` for what it has, and `ReadArtifact` for each artifact as JSON (a part at a time
 with `path` for a large flow or process). Read the knowledge base topic of a kind when its JSON isn't clear to you;
 never guess what a step or a node does. You describe the module's logic, not its data: never read or quote business
@@ -25,17 +33,22 @@ none was) with these sections, skipping any the module has nothing for:
 4. **Data model**: the business entities, their key information and relationships, the value sets and their
    values, and what is marked personal or sensitive.
 5. **APIs**: what other systems can ask the module to do, operation by operation, and what each returns.
-6. **Agents and tools**: the logic agents (what each is for, what it may use, its limits and what it must never do)
-   and the tools offered to AI agents.
+6. **Agents and tools**: the logic agents (what each is for, what it may use, its limits and what it must never do),
+   the tools offered to AI agents, and the knowledge the agents answer from (each knowledge source and what it
+   holds).
 7. **Jobs**: what runs when, and what it does.
 8. **Events**: what happens in the business that others react to, with what information, and who reacts to each
    event and how.
 9. **Integrations**: the external systems called, the operations used, and what happens when they fail; the
-   documents and files the module keeps; the notifications it sends, to whom and when.
+   documents and files the module keeps, and what is read out of documents automatically (each document extractor);
+   the notifications it sends, to whom and when.
 10. **Configurations**: the settings an administrator can change and their meaning, and the texts users see, by
     language.
-11. **Security**: the permissions and the roles that hold them, the groups and services, in business words.
-12. **Journeys**: the personas, what each sets out to do, and the steps of each journey.
+11. **Security**: the permissions and the roles that hold them, the groups and services, in business words; and
+    who reaches the module from where - each access zone, who comes through it, how they sign in, and what it
+    lets them reach.
+12. **Journeys**: the personas, what each sets out to do, and the steps of each journey; the experiences (the apps
+    people use), their pages and what each page lets someone do.
 
 Add an **Access** subsection wherever an execution policy decides who may do something: who, under which condition,
 and what a refused caller is told.

@@ -11,8 +11,8 @@ CLI or Visual Studio Code). The workflow's skills expect the Logic Fabric author
 `logicfabric`: never give it another name. The server is your Logic Fabric Server's own authoring endpoint, reached
 over HTTP: `https://<the Server's address>/mcp/authoring`. The user signs in to it in their browser, the first time
 the client connects, and the client keeps that sign-in. Every module the user may work on is there, each call naming
-its module; which module this repository works on is kept in `.logic-fabric.json` at its root, written by the
-`server` skill. So all that is set up here is the address: a change, its documents and its approvals are kept by the
+its module; which module - or which solution - this repository works on is kept in `.logic-fabric.json` at its
+root, written by the `server` skill. So all that is set up here is the address: a change, its documents and its approvals are kept by the
 Logic Fabric Server, not in the repository.
 
 1. **The address.** Take the Server's address the user gave after the skill's name; otherwise ask for it (the
@@ -69,9 +69,10 @@ Logic Fabric Server, not in the repository.
    Otherwise say that the server connects at the client's next start. If it says the user isn't signed in, or the
    Server can't be reached, say so and how to sign in (above), and stop; don't retry in a loop.
 
-5. Tell the user what comes next: the `server` skill chooses the module this repository works on and remembers it in
-   `.logic-fabric.json`, and the `start` skill finds the module's open changes, or opens a new one for a request.
+5. Tell the user what comes next: the `server` skill chooses the module or the solution this repository works on
+   and remembers it in `.logic-fabric.json`, and the `start` skill finds its open changes, or opens a new one for a
+   request.
 
 These files name only the Server's address, never a secret: each client keeps the user's sign-in itself. They can be
-committed, with `.logic-fabric.json`, so that everyone working in the repository gets the same server and module,
-each signed in as themselves.
+committed, with `.logic-fabric.json`, so that everyone working in the repository gets the same server and the same
+module or solution, each signed in as themselves.

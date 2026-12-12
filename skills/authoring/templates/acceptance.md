@@ -1,9 +1,12 @@
 # Acceptance: <title>
 
 **Acceptance run:** <timestamp> · **Tests:** <passed>/<total> (a run of every suite) · **Review:** <verdict>
-**Module validation:** <ValidateModule: nothing reported>
+**Module validation:** <ValidateModule: nothing reported; a solution's change: for each module it edited>
+**Solution validation:** <ValidateSolution: valid; "not in a solution with other modules" for a module alone>
 
 ## What was built
+<In a solution's change, each artifact with its module, and first the modules the change created.>
+
 - Created: <artifacts, by kind and name>
 - Changed: <artifacts, and what changed in each>
 - Deleted: <artifacts, tests and dependencies, each with the plan's reason; or none>
@@ -13,6 +16,12 @@
 | Requirement | Acceptance criterion | Evidence (suite / test, outputs, records) | Result |
 |---|---|---|---|
 | REQ-3 | AC-3.1 | <Suite> / AC-3.1 Gold order is approved: status Approved | passed |
+
+## Tests by module
+<A solution's change only: the latest run of every suite in each module it edited.>
+
+| Module | Passed / total | Run |
+|---|---|---|
 
 ## Not run
 | Test | Why |

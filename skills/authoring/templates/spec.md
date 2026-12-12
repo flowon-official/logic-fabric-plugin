@@ -1,6 +1,8 @@
 # Spec: <title>
 
 **Module:** <module> · **Design environment:** <name> · **Request:** the change's `request`
+<A solution's change: **Solution:** <solution> in place of the module, then **Modules:** each module the change
+touches or creates, the one that is used first.>
 
 ## 1. Context
 <problem, who it serves, in scope, out of scope>
@@ -10,6 +12,8 @@
 |---|---|
 
 ## 3. Data model
+<In a solution, each table below has a **Module** column, and section 9 says where each new thing goes and why.>
+
 | Data model (Relational, Documents or Graph) | Entity | Property | Type | New or existing | Purpose |
 |---|---|---|---|---|---|
 
@@ -30,7 +34,7 @@ Personas (who the access statements talk about, for tests that run as someone el
 
 ## 5. Requirements
 ### REQ-1 <name>
-Kind: <artifact kind> `<Name>`
+Kind: <artifact kind> `<Name>` <in a solution: `<module>:<Name>`>
 When <trigger>, <the system> shall <behaviour>.
 
 **Access** (entry points only): who may run it <permission and the roles that hold it>, under which condition
@@ -48,6 +52,20 @@ operations used, and what happens when it fails; or none>
 - Time budgets, audit, error messages, safe to run twice, what agents and API clients may call.
 
 ## 8. Assumptions and open questions
+
+## 9. Where it goes
+<In a solution only; leave this section out for a module alone. One row for everything the change adds or reuses that
+more than one module is concerned with, and for every new module. Reuse comes first: what exists in a module of the
+solution is named there, never built a second time.>
+
+| What | Kind | Module | New, existing or moved | Used by | Why there |
+|---|---|---|---|---|---|
+| <Status> | <ValueSet> | <common> | <existing: reused> | <sales, billing> | <both read it: the module they both depend on> |
+
+New modules: <each new module, its kind (logic or experience), what it depends on, and why it is a module of its own;
+or none>
+Dependencies: <each dependency the change adds between modules, always from the module that uses to the one that is
+used; or none>
 
 <A quick change only (it has no plan): end the spec with the three sections below, written as the plan template
 writes them. Leave them, and this note, out of every other spec.>
