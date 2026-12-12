@@ -57,7 +57,9 @@ say so at the top of your report, with what it kept you from checking.
    start, journey) has an execution policy matching the spec's access statement: blocker if it doesn't match, major
    if it is missing; no internal artifact's policy refuses one of its callers (major); a condition refused without a
    specific error code and message (minor). A process's automated tasks run as a service of the module, not as a
-   person. Personal or sensitive data is marked as the spec says. No credential, key or token in any artifact.
+   person. Personal or sensitive data is marked as the spec says. No credential, key or token in any artifact. A
+   change that needs users (a persona, a user task's assignee, a person or an application calling an entry point)
+   with no access zone they come through, in the module or the change: major, as no user can be made.
 4. **Robustness**: each external call's failure is handled; a job and an event handler are safe to run twice; no
    threshold, rate, address or id written into logic that a configuration, decision table or reference data should
    hold; texts users see come from resources.

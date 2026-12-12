@@ -20,9 +20,13 @@ Data protection: <entity.property: its classification or sensitivity, or none>
 | Permission, role, group or service | New or existing | Who holds it | Purpose |
 |---|---|---|---|
 
+Access zones (whenever users are needed: a user exists only in an access zone, and signs in through it):
+| Access zone | New or existing | Callers (people, applications) | Sign-in and strength | Trust level and channel | Exposes (capability sets) |
+|---|---|---|---|---|---|
+
 Personas (who the access statements talk about, for tests that run as someone else):
-| Persona | Principal of the design environment | Roles |
-|---|---|---|
+| Persona | Principal of the design environment | Access zone | Roles |
+|---|---|---|---|
 
 ## 5. Requirements
 ### REQ-1 <name>

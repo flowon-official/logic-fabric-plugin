@@ -26,7 +26,8 @@ your active change. What the user wants changed, if they said so: (the text the 
    header), knowledge base topic `14-build-order`, and `GetArtifactSchema` for each kind the plan makes.
 3. Write the plan from the template: the header (the spec's version, and the change's test suite, named as the
    testing skill says), the summary for approval, the deletions, then one task per artifact, in the build order:
-   module dependencies; permissions, roles, groups and services; value sets; data types and input types; data models
+   module dependencies; permissions, roles, groups and services; the capability tags, capability sets and access
+   zones the spec names (step 4); value sets; data types and input types; data models
    and their entities; queries, full-text and file models; configurations, resources and notifications; event
    definitions; blocks (what others call first); flows (callees first); processes; then what runs or exposes them
    (jobs, event handlers, API paths, MCP tools, agents, recipes); journeys, with their personas and views, in the
@@ -50,6 +51,14 @@ your active change. What the user wants changed, if they said so: (the text the 
      `Remove dependency <module>: <reason>` for a dependency. The name whole, before the colon. And a task that
      first checks nothing references what goes. The Server refuses a delete or a rewrite no line names, unless the
      change created what it touches.
+   - **Users need an access zone.** Whenever the change needs users (a persona, a user task's assignee, a person or
+     an application calling an entry point), the plan creates the access zones they come through, each with the
+     capability sets that say what it exposes, unless the module has them already (a zone that fronts experiences
+     is the solution's experience module's: knowledge base `11-journeys`). A user exists only in an access
+     zone: the `Console:` task that makes the personas' test users names each user's zone and depends on its task, so
+     the zones come early, right after the security tasks, and the users can be made while the rest is built. A set
+     that names a capability (`names`) waits for it; select by module, kind and tags to build it early. A spec that
+     needs users and names no zone is completed here: add the zones and say so in the summary.
    - The Server's own generation is used only by a task that says so and holds its blueprint, in a fenced block
      under the task.
 5. Add the plan's `## Tests` table: one row per test of the change's suite, named by the acceptance criteria it
