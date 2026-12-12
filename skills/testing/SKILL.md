@@ -8,7 +8,9 @@ description: How to design, write and run the tests of a Logic Fabric module - s
 A module's tests belong to the module: they are **suites** of **tests** kept on the Server with it, edited by
 people in Test Center, and run in the module's **design environment**, on its real stores. Never against a
 production environment. Every acceptance criterion traces to at least one test. The test tools, like every module
-tool, name the module they work on in their `module` argument: the folder's module (the `authoring` skill).
+tool, name the module they work on in their `module` argument: the folder's module or, in a solution's change, the
+module whose tests they are (the `authoring` skill). A suite tests the module it is kept in: it is written and run
+in the module that holds the artifact a test calls.
 
 Tests are **designed** in the plan stage, from the spec's acceptance criteria, so the owner approves them with the
 plan (its "Tests" table: each test's name, the data it makes, what it calls, what it expects, its stubs). They are
@@ -20,6 +22,10 @@ run, so a test can't name a flow that isn't there yet.
 - One suite per change, named from the change's number and title: change 12, "Order approval", gives
   `Change12_OrderApproval` (a letter or `_`, then letters, digits or `_`). The plan's header names it. Its display
   name is the change's title.
+- **A solution's change has that suite in each module it edits**, under the same name: a test goes in the suite of
+  the module that holds the artifact it calls. What a common module gained is tested there, not only through the
+  feature module that uses it; what a feature module does with it is tested in the feature module, where the
+  common module's artifact runs for real (stub what leaves the solution, not a module of it).
 - A test's **name starts with the acceptance criteria it proves**: `AC-3.1 Gold order is approved`,
   `AC-4.2 AC-4.3 A clerk can't approve`. A test that proves none (a boundary, an error path the criteria don't
   name) starts with the artifact: `ApprovalLevel boundary at 1000`. Names are unique in the suite.
@@ -117,8 +123,8 @@ or a signed-in caller refuses the test's call (`AuthorizationDenied`), and `valu
 asks for no one's rights (a rule block, an open flow) passes that way. So a module with access rules needs, in its
 design environment, a user who holds its roles (Console work: say so in the spec's Security section and ask the owner
 for that user with the personas'), and its suites are run with `runAs` that user. Each of these users is made in an
-access zone of the module, the one its persona comes through: the plan creates the zone before the `Console:` task
-that makes the users, or no user can be made. A run of everything is one run as
+access zone, the one its persona comes through - of the module, or of the module of its solution that holds the
+zones: the plan creates the zone before the `Console:` task that makes the users, or no user can be made. A run of everything is one run as
 one user: a suite written for another persona fails in it, so name those tests where the owner reads why (the move's
 note, the review's `## Failing tests`) with the run made as the persona that passed.
 
@@ -139,6 +145,11 @@ note, the review's `## Failing tests`) with the run made as the persona that pas
 | External API, MCP server, agent | each operation used, stubbed: a success, an error answer, unreachable |
 | Logic agent | evaluation scenarios: a task per capability, each "never" rule tempted, limits on and over |
 | Execution policy | the condition true and false; an allowed and a refused caller (above) |
+| Access zone, capability set | a caller of the zone reaches what its sets expose and is refused what they don't: a persona suite run as a user of the zone; what a test step can't reach, by the review, said as not run |
+| Knowledge source | a search that finds what was put in, and one that finds nothing |
+| Document extractor | a sample document gives the fields expected (stubbed: the model's answer), and an unreadable one fails as declared |
+| Page, experience | the flows, queries and blocks behind them by their own tests; the page itself by the review and a run in the design environment, said as not run |
+| Something moved to a common module | its tests moved with it to that module's suite; every module that used it still passes its own suites |
 | Removal (a delete in the plan) | what referenced it still works; its tests are removed by plan lines, not left failing |
 
 ## A change is done when
@@ -146,10 +157,12 @@ note, the review's `## Failing tests`) with the run made as the persona that pas
 1. A clean run of the change's suite, the generated suites for what it touched and every earlier suite passes
    (`RunTestSuites` with no names runs them all). The Server takes the move to the review, and the request for
    the acceptance, only after such a run made since the last edit, each test that still fails named where the
-   owner reads why.
+   owner reads why. For a solution's change that is a run of everything **in each module it edited**, made since
+   that module last changed: `GetChange` lists them (`tests.modules`), with `toRun` on one that still needs its run.
 2. The acceptance document shows every requirement with its acceptance criteria, and every criterion with passing
    tests; what wasn't run is listed with the reason.
-3. `ValidateModule` reports nothing.
+3. `ValidateModule` reports nothing for each module the change edited, and - when the module is in a solution with
+   others - `ValidateSolution` answers `valid` with no module left unvalidated.
 4. The review has no open blocker or major finding.
 5. Every task is done; one still blocked is said in the acceptance document, with what blocks it.
 6. The owner has seen the acceptance run's evidence and accepted the change, in the Console.

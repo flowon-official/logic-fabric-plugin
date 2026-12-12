@@ -32,7 +32,7 @@ const CHANGE_TOOLS = ['ListChanges', 'GetChange', 'ReadChangeDocument', 'ReadCha
 // The codes a change's refusal carries (ModuleChangeErrorCodes). The last two answer a decision, which only the
 // Console makes: an agent never meets them in a tool's answer.
 const REFUSALS = ['ChangeRequired', 'ChangeNotInBuild', 'ChangeClosed', 'ChangeAwaitingAcceptance', 'ChangeStage', 'ChangeDocumentMissing',
-  'ChangeDocumentTooLarge', 'ChangeTasksOpen', 'ChangeTaskUnknown', 'DeleteNotListed', 'RewriteNotListed', 'ChangeTestsNotRun',
+  'ChangeDocumentTooLarge', 'ChangeTasksOpen', 'ChangeTaskUnknown', 'DeleteNotListed', 'RewriteNotListed', 'ModuleNotListed', 'ChangeTestsNotRun',
   'ChangeTestsFailing', 'ChangeConflict', 'ChangeInvalid', 'ChangeNotFound',
   'ChangeAttachmentTooLarge', 'ChangeAttachmentType', 'ChangeAttachmentKey', 'ChangeAttachmentNotFound',
   'ChangeNothingToDecide', 'ChangeDecisionNeedsPerson'];
@@ -54,7 +54,7 @@ test('a change\'s tool or refusal code named anywhere is one the Server has', ()
   for (const { file, text } of WITH_README) {
     // Compound names such as SaveChangeDocument or ChangeNotInBuild; "Changes" and "Change" are ordinary words.
     for (const [word] of text.matchAll(/\b(?:[A-Z][a-z]+){2,}\b/g)) {
-      if (/Change|^RequestApproval$|^(Delete|Rewrite)Not/.test(word)) {
+      if (/Change|^RequestApproval$|^(Delete|Rewrite|Module)Not/.test(word)) {
         assert.ok(known.has(word), `${file} names ${word}, which the Server doesn't have`);
       }
     }
@@ -109,6 +109,65 @@ test('a solution tool named anywhere is one the Server has, and the build and th
   assert.ok(tools('reviewer').includes(`${SERVER_TOOL}ValidateSolution`));
   assert.ok(tools('reviewer').includes(`${SERVER_TOOL}ListSolutions`));
   assert.ok(tools('explorer').includes(`${SERVER_TOOL}ListSolutions`));
+});
+
+// A change has a home (the platform's docs/solution-changes-specs): a module, or a solution. The Server's change
+// tools take the solution in place of a module, a module is created only by CreateModule in a solution's change
+// whose plan names it, and nothing else creates, renames or removes a module.
+test('a change of a solution is taught where a change is: its home, its lines, its new modules and its runs', () => {
+  for (const { file, text } of WITH_README) {
+    for (const [word] of text.matchAll(/\b(?:Create|Add|New|Make|Delete|Remove|Rename|Move)(?:Logic|Experience)?Modules?\b/g)) {
+      assert.equal(word, 'CreateModule', `${file} names ${word}, which the Server doesn't have`);
+    }
+
+    // The change tools take the solution as an argument: there is no tool of a solution's own for them.
+    assert.doesNotMatch(text, /\b(Open|Resume|Leave|List|Get)SolutionChanges?\b/, file);
+  }
+
+  const authoring = read('skills', 'authoring', 'SKILL.md');
+
+  assert.match(authoring, /\*\*A change has a home: a module, or a solution\.\*\*/);
+  assert.match(authoring, /`OpenChange` naming the solution in `solution`/);
+  assert.match(authoring, /`Delete <kind> <name> in <module>: <reason>`/);
+  assert.match(authoring, /`Create module <name>: <reason>`/);
+  assert.match(authoring, /`Create experience module <name>: <reason>`/);
+  assert.match(authoring, /`CreateModule`/);
+  assert.match(authoring, /in each module\s+it edited/);
+  assert.match(authoring, /`toRun`/);
+  assert.match(authoring, /### How a solution is laid out/);
+  assert.match(authoring, /`15-solutions`/);
+  // What 0.3 said, and the Server no longer does: a module's change reaching the other modules of its solution.
+  assert.doesNotMatch(authoring, /The change stays the folder's module's/);
+  assert.match(authoring, /A module's change edits its module only/);
+  // On a Server that keeps changes on modules only, the plugin says so and works module by module.
+  assert.match(authoring, /has no `solution` argument/);
+
+  const start = read('commands', 'start.md');
+
+  assert.match(start, /`OpenChange` naming the\s+solution in `solution`/);
+  assert.match(start, /has no `solution` argument/);
+  assert.match(start, /`ListSolutions`/);
+
+  assert.match(read('commands', 'server.md'), /"solution": "</);
+  assert.match(read('commands', 'plan.md'), /`plan-solution`/);
+  assert.match(read('commands', 'plan.md'), /`Delete <kind> <name> in <module>: <reason>`/);
+  assert.match(read('commands', 'build.md'), /`CreateModule`/);
+  assert.match(read('commands', 'build.md'), /`ModuleNotListed`/);
+  assert.match(read('commands', 'build.md'), /in each module it edited/);
+  assert.match(read('commands', 'accept.md'), /`ValidateSolution`/);
+  assert.match(read('skills', 'testing', 'SKILL.md'), /in each module it edit/);
+  assert.match(read('skills', 'artifacts', 'SKILL.md'), /`15-solutions`/);
+  assert.ok(existsSync(join(root, 'skills', 'authoring', 'templates', 'plan-solution.md')), 'the solution\'s plan template');
+
+  // The reviewer judges where a thing was placed; the security reviewer reads a solution's modules as one, and the
+  // files a spec cites; the explorer lists the modules to map a solution. All of them still only read.
+  assert.match(read('agents', 'reviewer.md'), /\*\*Placement\*\*/);
+
+  for (const tool of ['ListSolutions', 'ValidateSolution', 'ReadChangeAttachment']) {
+    assert.ok(tools('security-reviewer').includes(`${SERVER_TOOL}${tool}`), `the security reviewer has ${tool}`);
+  }
+
+  assert.ok(tools('explorer').includes(`${SERVER_TOOL}ListModules`));
 });
 
 test('the folder\'s module is kept in .logic-fabric.json, and every module tool is told it', () => {

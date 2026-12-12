@@ -59,32 +59,47 @@ change can break. The workflow is specified in the platform's `docs/module-chang
   `Delete <kind> <name>: <reason>` (`Remove dependency <module>: <reason>` for a dependency too), the kind right
   before the name, the name whole and before the colon, a test with its suite (`<suite> / <test>`); an earlier
   change's test is rewritten by `Change test <suite> / <test>: <reason>`; and a failing test is named, in a note
-  or the review, as the run names it. `tests/change-text.mjs` is a copy of that reading, with the Server's own test cases, and
-  `tests/templates.test.mjs` holds the plan and spec templates to it. When `ChangeText` changes, change the copy,
-  its cases and the templates together.
+  or the review, as the run names it. In a solution's change a line names the module its thing is of, after the
+  name and before the colon (`Delete <kind> <name> in <module>: <reason>`; `in`, `from` or `of`, the module's whole
+  name), and a module is created by `Create module <name>: <reason>` (`Create experience module ...`), nothing but
+  the kind of module between the verb and the name. `tests/change-text.mjs` is a copy of that reading, with the
+  Server's own test cases, and `tests/templates.test.mjs` holds the plan, solution plan and spec templates to it.
+  When `ChangeText` changes, change the copy, its cases and the templates together.
 - **The authoring server's tool names** (`Flowon.LogicFabric.Server.Assistant`, `AuthoringToolCatalog`): the generic
   surface's tools, the imports, dependencies and tests toolsets, and the generation tools, as the `artifacts` and
   `testing` skills and the agents' `tools` name them.
 - **The naming rule**: a tool that only reads is named `Get*`, `List*`, `Search*`, `Validate*`, `Build*` or `Read*`
   (`AuthoringToolCatalog.IsReadOnlyTool`). The Server lets exactly those through in every stage, and the reviewing
   agents are given no others.
-- **The knowledge base's topic names** (`01-app-structure` to `17-tests`), which the skills and agents cite.
+- **The knowledge base's topic names** (`01-app-structure` to `18-pages`, `15-solutions` among them), which the
+  skills and agents cite.
 - **The authoring server's tenant endpoint** (`/mcp/authoring`, `AuthoringMcp` in `Flowon.LogicFabric.Server.Assistant.AspNetCore`,
   the platform's `docs/mcp-sign-in-specs` §7): `ListModules` (each module's `name`, `description` and `url`, and
   its `kind` and `solution`), the knowledge base, and every module tool, each taking the module it works on as its first, required `module`
   argument, run as that module's own endpoint runs it; its refusals ("There is no module '...' you can work on",
   "You may only read module '...'"); and the MCP sign-in (OAuth with dynamic registration) every client does by
   itself. The plugin's server is that endpoint, at the address in the plugin's `server_url` option (Claude Code) or
-  written by `setup` (Codex, Copilot). Which module a folder works on is the one thing kept on the client, in the
-  folder's `.logic-fabric.json` (`server`, `module`).
+  written by `setup` (Codex, Copilot). Which module or solution a folder works on is the one thing kept on the
+  client, in the folder's `.logic-fabric.json` (`server`, and `module` or `solution`).
 
 - **Solutions** (`ModuleListing` in the same project, the platform's `docs/solution-specs` and
   `docs/experience-module-specs`): `ListSolutions` (each solution's `name`, how many `members` it has and its
   `modules` the user can view, with their `kind`: `Logic` or `Experience`) and `ValidateSolution` (the solution's
   name; `valid`, each module's `issues` or why it was `notValidated`, and a `note` of the modules the user can't
   view); that a persona, a journey, a view, an experience or a page is an experience module's and is refused in a
-  logic module; that an edit to another module of a change's solution belongs to that change; and the knowledge
-  base's "Solutions" section in `12-changing-artifacts`, which the `authoring` skill cites.
+  logic module; and knowledge base topic `15-solutions`, which the `authoring` skill cites.
+- **A change's home** (the platform's `docs/solution-changes-specs`): a change is a module's or a solution's. On
+  the tenant endpoint the thirteen change tools take `solution` in place of `module` for a solution's change; a
+  module's change edits its module only; an edit to a module belongs to the caller's active change on that module,
+  else on its solution; `GetChange` answers `of`, each artifact's `module` and `tests.modules` (`toRun`);
+  `ListChanges` of a module answers `solutionChange`; the review and the acceptance take a run of every suite of
+  each module the change edited; a solution's change is decided by whoever may approve changes on every module;
+  `CreateModule` (`solution`, `name`, `kind`, `description`) makes a module only in the build of a solution's
+  change whose approved plan names it (`ModuleNotListed` otherwise). And the tools across modules: a name that
+  says another module is refused with the call to make, `BuildArtifactReference` takes `ofModule`,
+  `ValidateReference` checks a reference into a module of the solution against its draft, and
+  `GetArtifactDependants` lists the users in the solution's other modules with their `module`. A Server from
+  before these has an `OpenChange` with no `solution` argument: the plugin says so and works module by module.
 
 When one of these changes, change the skills, the commands and the tests with it.
 

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { mentions, namesForChange, namesForDelete, tasks } from './change-text.mjs';
+import { mentions, namesForChange, namesForDelete, namesModule, tasks } from './change-text.mjs';
 
 const template = (name) => readFileSync(new URL(`../skills/authoring/templates/${name}.md`, import.meta.url), 'utf8');
 
@@ -153,6 +153,96 @@ test('the copy reads a test with its suite, a line that changes one, and a text 
   assert.equal(mentions(review, ''), false);
 });
 
+// A solution's change (the platform's docs/solution-changes-specs §4): its members may each have a thing of a name, so
+// a line says whose, after the name and before the colon. The cases are the Server's own (ChangeTextTests).
+test('the copy reads the module a line names its thing of, as the Server does', () => {
+  for (const [approved, kind, name, module] of [
+    ['Delete Entity OrderLine in sales: merged into Order', 'Entity', 'OrderLine', 'sales'],
+    ['- Delete flow `PlaceOrder` in `sales`: replaced', 'Flow', 'PlaceOrder', 'sales'],
+    ['Delete entity Invoice from module billing: no longer billed', 'Entity', 'Invoice', 'billing'],
+    ['Delete entity Invoice of the-ledger_2: gone', 'Entity', 'Invoice', 'the-ledger_2'],
+    ['* **Delete** entity **Invoice** in **billing**: gone', 'Entity', 'Invoice', 'billing'],
+    ['Deleted Entity Foo in sales', 'Entity', 'Foo', 'sales'],
+    ['Delete test Pricing / AC-2.1 Gold order is priced in sales: replaced', 'test', 'Pricing / AC-2.1 Gold order is priced', 'sales'],
+    ['Delete test Pricing/priced IN sales: replaced', 'test', 'Pricing / priced', 'sales'],
+    ['Delete Entity Order in sales in sales: the entity is called \'Order in sales\'', 'Entity', 'Order in sales', 'sales'],
+  ]) {
+    assert.equal(namesForDelete(approved, kind, name, false, module, true), true, `${approved} names ${kind} ${name} of ${module}`);
+
+    // What it names is that module's, whoever reads it.
+    assert.equal(namesForDelete(approved, kind, name, false, module), true, approved);
+    assert.equal(namesForDelete(approved, kind, name, false, 'elsewhere', true), false, approved);
+    assert.equal(namesForDelete(approved, kind, name, false, 'elsewhere'), false, approved);
+    assert.equal(namesForDelete(approved, kind, name), false, approved);
+  }
+
+  // In a solution's change a line that names no module, or another, names nothing.
+  for (const approved of [
+    'Delete Entity OrderLine: merged into Order',
+    'Delete Entity OrderLine in sales-eu: merged',
+    'Delete Entity OrderLine in presales: merged',
+    'Delete Entity OrderLine in Sales: merged',
+    'Delete Entity OrderLine: it was in sales',
+    'Delete Entity OrderLine and its lines in sales: merged',
+    'Delete Entity OrderLine at sales: merged',
+    'In sales, delete Entity OrderLine: merged',
+  ]) {
+    assert.equal(namesForDelete(approved, 'Entity', 'OrderLine', false, 'sales', true), false, approved);
+  }
+
+  // A line with no module is read as before where none is asked for.
+  const plan = 'Delete Entity OrderLine: merged\nChange test Pricing / taxed in sales: the rate\nRemove dependency billing in sales: moved\n';
+
+  assert.equal(namesForDelete(plan, 'Entity', 'OrderLine'), true);
+  assert.equal(namesForDelete(plan, 'Entity', 'OrderLine', false, 'sales'), true);
+  assert.equal(namesForDelete(plan, 'Entity', 'OrderLine', false, 'sales', true), false);
+  assert.equal(namesForDelete(plan, 'Entity', 'OrderLine', false, null, true), false);
+
+  assert.equal(namesForChange(plan, 'test', 'Pricing / taxed', 'sales', true), true);
+  assert.equal(namesForChange(plan, 'test', 'Pricing / taxed', 'portal', true), false);
+  assert.equal(namesForChange(plan, 'test', 'Pricing / taxed'), false);
+
+  assert.equal(namesForDelete(plan, 'dependency', 'billing', true, 'sales', true), true);
+  assert.equal(namesForDelete(plan, 'dependency', 'billing', true, 'portal', true), false);
+  assert.equal(namesForDelete(plan, 'dependency', 'sales', true, 'billing', true), false);
+});
+
+test('the copy reads a line that creates a module, as the Server does', () => {
+  for (const [approved, name, experience] of [
+    ['Create module billing: invoices are their own', 'billing', false],
+    ['- Create a new module `billing`: invoices', 'billing', false],
+    ['Create logic module named billing', 'billing', false],
+    ['Creates the module **claims-core**: shared', 'claims-core', false],
+    ['Create experience module portal: the customers\' site', 'portal', true],
+    ['CREATE AN EXPERIENCE MODULE called portal.eu: the European site', 'portal.eu', true],
+    ['First\r\nCreate module billing: second line\r\nThird', 'billing', false],
+  ]) {
+    assert.equal(namesModule(approved, name, experience), true, approved);
+
+    // It says the kind of module: no module of the other kind is made by it.
+    assert.equal(namesModule(approved, name, !experience), false, approved);
+  }
+
+  for (const [approved, name] of [
+    ['Create flow Quote in module sales: prices a quote', 'sales'],
+    ['Create entity module: an entity called module', 'module'],
+    ['Add dependency on module common', 'common'],
+    ['Create module billing-eu: the European one', 'billing'],
+    ['Create module rebilling: again', 'billing'],
+    ['Create module Billing: invoices', 'billing'],
+    ['Create module: billing', 'billing'],
+    ['Recreate module billing: again', 'billing'],
+    ['Create module billing and ledger: both', 'billing'],
+    ['Create experience logic module billing: neither', 'billing'],
+    ['Delete module billing: gone', 'billing'],
+    ['', 'billing'],
+    ['Create module billing: invoices', ''],
+  ]) {
+    assert.equal(namesModule(approved, name, false), false, `${approved} creates no logic module "${name}"`);
+    assert.equal(namesModule(approved, name, true), false, `${approved} creates no experience module "${name}"`);
+  }
+});
+
 test('the plan template\'s tasks are tasks to the Server: each id once, its title without the requirement, under its group', () => {
   const plan = template('plan');
   const read = tasks(plan);
@@ -215,6 +305,82 @@ test('the plan template\'s delete and change lines, filled in, let exactly what 
   assert.equal(namesForDelete(plan, 'dependency', 'Billing'), false, 'a dependency is removed, and only its removal reads "Remove"');
 });
 
+test('a solution\'s plan template groups its tasks by module, and its lines name their module as the Server reads them', () => {
+  const plan = template('plan-solution');
+  const read = tasks(plan);
+  const lines = plan.split('\n').filter((line) => /^\s*[-*] \[/.test(line));
+
+  assert.ok(read.length >= 10, 'the template shows tasks in several modules');
+  assert.equal(read.length, lines.length, 'every checkbox line of the template is a task');
+  assert.deepEqual(read.map((task) => task.id), [...read.map((task) => task.id)].sort(), 'in the order of their ids, across the modules');
+  assert.ok(lines.every((line) => line.includes('- [ ] ')), 'no box is ticked');
+
+  for (const task of read) {
+    assert.match(task.id, /^T-\d{2}$/);
+    assert.ok(task.title && !/\bREQ-\d/.test(task.title), `${task.id}'s title ends before its requirement: "${task.title}"`);
+    assert.ok(task.section, `${task.id} stands under a group's heading`);
+  }
+
+  // A group is a module and a layer, the module that is used first: the common one, the feature, the experience.
+  const groups = [...new Set(read.map((task) => task.section))];
+  const modules = [...new Set(groups.filter((group) => group !== 'Finish').map((group) => group.match(/^(<[a-z]+>): \S/)?.[1]))];
+
+  assert.deepEqual(modules, ['<common>', '<feature>', '<experience>']);
+  assert.equal(groups.at(-1), 'Finish');
+
+  // Every task but the last says which module it works in.
+  for (const task of read.filter((one) => one.section !== 'Finish')) {
+    assert.match(task.title, /`<(common|feature|experience)>`|access zone `<Zone>`/, `${task.id} names its module`);
+  }
+
+  assert.match(plan, /^\*\*Spec:\*\* version <n>/m);
+  assert.match(plan, /^\*\*Modules:\*\* /m);
+  assert.match(plan, /^\*\*Test suite:\*\* `<Suite>`/m);
+
+  for (const heading of ['## Summary for approval', '## Modules to create', '## Deletions and rewritten tests', '## Tasks', '## Tests']) {
+    assert.ok(plan.includes(`\n${heading}\n`), heading);
+  }
+
+  assert.match(plan, /`ValidateSolution`/);
+
+  const forms = plan.split('\n').filter((line) => /^(Delete|Change|Remove|Create) /.test(line));
+
+  assert.deepEqual(forms, [
+    'Create module <name>: <reason>',
+    'Create experience module <name>: <reason>',
+    'Delete <kind> <name> in <module>: <reason>',
+    'Delete test <suite> / <test> in <module>: <reason>',
+    'Change test <suite> / <test> in <module>: <reason>',
+    'Remove dependency <dependency> from <module>: <reason>',
+  ]);
+
+  const fill = (line, values) => line.replace(/<([^>]+)>/g, (whole, key) => values[key] ?? whole);
+  const filled = [
+    fill(forms[0], { name: 'common', reason: 'what sales and billing share' }),
+    fill(forms[1], { name: 'portal', reason: 'the customers\' site' }),
+    fill(forms[2], { kind: 'Entity', name: 'OrderLine', module: 'sales', reason: 'merged into Order' }),
+    fill(forms[3], { suite: 'Fees', test: 'AC-3.1 fee of a Gold customer', module: 'billing', reason: 'the fee is gone' }),
+    fill(forms[4], { suite: 'Fees', test: 'AC-3.2 fee of a Silver customer', module: 'billing', reason: 'the fee is a rate now' }),
+    fill(forms[5], { dependency: 'pricing', module: 'sales', reason: 'nothing of sales uses it' }),
+  ].join('\n');
+
+  assert.equal(namesModule(filled, 'common', false), true);
+  assert.equal(namesModule(filled, 'common', true), false, 'a logic module isn\'t an experience module');
+  assert.equal(namesModule(filled, 'portal', true), true);
+  assert.equal(namesModule(filled, 'sales', false), false, 'a module a line only mentions isn\'t created');
+
+  assert.equal(namesForDelete(filled, 'Entity', 'OrderLine', false, 'sales', true), true);
+  assert.equal(namesForDelete(filled, 'Entity', 'OrderLine', false, 'billing', true), false, 'the line is for sales');
+  assert.equal(namesForDelete(filled, 'test', 'Fees / AC-3.1 fee of a Gold customer', false, 'billing', true), true);
+  assert.equal(namesForDelete(filled, 'test', 'Fees / AC-3.1 fee of a Gold customer', false, 'sales', true), false);
+  assert.equal(namesForChange(filled, 'test', 'Fees / AC-3.2 fee of a Silver customer', 'billing', true), true);
+  assert.equal(namesForDelete(filled, 'dependency', 'pricing', true, 'sales', true), true);
+  assert.equal(namesForDelete(filled, 'dependency', 'pricing', true, 'billing', true), false);
+
+  // The task that creates a module is not its line: the line stands alone, the name before the colon.
+  assert.equal(namesModule('- [ ] T-01 Create module `common` (a logic module of `retail`)    REQ-1', 'common', false), false);
+});
+
 test('the review template names a failing test as a run names it, where the Server reads it for the acceptance', () => {
   const review = template('review');
 
@@ -233,7 +399,7 @@ test('the spec template ends with a quick change\'s tasks and deletions, which t
 });
 
 test('a template\'s only boxes are a plan\'s tasks, all empty: a decision and a task\'s state are the Server\'s', () => {
-  for (const name of ['request', 'spec', 'plan', 'review', 'acceptance']) {
+  for (const name of ['request', 'spec', 'plan', 'plan-solution', 'review', 'acceptance']) {
     const text = template(name);
     const boxes = text.split('\n').filter((line) => /^\s*[-*] \[.?\]/.test(line));
 

@@ -16,9 +16,17 @@ active change.
    owner sent the change back from its acceptance, their comment in `decisions` says what to fix.
 2. Read what was approved, and build from it, not from memory: `ReadChangeDocument plan` and
    `ReadChangeDocument spec` (a quick change: its `spec` holds the tasks). Take the first task `GetChange` lists as
-   `open` (or the one given: (the text the user gave after the skill's name)). For each task, in order:
-   1. Read what it depends on (`ReadArtifact`) and, for the first artifact of a kind, `GetArtifactSchema` and the
-      knowledge base sections it names.
+   `open` (or the one given: (the text the user gave after the skill's name)). **In a solution's change each task names its module**: that is the
+   `module` of every artifact, test and validation call the task makes, while the change's own tools
+   (`GetChange`, `UpdateChangeTask`, `AddChangeNote`, `SetChangeStage`) name the solution in `solution`. A task
+   that creates a module calls `CreateModule` with the solution, the name and the kind its plan line says
+   (`Create module <name>: ...`); without that line the Server refuses (`ModuleNotListed`), and it is a plan
+   amendment (step 4). A task that adds a dependency on a module of the same solution gives no version. For each
+   task, in order:
+   1. Read what it depends on (`ReadArtifact`, in the module that holds it) and, for the first artifact of a kind,
+      `GetArtifactSchema` and the knowledge base sections it names. What another module holds is named with that
+      module's name and never copied (`BuildArtifactReference` with `ofModule`; `ValidateReference` checks it
+      against that module's draft).
    2. Create or change the artifact as the `artifacts` skill says: its inputs, outputs and errors first, then its
       steps, then its execution policy when the task's `Access:` line makes it an entry point. Never leave a flow
       without steps.
@@ -44,11 +52,14 @@ active change.
    (`SaveChangeDocument plan`; a quick change: its `spec`) and ask for its approval (`RequestApproval`), as
    `/logic-fabric:plan` does. The Server puts the change back to that stage and takes no change to the module until
    the owner approves; the tasks keep their states. Corrections inside a task's signature need none.
-5. When no task is open: `ValidateModule` (nothing reported) - and, when the change edited another module of the
-   solution or changed what one of them uses, `ValidateSolution` (`valid`, with no module left unvalidated) -, then
+5. When no task is open: `ValidateModule` (nothing reported) for each module the change edited - and, when the
+   module is in a solution with others, `ValidateSolution` (`valid`, with no module left unvalidated) -, then
    a run of every suite (`RunTestSuites` with no names), which the Server records on the change as its latest run, with the tests that failed in it. Run it
    last: the Server takes the move to the review only after a run of everything made since the module and its
-   tests last changed (`ChangeTestsNotRun`). Add a note of what wasn't run and why. A failure is fixed here, in the
+   tests last changed (`ChangeTestsNotRun`). **A solution's change needs that run in each module it edited**
+   (`RunTestSuites` naming the module, with no suite names; a module with no suite yet still gets its run, which
+   runs nothing): `GetChange` lists the modules (`tests.modules`), with `toRun` on each that still needs it, and the
+   refusal names them. Add a note of what wasn't run and why. A failure is fixed here, in the
    build. A task still blocked is the owner's call: ask whether to wait for it or to go on to the review without
    it.
 6. When everything passes: `SetChangeStage review`, and offer the next step as a choice in your question tool: the

@@ -24,15 +24,18 @@ your active change. What the user wants changed, if they said so: (the text the 
    - `acceptance` or closed: nothing can be saved. Say so.
 2. Read the approved spec (`ReadChangeDocument spec`; its first line names the version, which goes in the plan's
    header), knowledge base topic `14-build-order`, and `GetArtifactSchema` for each kind the plan makes.
-3. Write the plan from the template: the header (the spec's version, and the change's test suite, named as the
+3. Write the plan from the template - `plan` for a module's change, `plan-solution` for a solution's (step 4a
+   says what differs): the header (the spec's version, and the change's test suite, named as the
    testing skill says), the summary for approval, the deletions, then one task per artifact, in the build order:
    module dependencies; permissions, roles, groups and services; the capability tags, capability sets and access
    zones the spec names (step 4); value sets; data types and input types; data models
-   and their entities; queries, full-text and file models; configurations, resources and notifications; event
-   definitions; blocks (what others call first); flows (callees first); processes; then what runs or exposes them
-   (jobs, event handlers, API paths, MCP tools, agents, recipes); journeys, with their personas and views, in the
+   and their entities; queries, full-text and file models; what is imported (external APIs, MCP servers, agents);
+   knowledge sources and document extractors; configurations, resources and notifications; event
+   definitions; blocks (what others call first); flows (callees first); processes; logic agents (after what they
+   call, before what runs them); then what runs or exposes them
+   (jobs, event handlers, API paths, MCP tools, recipes); journeys, with their personas, views and pages, in the
    solution's experience module (each such task names that module); and a last task that validates the module - the
-   solution, when the plan touches more than one of its modules - and runs every suite.
+   solution too, when the module is in one with other modules - and runs every suite.
 4. **A task is a line the Server reads**: `- [ ] T-01 <title>`, then two spaces or more before the requirement it
    serves (`REQ-2`). The id is `T-`, digits and at most one small letter (`T-07a`), each id once, every box empty.
    Under the line, indented: inputs, outputs and errors with their types; the `Access:` line (entry point with its
@@ -61,6 +64,27 @@ your active change. What the user wants changed, if they said so: (the text the 
      needs users and names no zone is completed here: add the zones and say so in the summary.
    - The Server's own generation is used only by a task that says so and holds its blueprint, in a fenced block
      under the task.
+4a. **A solution's plan** (the `plan-solution` template) differs in these, and only these:
+   - Its header names the solution and **the modules it edits or creates, the one that is used first**: common
+     modules, then the feature modules that name their artifacts, then the experience module (knowledge base
+     `15-solutions`).
+   - **Every task says its module**, in its title, and the tasks are grouped `### <module>: <layer>`, module by
+     module in that order, the layers of step 3 inside each. Ids run across the whole plan (`T-01` ... once each).
+     A task that uses another module's artifact names it with that module (`common:Approve`) and depends on the
+     task that makes it; the using module's `AddModuleDependency` task comes before it.
+   - **A new module** gets a line of its own under `## Modules to create`, as the Server reads it -
+     `Create module <name>: <reason>`, `Create experience module <name>: <reason>` - and a first task that creates
+     it (`CreateModule`). The Server refuses to create a module no line names.
+   - **Every delete, rewrite and removed dependency names its module**, after the name and before the colon:
+     `Delete <kind> <name> in <module>: <reason>`, `Change test <suite> / <test> in <module>: <reason>`,
+     `Remove dependency <dependency> from <module>: <reason>`. A line without a module lets nothing go in a
+     solution's change.
+   - What moves to a common module is three tasks, in order: create it there, point each user at it, delete the old
+     one (with its delete line).
+   - The tests table has a **Module** column: a test is in the suite of the module that holds what it calls, and
+     the change's suite exists in each module it edits.
+   - The last task validates each module edited and the solution (`ValidateSolution`), and runs every suite **in
+     each module edited**: the Server takes the review only then.
 5. Add the plan's `## Tests` table: one row per test of the change's suite, named by the acceptance criteria it
    proves, with the data it makes, what it calls, what it expects and its stubs; every case the testing skill's
    table asks for per kind; and for each entry point an allowed and a refused caller (the refused one as a persona

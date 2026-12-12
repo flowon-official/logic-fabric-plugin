@@ -1,10 +1,11 @@
 # Review: <title>
 
-**Reviewed:** <yyyy-mm-dd> · **Artifacts:** <list> · **Module validation:** <ValidateModule: nothing reported, or what>
+**Reviewed:** <yyyy-mm-dd> · **Artifacts:** <list> · **Module validation:** <ValidateModule: nothing reported, or what; a solution's change: for each module it edited>
+**Solution validation:** <ValidateSolution: valid, or what; "not in a solution with other modules" for a module alone>
 
 | ID | Severity | Artifact | Path | Rule | Finding and evidence | Fix | Status |
 |---|---|---|---|---|---|---|---|
-| F-1 | Major | `<kind> <name>` | `/metadata/...` | <rule, or "spec"> | <what, a concrete input and the wrong result> | <fix> | open |
+| F-1 | Major | `<kind> <name>` <in a solution's change: and its module> | `/metadata/...` | <rule, "placement" or "spec"> | <what, a concrete input and the wrong result> | <fix> | open |
 
 Status: `open`, `fixed` (reviewed again after its fix), or `accepted as a risk` (the owner's choice, with their reason
 in the Fix column).
@@ -15,7 +16,7 @@ names it. The Server asks for the acceptance only when each is named here.>
 
 | Test | Why it fails | What it means for the change |
 |---|---|---|
-| `<suite> / <test>` | <...> | <what the owner accepts with it, and what makes it pass> |
+| `<suite> / <test>` <in a solution's change: and its module> | <...> | <what the owner accepts with it, and what makes it pass> |
 
 **Verdict:** <ready for acceptance | fixes needed (F-..)>
 Categories with no findings: <...>. Could not check: <...>.

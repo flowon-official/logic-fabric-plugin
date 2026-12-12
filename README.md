@@ -6,13 +6,13 @@ models, logic blocks, flows, business processes, APIs, security, integrations, a
 them reviewed, and shows you the results to accept. It can also document a module as built.
 
 Claude works through your **Logic Fabric Server's authoring server**, signed in as you. It changes the **draft** of
-one module, exactly as Studio's edits do, and it can only see and change what your permissions on that module allow.
-Tests run in the module's design environment. Publishing a version and releasing it to an environment stay in the
-Console.
+a module - or of the modules of a solution, when the work spans them -, exactly as Studio's edits do, and it can only
+see and change what your permissions on each module allow. Tests run in the design environment. Publishing a version
+and releasing it to an environment stay in the Console.
 
-The work itself is kept by the Server too. Each piece of work is a **change** of the module: its request, spec, plan,
-tasks, tests, review and your decisions are stored with the module and shown in the Console. Nothing of it is kept
-on your machine or in a repository, and you approve in the Console, not in the chat.
+The work itself is kept by the Server too. Each piece of work is a **change**, of one module or of a whole solution:
+its request, spec, plan, tasks, tests, review and your decisions are stored with it and shown in the Console. Nothing
+of it is kept on your machine or in a repository, and you approve in the Console, not in the chat.
 
 ## Before you start
 
@@ -20,11 +20,11 @@ You need:
 
 - **The address of your Logic Fabric Server** (your tenant's host, where you open the Console), and a user who may
   edit the module.
-- **A logic module** with its design environment. Modules are created in the Console; the plugin builds in one that
-  exists.
+- **A solution** with its design environment, or a module of one. Solutions are created in the Console; the plugin
+  builds in the modules a solution has, and creates a new module of it when a change's approved plan says so.
 - **Claude Code**, and **Node.js 18 or later** for the Word and PDF documents. Nothing else: the plugin connects to
   your Server's authoring endpoint over HTTP, and you sign in to it in your browser.
-- **A folder to work in.** A folder works on one module at a time, and remembers which in `.logic-fabric.json`. It
+- **A folder to work in.** A folder works on one module, or on one solution, and remembers which in `.logic-fabric.json`. It
   doesn't have to be a repository: nothing of a change is kept in it. In the Claude desktop app, choose the folder:
   a session without one works in a folder made for it alone, and the module chosen there goes with the session.
 
@@ -63,15 +63,43 @@ several folders, or worktrees of one repository - work on several modules at the
 ```
 
 It holds no secret. Commit it, and everyone who works in the repository works on the same module, each signed in as
-themselves. `/logic-fabric:status` says which Server and module a folder works on.
+themselves. `/logic-fabric:status` says which Server and module a folder works on. A folder that works on a whole
+solution names it instead:
 
-**A module is in a solution.** A solution's modules are built, run and released together: logic modules, and
-experience modules, which hold the personas, journeys, views, experiences and pages. A change is opened on the
-folder's module and can build in the other modules of its solution too, so a request that needs a flow and the
-journey that uses it is one change: the flow in the logic module, the journey in the solution's experience module.
-The change's page in the Console names each artifact with its module, and the approvals stay those of the module
-the change is opened on. Before the review, Claude checks the solution's modules as one. A solution and its
-modules are created in the Console (Solutions).
+```json
+{ "server": "https://contoso.logicfabric.example", "solution": "Retail" }
+```
+
+### Solutions: one module, or several
+
+**A module is in a solution.** A solution's modules are built, run and released together, and are laid out in
+layers: **common** modules that hold what the others share (roles and permissions, value sets, data types, the
+entities several modules use, shared flows), **feature** modules on top of them, and an **experience** module in
+front, which holds the personas, journeys, views, experiences and pages.
+
+A change has a home, chosen when it is opened:
+
+| | A module's change | A solution's change |
+|---|---|---|
+| For | Work that stays inside one module | Work across modules: several of them, something they share, or a new module |
+| Builds in | That module only | Any module of the solution you may edit |
+| Its plan | The tasks of one module | The tasks grouped by module, the module that is used first |
+| Tests before the review | A run of every suite of the module | A run of every suite of each module it edited |
+| You approve it | As an approver of the module | As someone who may approve changes on every module of the solution |
+| In the Console | The module's page, Changes | The solution's page, Changes |
+
+`start` reads the solution first - its modules, what each depends on, what the common modules already hold - and
+says which home the request needs and why. So a request that needs a new value set every module will use, an entity
+in the sales module and the page that shows it is one change of the solution: the value set in the common module,
+the entity in sales, the page in the experience module, built in that order and checked as one.
+
+Claude places each new thing by a few rules, which the spec's "Where it goes" section shows you before anything is
+built: what exists anywhere in the solution is reused where it is, never built twice; what one module uses goes in
+that module; what several use goes in the module they all depend on; entities that look each other up live in one
+data model of one module; and a new module is yours to approve, by its own line in the plan
+(`Create module <name>: <reason>`).
+
+A solution, and a module outside such a change, are created in the Console (Solutions).
 
 The plugin reaches one Logic Fabric Server at a time: the one its setting names. To work on another (staging, then
 production), change the setting (`/plugin`, Logic Fabric, its options) and sign in to that Server in `/mcp`. A folder
@@ -204,9 +232,11 @@ it on the Server, asks for your approval, gives you the address of the change's 
 
 `plan` turns the approved spec into the build plan, one task per artifact, in the order they can be built (the
 Server's own build order): dependencies and security first, then value sets and the data model, blocks before the
-flows that call them, processes, and last what runs or exposes them (jobs, event handlers, API paths, MCP tools,
-agents) and journeys. Each task lists its inputs, outputs and errors, its access rule, its tests and when it is
-done. A change to an existing artifact lists what references it.
+flows that call them, processes, agents, and last what runs or exposes them (jobs, event handlers, API paths, MCP
+tools), the access zones, and journeys and pages. Each task lists its inputs, outputs and errors, its access rule,
+its tests and when it is done. A change to an existing artifact lists what references it. A solution's plan orders
+its modules first - the module that is used before the one that uses it - and says each task's module; deleting
+something there names the module it is in (`Delete Entity OrderLine in sales: ...`).
 
 The plan also designs the tests: every acceptance criterion, the boundaries (10,000 and 10,001), the failures, and
 for every access rule a caller who may run it and one who may not. And it names what only people can do in the
@@ -398,7 +428,11 @@ your version.
 | A change is refused with `StaleRevision` | Someone changed the artifact, in Studio perhaps. Claude reads it again and redoes its change on what is there. |
 | A test can't run: the design environment isn't running, or an import finds no source | That is Console work: start the design environment, or add the instance to it, then tell Claude to go on. |
 | "The module has no design environment" | Its tests run there, and a change leaves its build only with a run of every suite. Create one on the module's page in the Console (Create Design Environment), or on its solution's page when the solution has several modules, then tell Claude to go on. |
-| "A logic module holds no personas, journeys, views, experiences or pages" | Those are built in the solution's experience module. Claude builds them there; if the solution has none, add one on the solution's page in the Console (Add Module), then tell Claude to go on. |
+| "A logic module holds no personas, journeys, views, experiences or pages" | Those are built in the solution's experience module. Claude builds them there; if the solution has none, a solution's change creates it when its plan says so, or add one on the solution's page in the Console (Add Module), then tell Claude to go on. |
+| `[ModuleNotListed]` | A new module isn't in the approved plan. Claude adds its line (`Create module <name>: <reason>`) and asks for your approval again. |
+| "names an artifact of the module ..." | A call named another module's artifact. Claude makes the call on that module. |
+| "references an entity of another module" | A lookup can't cross a module: entities that look each other up live in one data model of one module. Claude keeps the other record's key instead, or moves the entities together - a change to the spec. |
+| A solution's change can't be decided by its module's approver | It takes someone who may approve changes on every module of the solution. |
 | A long tool call (a run of the tests that first starts the design environment) ends with no answer, or "response completed without a reply" | Something between you and the Server ended a response that took too long, or the client's own limit on a tool call did (Codex: `tool_timeout_sec` in `.codex/config.toml`, which `setup` writes). Tell Claude to run it again: the environment is usually up by then. A Server from 2026-12-05 on says that a call still runs while it does. |
 | Tests that run as someone else are listed as "Not run" | The authoring server can't run a test as another principal yet. Run that suite in Test Center as the persona. |
 | "Access denied" | Claude acts as you. Ask the module's owner or your administrator for the permission you need. |

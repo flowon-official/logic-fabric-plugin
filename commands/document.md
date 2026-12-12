@@ -4,7 +4,11 @@ argument-hint: "[sections...] [markdown|word|pdf] [where to write it]"
 ---
 
 Read-only for the module; runs any time, in a change or outside one. Write the business requirements document of
-the module the `logicfabric` server serves: $ARGUMENTS
+the folder's module: $ARGUMENTS
+
+A document describes **one module**. In a folder that works on a solution, write one for each module the user
+names - or, when they name none, ask which, offering every module of the solution - each to its own file, the
+common modules first: a feature module's document then names what it takes from them.
 
 The document is a file. Write it where the user says (a file, or a folder); otherwise as
 `docs/<module>-requirements.md` in the folder you work in. It is the one thing this plugin writes to disk: a

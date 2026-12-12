@@ -2,6 +2,35 @@
 
 Each release is tagged `v<version>`.
 
+## 0.4.0 (2026-12-12)
+
+- A change of a solution. A piece of work that spans a solution's modules - several of them, something they share,
+  or a new module - is one change, opened on the solution: one request, spec and plan over its modules, built in
+  each, and decided by someone who may approve changes on every module. `start` reads the solution first (its
+  modules, what each depends on, what the common modules hold) and says whether the request is a module's change
+  or the solution's. A module's change edits its module only. Needs a Server that keeps a solution's changes (its
+  `OpenChange` takes `solution`); on an earlier one the plugin says so and works module by module.
+- A folder works on a module or on a solution: `.logic-fabric.json` takes `solution`, and `server` offers both.
+- How a solution is laid out. The authoring skill says where a thing goes: reuse what exists anywhere in the
+  solution; what one module uses goes there, what several use in the module they all depend on (a common module);
+  entities that look each other up live in one data model of one module; a dependency points down; a moved thing
+  is promoted, not copied. The spec has a "Where it goes" section, and the review reports a wrong placement.
+- A solution's plan (the `plan-solution` template): the modules in the order they are used, every task with its
+  module under `### <module>: <layer>`, a new module by its own line (`Create module <name>: <reason>`, then
+  `CreateModule`), and every delete, rewritten test and removed dependency with its module
+  (`Delete <kind> <name> in <module>: <reason>`). The change's suite exists in each module it edits, and the
+  review and the acceptance take a run of every suite in each of them, with the solution validated as one.
+- Another module's artifacts: read and changed in a call on that module (a name that says another module is
+  refused), named with that module's name once the dependency is there, and listed with their users across the
+  solution (`GetArtifactDependants`).
+- The kinds and the build order are complete: capability tags, what is imported, knowledge sources and document
+  extractors, logic agents and their order with the flows around them, capability sets and access zones, and the
+  experience module's pages, components and style sheets. Knowledge base topics `15-solutions` and
+  `09-mcp-tooling-gaps` (the tools' two surfaces) are cited.
+- The security reviewer reads a solution's modules as one (`ListSolutions`, `ValidateSolution`) and the files a
+  spec cites; the explorer maps a solution; the documenter covers access zones, knowledge sources, extractors and
+  pages, and says what a module takes from another.
+
 ## 0.3.1 (2026-12-12)
 
 - Whenever a change needs users, its spec names the access zones they come through and its plan creates them, early, before the personas' test users are made in them: a user exists only in an access zone. The review reports a change that needs users and has no zone.
