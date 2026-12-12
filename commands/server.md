@@ -30,10 +30,12 @@ folder remembers its module in `.logic-fabric.json` at its root. What the user g
    `.logic-fabric.json` names another (compare the host), the folder was set up for that one: say so. The user
    either points the plugin at that Server (step 1's setting), or picks a module of this one here, which the folder
    then remembers instead.
-3. **The module.** If the user named one, take it from `ListModules`' list; otherwise show the list (name and
-   description), the folder's current module marked, and let the user pick, as a choice in your question tool. A
-   module that doesn't exist yet is created in the Console first (Modules, then New), with its design environment;
-   then list again.
+3. **The module.** If the user named one, take it from `ListModules`' list; otherwise show the list (name,
+   description, and its kind and solution where the list gives them), the folder's current module marked, and let
+   the user pick, as a choice in your question tool. The folder's module is the one the changes are opened on: for
+   a solution with logic and experience modules, the logic module, unless the work is on the experience alone. A
+   module that doesn't exist yet is created in the Console first (Modules, then New; or Add Module on a solution's
+   page, to build it with that solution's modules), with its design environment; then list again.
 4. **Remember it.** Write `.logic-fabric.json` at the root of the folder, keeping any other key it has:
 
    ```json

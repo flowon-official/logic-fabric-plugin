@@ -33,6 +33,9 @@ active change.
       the plan again to tick its box: that is a new version, which the owner approves again. Add a note
       (`AddChangeNote`) for anything worth knowing later: a refusal and how it was resolved, a probe, a decision you
       took, a suspected platform defect.
+   A document the user gives during the build (a sample record, a payload, an interface description) is attached
+   to the change with `about` saying which task it is for (`AddChangeAttachment`; "Files" in the authoring skill).
+   If it changes what was approved, it is a plan amendment (step 4), or a new spec.
 3. A task marked `Console:` is the user's or an administrator's: say exactly what is needed, ask once whether it is
    done, set the task blocked with what is needed if not, and go on with tasks that don't depend on it ("Work the
    authoring server can't do" in the authoring skill).
@@ -41,8 +44,9 @@ active change.
    (`SaveChangeDocument plan`; a quick change: its `spec`) and ask for its approval (`RequestApproval`), as
    `/logic-fabric:plan` does. The Server puts the change back to that stage and takes no change to the module until
    the owner approves; the tasks keep their states. Corrections inside a task's signature need none.
-5. When no task is open: `ValidateModule` (nothing reported), then a run of every suite (`RunTestSuites` with no
-   names), which the Server records on the change as its latest run, with the tests that failed in it. Run it
+5. When no task is open: `ValidateModule` (nothing reported) - and, when the change edited another module of the
+   solution or changed what one of them uses, `ValidateSolution` (`valid`, with no module left unvalidated) -, then
+   a run of every suite (`RunTestSuites` with no names), which the Server records on the change as its latest run, with the tests that failed in it. Run it
    last: the Server takes the move to the review only after a run of everything made since the module and its
    tests last changed (`ChangeTestsNotRun`). Add a note of what wasn't run and why. A failure is fixed here, in the
    build. A task still blocked is the owner's call: ask whether to wait for it or to go on to the review without

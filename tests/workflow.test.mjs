@@ -26,14 +26,15 @@ const TEXT = [
 const WITH_README = [...TEXT, { file: 'README.md', text: read('README.md') }];
 
 // The Server's tools for a change (ChangeTools, docs/module-changes-specs §5): there is none that decides.
-const CHANGE_TOOLS = ['ListChanges', 'GetChange', 'ReadChangeDocument', 'OpenChange', 'ResumeChange', 'LeaveChange', 'SaveChangeDocument',
-  'RequestApproval', 'UpdateChangeTask', 'AddChangeNote', 'SetChangeStage'];
+const CHANGE_TOOLS = ['ListChanges', 'GetChange', 'ReadChangeDocument', 'ReadChangeAttachment', 'OpenChange', 'ResumeChange', 'LeaveChange',
+  'SaveChangeDocument', 'RequestApproval', 'UpdateChangeTask', 'AddChangeNote', 'AddChangeAttachment', 'SetChangeStage'];
 
 // The codes a change's refusal carries (ModuleChangeErrorCodes). The last two answer a decision, which only the
 // Console makes: an agent never meets them in a tool's answer.
 const REFUSALS = ['ChangeRequired', 'ChangeNotInBuild', 'ChangeClosed', 'ChangeAwaitingAcceptance', 'ChangeStage', 'ChangeDocumentMissing',
   'ChangeDocumentTooLarge', 'ChangeTasksOpen', 'ChangeTaskUnknown', 'DeleteNotListed', 'RewriteNotListed', 'ChangeTestsNotRun',
   'ChangeTestsFailing', 'ChangeConflict', 'ChangeInvalid', 'ChangeNotFound',
+  'ChangeAttachmentTooLarge', 'ChangeAttachmentType', 'ChangeAttachmentKey', 'ChangeAttachmentNotFound',
   'ChangeNothingToDecide', 'ChangeDecisionNeedsPerson'];
 
 // The authoring server lets a tool through in every stage when its name says it only reads (AuthoringToolCatalog).
@@ -89,6 +90,25 @@ test('nothing names the lf command-line tool, or a tool that selects a Server or
     // Signing in is the user's, in their browser: no text has the agent hold a token.
     assert.doesNotMatch(text, /--token\b|Authorization: Bearer/, `${file}: a token`);
   }
+});
+
+// A solution's modules are built together (the platform's docs/solution-specs): the Server lists them and validates
+// them as one, and has no tool that creates, releases or changes a solution - that is the Console's.
+test('a solution tool named anywhere is one the Server has, and the build and the review check a solution as one', () => {
+  for (const { file, text } of WITH_README) {
+    for (const [word] of text.matchAll(/\b[A-Z][a-z]+(?:[A-Z][a-z]+)*Solutions?\b/g)) {
+      assert.ok(['ListSolutions', 'ValidateSolution'].includes(word), `${file} names ${word}, which the Server doesn't have`);
+    }
+  }
+
+  assert.match(read('skills', 'authoring', 'SKILL.md'), /built in the solution's experience module/);
+  assert.match(read('commands', 'build.md'), /`ValidateSolution`/);
+  assert.match(read('skills', 'artifacts', 'SKILL.md'), /`ValidateSolution`/);
+
+  // Both only read, so the reviewer may hold them; the explorer needs only the list.
+  assert.ok(tools('reviewer').includes(`${SERVER_TOOL}ValidateSolution`));
+  assert.ok(tools('reviewer').includes(`${SERVER_TOOL}ListSolutions`));
+  assert.ok(tools('explorer').includes(`${SERVER_TOOL}ListSolutions`));
 });
 
 test('the folder\'s module is kept in .logic-fabric.json, and every module tool is told it', () => {

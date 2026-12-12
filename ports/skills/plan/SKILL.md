@@ -29,8 +29,9 @@ your active change. What the user wants changed, if they said so: (the text the 
    module dependencies; permissions, roles, groups and services; value sets; data types and input types; data models
    and their entities; queries, full-text and file models; configurations, resources and notifications; event
    definitions; blocks (what others call first); flows (callees first); processes; then what runs or exposes them
-   (jobs, event handlers, API paths, MCP tools, agents, recipes); journeys; and a last task that validates the
-   module and runs every suite.
+   (jobs, event handlers, API paths, MCP tools, agents, recipes); journeys, with their personas and views, in the
+   solution's experience module (each such task names that module); and a last task that validates the module - the
+   solution, when the plan touches more than one of its modules - and runs every suite.
 4. **A task is a line the Server reads**: `- [ ] T-01 <title>`, then two spaces or more before the requirement it
    serves (`REQ-2`). The id is `T-`, digits and at most one small letter (`T-07a`), each id once, every box empty.
    Under the line, indented: inputs, outputs and errors with their types; the `Access:` line (entry point with its
