@@ -7,6 +7,7 @@
 - New: <n> entities, <n> blocks, <n> flows, ... · Changed: <artifacts> (what references them: <...>)
 - Data model: <data models, entities and properties added or changed>
 - Security: <permissions, roles, groups and services added or changed>
+- Access zones: <the zones the users come through, new or existing, and what each exposes; or "no users">
 - Runs on its own once built: <jobs, event handlers, API paths, MCP tools, agents: task IDs>
 - Console work: <what only a person can do in the Console, who does it, and the task that waits for it; or none>
 - Risks: <...>
@@ -35,17 +36,33 @@ it.>
 - [ ] T-02 Create permission `<Name>` and add it to role `<Role>`                 REQ-4
       Done when: created, `ValidateArtifact` reports nothing
 
+<Access zones whenever the change needs users: a user exists only in an access zone, and signs in through it.>
+- [ ] T-03 Create capability set `<Name>`                                         REQ-4
+      Selects: <rules by module, kind (api, tool, agent, experience) and tags; a rule that names a capability waits for it>
+      Done when: created, `ValidateArtifact` reports nothing
+
+- [ ] T-04 Create access zone `<Zone>`                                            REQ-4
+      Sign-in: <required, optional or none>, <standard or strong> · Callers: <people, applications>
+      Trust level: <Internal, TenantControlled, ApprovedCloud or External> · Channel: <web, api, ...>
+      Capability sets: `<Name>` · Depends on: T-03
+      Done when: created, `ValidateArtifact` reports nothing
+
+- [ ] T-05 Console: the personas' test users in access zone `<Zone>`, and the Run As right   REQ-4
+      Who and where: <the owner or an administrator>, in the design environment: <persona: user, groups and roles>
+      Depends on: T-04, T-02
+      Done when: each persona's user exists in `<Zone>`, and the Run As right is granted
+
 ### Data
-- [ ] T-04 Create value set `<Name>`                                              REQ-1
+- [ ] T-06 Create value set `<Name>`                                              REQ-1
       Values: <value = label, ...>
 
-- [ ] T-05 Create entity `<Name>` in data model `<Model>` (<Relational, Documents or Graph>)   REQ-1
+- [ ] T-07 Create entity `<Name>` in data model `<Model>` (<Relational, Documents or Graph>)   REQ-1
       Properties: <name (Type, required), ...>; keys: <...>; lookups: <...>
-      Depends on: T-04
+      Depends on: T-06
       Done when: created, `ValidateArtifact` reports nothing
 
 ### Logic
-- [ ] T-07 Create block `<Name>` (<Formula, DecisionTable, DecisionTree, Validation or ValidationSet>)   REQ-3
+- [ ] T-08 Create block `<Name>` (<Formula, DecisionTable, DecisionTree, Validation or ValidationSet>)   REQ-3
       Inputs:  <name (Type, required)>, ...
       Outputs: <name (Type)>, ...
       Access: none, internal (called only by T-09 <flow>)

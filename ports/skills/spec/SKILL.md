@@ -28,6 +28,11 @@ so: (the text the user gave after the skill's name)
      sensitive;
    - security: the permissions, roles, groups and services the change needs, existing or new, and the personas the
      access statements talk about, asking the user which principals of the design environment stand for them;
+   - access zones, whenever users are needed - a persona, a user task's assignee, a person or an application calling
+     an entry point: a user exists only in an access zone, and signs in through it, so with none no user can be made,
+     not even a persona's test user. For each zone, existing or new: who comes through it (people, applications),
+     its sign-in (required, optional or none) and strength, its trust level and channel, and what it exposes (its
+     capability sets: which APIs, MCP tools, agents and experiences); and each persona's zone;
    - one requirement per behaviour (`REQ-n`), each naming its artifact kind and proposed name, following the
      module's existing names;
    - an **access statement** for every entry point (who may run it, under which condition, what a refused caller is
@@ -38,7 +43,8 @@ so: (the text the user gave after the skill's name)
    Choose artifact kinds as the `logic-fabric:artifacts` skill and the knowledge base describe; reuse what exists.
 3. Run the spec checks: every requirement has criteria with concrete values; every entity, property, value and
    artifact it names exists or is declared new; every entry point has an access statement whose permissions and
-   roles exist or are declared new; names are unique in the module; no TBD. Fix what fails.
+   roles exist or are declared new; every persona, and every entry point a user calls, has an access zone that exists
+   or is declared new; names are unique in the module; no TBD. Fix what fails.
 4. `SaveChangeDocument spec`, then `RequestApproval spec`. Tell the user in a few lines what the spec says (the
    requirements, what is new and changed, the access rules), give them the Console address from the answer, where
    they read it and approve it or send it back, and say what its approval opens: the build plan (the build, for a

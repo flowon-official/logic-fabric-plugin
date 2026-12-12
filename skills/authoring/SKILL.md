@@ -366,6 +366,12 @@ their callers are checked. Create permissions first, then the roles that hold th
 `07-security-notifications-api`); a process's automated tasks run as a real service principal of the module, never
 an invented id. Data that is personal or sensitive is marked so in the data model, as the spec says.
 
+**Users need an access zone.** A user exists only in an access zone, and signs in through it: whenever a change needs
+users - a persona, a user task's assignee, a person or an application calling an entry point - the spec names the
+access zones they come through, and the plan creates those the module doesn't have, each with the capability sets
+that say what it exposes, early enough for the personas' test users to be made in them (knowledge base
+`13-access-and-ai-artifacts`). Without one, no user can be made, and every test that runs as a persona waits.
+
 ## 9. When something fails
 
 - A write refused with `StaleRevision`: someone changed the artifact (a person in Studio, perhaps); `ReadArtifact`

@@ -2,6 +2,10 @@
 
 Each release is tagged `v<version>`.
 
+## 0.3.1 (2026-12-12)
+
+- Whenever a change needs users, its spec names the access zones they come through and its plan creates them, early, before the personas' test users are made in them: a user exists only in an access zone. The review reports a change that needs users and has no zone.
+
 ## 0.3.0 (2026-12-11)
 
 - Solutions: a module is in a solution, whose modules are built, run and released together. A change opened on

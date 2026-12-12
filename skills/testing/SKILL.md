@@ -116,7 +116,9 @@ An entry point's execution policy has two parts, and each is tested:
 or a signed-in caller refuses the test's call (`AuthorizationDenied`), and `value:actingPrincipal` is null. Only what
 asks for no one's rights (a rule block, an open flow) passes that way. So a module with access rules needs, in its
 design environment, a user who holds its roles (Console work: say so in the spec's Security section and ask the owner
-for that user with the personas'), and its suites are run with `runAs` that user. A run of everything is one run as
+for that user with the personas'), and its suites are run with `runAs` that user. Each of these users is made in an
+access zone of the module, the one its persona comes through: the plan creates the zone before the `Console:` task
+that makes the users, or no user can be made. A run of everything is one run as
 one user: a suite written for another persona fails in it, so name those tests where the owner reads why (the move's
 note, the review's `## Failing tests`) with the run made as the persona that passed.
 
