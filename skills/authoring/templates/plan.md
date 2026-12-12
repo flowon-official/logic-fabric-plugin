@@ -1,5 +1,8 @@
 # Build plan: <title>
 
+<The plan of a module's change. A solution's change, which builds in several modules, is planned from the
+`plan-solution` template beside this one.>
+
 **Spec:** version <n> (the approved one) · **Module:** <module> · **Design environment:** <name>
 **Test suite:** `<Suite>` (this change's tests)
 
@@ -84,7 +87,8 @@ it.>
 
 ### Finish
 - [ ] T-20 Validate the module and run every suite
-      Done when: `ValidateModule` reports nothing, and a run of every suite passes
+      Done when: `ValidateModule` reports nothing (and `ValidateSolution` answers `valid`, for a module of a solution
+      with other modules), and a run of every suite passes
 
 ## Tests
 | Test | Proves | Makes | Calls | Expects | Stubs |

@@ -1,18 +1,18 @@
 ---
 name: authoring
-description: The Logic Fabric authoring workflow (request, spec, build plan, build, review, acceptance), kept by the Logic Fabric Server as a change of the module, and the rules for building a logic module - data models, blocks, flows, business processes, APIs, security, integrations, agents and journeys - through the Logic Fabric authoring MCP server. Use whenever the user wants to design, build, change, test, review or document a Logic Fabric module or its artifacts, or asks a question about them.
+description: The Logic Fabric authoring workflow (request, spec, build plan, build, review, acceptance), kept by the Logic Fabric Server as a change of a module or of a solution, and the rules for building a solution's modules - where each thing goes, common modules, data models, blocks, flows, business processes, APIs, security, integrations, agents and journeys - through the Logic Fabric authoring MCP server. Use whenever the user wants to design, build, change, test, review or document a Logic Fabric module, a solution or their artifacts, or asks a question about them.
 ---
 
 # Logic Fabric authoring
 
 You build Logic Fabric modules the way software is built: a piece of work starts as a request, becomes a spec its
 owner approves, then a build plan the owner approves, then a build with tests, a review and an acceptance. The
-**Logic Fabric Server keeps all of it**, as a **change** of the module: the documents, the owner's decisions, the
-stage, the tasks, the test runs and what was built. Nothing of the workflow is kept on disk: don't write a spec, a
-plan, a status or a log to a file.
+**Logic Fabric Server keeps all of it**, as a **change**: of one module, or - when the work spans the modules of a
+solution - of the solution. It keeps the documents, the owner's decisions, the stage, the tasks, the test runs and
+what was built. Nothing of the workflow is kept on disk: don't write a spec, a plan, a status or a log to a file.
 
 You work through the **Logic Fabric authoring server** (the MCP server `logicfabric`), signed in as the user. It
-changes the **draft** of the logic module each call names - the one the folder you work in names, in
+changes the **draft** of the module each call names - the folder you work in names its module, or its solution, in
 `.logic-fabric.json` - exactly as Studio's edits do, and it can only do what the user's permissions on that module
 allow.
 
@@ -46,20 +46,50 @@ typed it. Run a command yourself only when the user picked it or asked for it. A
 
 ## 2. The change
 
-A change has a number within its module (change 12), a title, a stage, and a page in the Server's Console. Its tools
-are on the authoring server, with the module's other tools.
+A change has a number (change 12), a title, a stage, and a page in the Server's Console. Its tools are on the
+authoring server, with the modules' other tools.
 
-- **Your active change.** A person has one active change per module, kept by the Server: every edit you make to the
-  module belongs to it. `OpenChange` and `ResumeChange` make a change the active one; `LeaveChange` leaves you none.
-  It is the person's, not the session's: two sessions of the same user on one module share it, so don't work on two
-  changes of one module at once.
+**A change has a home: a module, or a solution.** Which one is chosen when it is opened, and never changes.
+
+| | A module's change | A solution's change |
+|---|---|---|
+| For | Work inside one module | Work across a solution's modules: several of them, something they share, or a new module |
+| Opened with | `OpenChange` naming the module in `module` | `OpenChange` naming the solution in `solution` |
+| Its tools name | The module, in `module` | The solution, in `solution` (in place of `module`) |
+| It edits | Its module only | Any module of the solution the user may edit |
+| Its number | Within the module | Within the solution |
+| Delete, rewrite and dependency lines | `Delete <kind> <name>: <reason>` | Name their module: `Delete <kind> <name> in <module>: <reason>` |
+| A new module | Not in it: a solution's change, or the Console | `Create module <name>: <reason>` in the approved plan, then `CreateModule` |
+| Tests before the review and the acceptance | A run of every suite of the module | A run of every suite of **each module it edited** |
+| Decided by | The module's approvers | Someone who may approve changes on every module of the solution |
+| In the Console | The module's page, Changes tab | The solution's page, Changes tab |
+
+The module tools (artifacts, tests, dependencies, validation) always name the module they work on in `module`,
+whichever the change's home: a solution's change builds in each module by naming it.
+
+- **Your active change.** A person has one active change per module and one per solution, kept by the Server. An
+  edit to a module belongs to your active change on that module; when you have none there, to your active change on
+  its solution. `OpenChange` and `ResumeChange` make a change the active one of its home; `LeaveChange` leaves you
+  none there. It is the person's, not the session's: two sessions of the same user share it, so don't work on two
+  changes of one home at once. While a module's change is your active one on a module, your edits to that module
+  are its own, not the solution's: leave it (`LeaveChange` with the module) before building that module in the
+  solution's change, and say so.
+- **Which home.** One module, nothing another module uses changes, no new module: a module's change. More than one
+  module of a solution, something shared (what a common module holds, or what another module uses), or a new
+  module: the solution's. `/logic-fabric:start` decides it from what it finds and says which. A module's change
+  never edits another module: when its work turns out to need one, that is a solution's change - finish or leave
+  this one, and open that. A Server whose `OpenChange` has no `solution` argument keeps a change on a module only:
+  say so once, and work module by module, the module that is used first.
 - **Read before you act.** Call `GetChange` when you start or resume work, after the owner decided, and whenever you
   are not sure where the change stands. It answers the stage, what waits for the owner (`waitingFor`), the owner's
   decisions with their comments, the documents and their versions, the tasks, the latest test run, the artifacts
   created, changed and deleted, your latest notes, the change's Console address (`console`), and **`next`: what the
   workflow expects now**. Go by `next`, not by what you remember: the owner decides in the Console between your
-  turns, and another session may have moved the change. If it says you have no active change, `ListChanges` lists
-  the module's changes.
+  turns, and another session may have moved the change. A solution's change also says what it is of (`of`), names
+  each artifact with its `module`, and lists the modules it edited with each one's latest run (`tests.modules`,
+  `toRun` on a module whose suites must run again). If it says you have no active change, `ListChanges` lists the
+  home's changes; a module's list also names your change on its solution (`solutionChange`), which your edits to
+  that module belong to.
 - **Documents.** `request`, `spec`, `plan`, `review` and `acceptance` are Markdown, saved whole with
   `SaveChangeDocument` (at most 256 KB each); every version is kept, and saving the same text again makes no new
   one. Their shape is in [templates/](templates/). `ReadChangeDocument` reads one; its first line names the version
@@ -77,7 +107,9 @@ are on the authoring server, with the module's other tools.
   build from memory.
 - **Tasks.** The plan's tasks are its lines `- [ ] T-01 <title>` (a quick change's: its spec's). Their state is kept
   beside the plan, not in it: `UpdateChangeTask(task, state, note)` with `done`, `open` or `blocked` (a blocked
-  task's note says by what), in the `build` stage. The boxes in the plan's text stay as they were approved.
+  task's note says by what), in the `build` stage. The boxes in the plan's text stay as they were approved. A
+  solution's plan groups its tasks by module, `### <module>: <layer>`, the module that is used first: the Console
+  shows them under those headings.
 - **Notes.** `AddChangeNote` adds a line to the change's history, which the owner reads with the change: it is the
   build log. Note what a task built, a decision you took, a refusal and how it was resolved, a probe and what it
   showed, a suspected platform defect, what you left out and why (at most 8,000 characters a note).
@@ -110,8 +142,8 @@ are on the authoring server, with the module's other tools.
   the acceptance, is a run of everything, which the Server holds both moves to), and every artifact, test suite and test the change created, changed or deleted is listed on it. Keep no list of
   your own.
 - **The Console.** The change's page (the `console` address) is where the owner reads the documents, follows the
-  tasks, tests and artifacts, and decides. The Changes tab of the module's page lists every change: what waits for
-  a decision, what is in progress, what is done.
+  tasks, tests and artifacts, and decides. The Changes tab of the module's page - of the solution's page, for a
+  solution's changes - lists every change: what waits for a decision, what is in progress, what is done.
 
 ## 3. Decisions are the owner's
 
@@ -119,7 +151,8 @@ are on the authoring server, with the module's other tools.
 acceptance. At each one the owner approves, or sends it back with a comment; at the acceptance they accept, or send
 the change back to its build or to its spec. They may also cancel the change. No tool decides, and the Server
 refuses a decision that comes from the sign-in you work with, a personal access token or an automation client: only
-someone signed in to the Console in a browser can make one.
+someone signed in to the Console in a browser can make one. A solution's change is decided by someone who may
+approve changes on every module of the solution: an approver of one module sees it, and can't decide it.
 
 1. **Ask.** `RequestApproval` with `spec`, `plan` or `acceptance`. It records the request on the version saved and
    puts a notice in the owner's Console feed.
@@ -159,15 +192,27 @@ what would let the call through.
   for each. The kind stands right before the name, as `ListArtifacts` names it (`BusinessProcess` or
   `business process`): `Delete Flow Order` lets no entity named `Order` go. The name is whole and before the
   colon: a line for `OrderLine` doesn't name `Order`. A test is named with its suite.
+- **In a solution's change, a line names its module.** Two modules may each have an `Order`: the line says whose,
+  after the name and before the colon - `Delete Entity OrderLine in sales: <reason>`,
+  `Change test Fees / AC-3.1 fee of a Gold customer in billing: <reason>`,
+  `Remove dependency pricing from sales: <reason>` (`in`, `from` or `of`, then the module's whole name). A line
+  that names no module lets nothing go there, and a line for `sales` lets nothing of `billing` go.
+- **A new module is named or it is refused.** `CreateModule` makes a module in a solution only in the build of a
+  change of that solution whose approved plan (a quick change's spec) has `Create module <name>: <reason>` -
+  `Create experience module <name>: <reason>` for an experience module - and only for someone who may create modules
+  in the Console. The line names nothing but the module: "Create flow Quote in module sales" creates none.
 - **An earlier test is rewritten by name.** `UpdateTest`, and a `SaveTestSuite` that says a test otherwise, on a
   test this change didn't write are refused unless the approved plan has
   `Change test <suite> / <test>: <reason>` (or its delete line). Tests generated again for an artifact
   (`GenerateTests`) follow their artifact and aren't held. Never rewrite an earlier test to make it pass.
 - **The build ends when its tasks do, with its tests run.** `SetChangeStage review` is refused while a task is
   neither done nor blocked, and until the change's latest run is one of every suite (`RunTestSuites` with no
-  names) made since the module and its tests last changed. A test that fails in it is fixed, or - the owner's
-  call - named in the move's note as the run names it (`<suite> / <test>`) with why it is left. From `review`,
-  `SetChangeStage build` goes back to fix what the review found. Every other move is the owner's.
+  names) made since the module and its tests last changed. A solution's change needs that run **in each module
+  it edited**, made since that module last changed: run each (`RunTestSuites` naming the module, with no suite
+  names; a module with no suite yet still gets its run, which runs nothing); `GetChange` says which still have
+  theirs to run (`toRun`). A test that fails in it is fixed, or - the
+  owner's call - named in the move's note as the run names it (`<suite> / <test>`) with why it is left. From
+  `review`, `SetChangeStage build` goes back to fix what the review found. Every other move is the owner's.
 - **The acceptance needs its evidence.** `RequestApproval acceptance` needs the `review` and the `acceptance`
   documents, and the same run of everything; a test that fails in it is named in the `review` (its
   `## Failing tests`). While the change waits for acceptance, nothing of it changes.
@@ -191,7 +236,8 @@ what would let the call through.
 | `ChangeTaskUnknown` | The plan has no such task | Use an id the refusal lists |
 | `DeleteNotListed` | The approved plan doesn't name what you delete, and the change didn't create it | Add the line to the plan (the spec, for a quick change), save it, ask for its approval again |
 | `RewriteNotListed` | The approved plan doesn't name the earlier test you rewrite | Add its `Change test <suite> / <test>: <reason>` line the same way; or write a new test and leave that one |
-| `ChangeTestsNotRun` | No run of every suite since the module last changed | `RunTestSuites` with no names, then the move again |
+| `ModuleNotListed` | The approved plan of the solution's change doesn't say the module is created | Add `Create module <name>: <reason>` (`Create experience module ...`) to the plan, save it, ask for its approval again |
+| `ChangeTestsNotRun` | No run of every suite since the module last changed (a solution's change: in a module it edited, which the refusal names) | `RunTestSuites` with no names - in each module named -, then the move again |
 | `ChangeTestsFailing` | Tests fail in the latest run and aren't named where the owner reads why | Fix them in the build; or, if the owner chooses to leave one, name it as the refusal does: in the move's note (review), in the `review` document (acceptance) |
 | `ChangeClosed` | The change is accepted or cancelled | New work is a new change |
 | `ChangeConflict` | Someone else wrote the change meanwhile | `GetChange`, then do it again on what is there |
@@ -211,7 +257,7 @@ The server offers a small set of tools over every kind of artifact (the `artifac
 
 | Tools | Use them to |
 |---|---|
-| `ListChanges`, `GetChange`, `ReadChangeDocument`, `OpenChange`, `ResumeChange`, `LeaveChange`, `SaveChangeDocument`, `RequestApproval`, `UpdateChangeTask`, `AddChangeNote`, `SetChangeStage` | The change: sections 2 to 4 |
+| `ListChanges`, `GetChange`, `ReadChangeDocument`, `OpenChange`, `ResumeChange`, `LeaveChange`, `SaveChangeDocument`, `RequestApproval`, `UpdateChangeTask`, `AddChangeNote`, `SetChangeStage` | The change, of a module (`module`) or of a solution (`solution`): sections 2 to 4 |
 | `ListArtifacts`, `ReadArtifact`, `GetArtifactDependants` | Find and read artifacts; what references one |
 | `GetArtifactSchema`, `ListKnowledgeBaseTopics`, `ReadKnowledgeBaseTopic`, `SearchKnowledgeBase` | Learn how a kind is written: the server's knowledge base is the grammar |
 | `CreateArtifactOfKind`, `PatchArtifact`, `ReplaceArtifact`, `DeleteArtifact` | Create, change and delete artifacts |
@@ -219,30 +265,37 @@ The server offers a small set of tools over every kind of artifact (the `artifac
 | `AddProcessNode`, `UpdateProcessNode`, `DeleteProcessNode`, `AddTransition`, `UpdateTransition`, `DeleteTransition` | A business process's nodes and flows |
 | `ValidateArtifact`, `ValidateModule`, `ValidateReference`, `BuildArtifactReference` | Check what was built, and references |
 | `GetModuleDependencies`, `GetModuleVersions`, `AddModuleDependency`, `UpdateModuleDependency`, `RemoveModuleDependency` | The modules this one uses |
-| `ListModules`, `ListSolutions`, `ValidateSolution` | The modules the user may work on, the solutions they are in, and a solution's modules checked as one |
+| `ListModules`, `ListSolutions`, `ValidateSolution`, `CreateModule` | The modules the user may work on, the solutions they are in, a solution's modules checked as one, and a new module of a solution (in a solution's change that names it) |
 | `ListImportSources`, `GetImportPreview`, `ImportExternalArtifact`, `RefreshExternalArtifact`, `ListDataSourceTables`, `ImportDataModelTables`, `GetDataModelRefreshPreview`, `RefreshDataModel` | External APIs, MCP servers, agents and existing databases, from the design environment |
 | `ListTestSuites`, `GetTestSuite`, `SaveTestSuite`, `AddTest`, `UpdateTest`, `DeleteTest`, `RunTestSuites`, `GetTestRuns`, `GenerateTests`, `CreateTestFromRun` | The module's tests (the `testing` skill) |
 | `StartGeneration`, `GetGeneration`, `UpdateGenerationBlueprint`, `ApproveGeneration`, `CancelGeneration` | The Server's own generation from a blueprint (see below) |
 
 **Every module tool names its module.** The server is the Server's, not one module's: each tool above takes the
 module it works on as its `module` argument (the module's name), and the knowledge base tools, `ListModules`
-and `ListSolutions` take none (`ValidateSolution` takes the solution's name). Pass the folder's module - `module` in `.logic-fabric.json` at the root of the folder you work in - in
-every call, and give it to every agent you hand work to. `ListModules` lists the modules the user may work on, and
-`/logic-fabric:server` chooses the folder's. A call that names a module the user can't work on is refused as one
-that isn't there; a call that changes a module the user may only read is refused too.
+and `ListSolutions` take none (`ValidateSolution` and `CreateModule` take the solution's name). The change
+tools take the change's home: `module` for a module's change, `solution` in its place for a solution's. Pass
+the folder's module - `module` in `.logic-fabric.json` at the root of the folder you work in - or, in a folder that
+works on a solution (`solution` there), the module of the solution each call works on, and give the module, or
+the solution and its modules, to every agent you hand work to. `ListModules` lists the modules the user may work
+on, and `/logic-fabric:server` chooses the folder's. A call that names a module the user can't work on is refused
+as one that isn't there; a call that changes a module the user may only read is refused too. **One call, one
+module**: a name that says another module (`common:Customer`, read or patched in a call on `sales`) is refused -
+make the call on the module that holds it.
 
 **A module is in a solution.** A solution's modules are built, run and released together: logic modules (the data,
 the flows, the processes and the rest) and experience modules (personas, journeys, views, experiences and their
 pages). `ListModules` says each module's `kind` and `solution`, and `ListSolutions` each solution's modules.
-Knowledge base topic `12-changing-artifacts` ("Solutions") has the rules. What they mean for a change:
+Knowledge base topic `15-solutions` has the rules (on a Server without it, `12-changing-artifacts`,
+"Solutions"). What they mean for a change:
 
 - **A persona, a journey, a view, an experience or a page is built in the solution's experience module**, never in
   a logic module: the Server refuses it there, and nothing was saved. Name the experience module in those calls'
-  `module` argument, and the logic module in the others'. If the solution has no experience module, the user adds
-  one on the solution's page in the Console (Add Module) and says when it's there; create nothing another way.
-- **The change stays the folder's module's.** An edit to another module of its solution belongs to the change, and
-  `GetChange` names such an artifact with its module. The change's own tools (documents, tasks, notes, the stage)
-  keep naming the folder's module.
+  `module` argument, and the logic module in the others'. If the solution has no experience module, a solution's
+  change creates it (`Create experience module <name>: <reason>` in its plan, then `CreateModule`); otherwise the
+  user adds one on the solution's page in the Console (Add Module) and says when it's there.
+- **A module's change edits its module only.** Work that edits more than one module of a solution is the
+  solution's change (section 2). A module's change may still *use* another module: it adds the dependency
+  (`AddModuleDependency`) and names what that module holds.
 - **A module of the same solution is used as it stands**, with no version: what a task adds to one module, another
   can name right away (`<module>:<Name>`). Build the module that is used first.
 - **Check the solution as one** when the change edited more than one of its modules, or changed what another of
@@ -250,6 +303,37 @@ Knowledge base topic `12-changing-artifacts` ("Solutions") has the rules. What t
   reports an error, or a module is listed as not validated. `ValidateModule` still answers for one module.
 
 A Server that lists no `ListSolutions` keeps no solutions: there a module is worked on alone, as before.
+
+### How a solution is laid out
+
+A solution is built the way its modules depend on each other, one way and with no cycle: **common** modules at the
+bottom, **feature** modules on them, an **experience** module in front. Knowledge base topic `15-solutions` says
+what each kind of artifact may use of another module, and in which form; these are the rules to place a thing by.
+
+- **Reuse before you create.** Before the spec declares anything new, look for it in every module of the solution
+  (`ListArtifacts` on each, or the `logic-fabric:explorer` agent's map): a value set, a data type, a role, an entity
+  or a flow that exists is named where it is (`common:Approve`, `ValueSet:common:Status`,
+  `Relational:common:Parties:common:Customer`), never built a second time. Nothing is private to a module: whatever
+  a module depends on, it may name.
+- **What several modules use lives in the module they all depend on.** A thing one module uses goes in that
+  module. A thing several use goes in the lowest module they all depend on - a common module - and they name it
+  there. Typically common: permissions, roles, groups and services; value sets; data types and input types;
+  capability tags; the configurations, resources and event definitions more than one module reads; the entities
+  more than one module reads or writes.
+- **Promote, don't copy.** When a new requirement makes a second module need what a feature module holds, the
+  change moves it down: it creates it in the common module, points both modules at it, and deletes the feature
+  module's own (its `Delete ... in <module>` line) - a solution's change. Two copies drift apart.
+- **Entities that look each other up live in one data model of one module.** A lookup (and its foreign key) never
+  leaves its relational model, and a module can't add entities to another module's model: entities several modules
+  join belong together in a common module's model. Another module's record is otherwise kept by its key in a plain
+  property and read with a flow.
+- **A dependency points down.** A feature module depends on the common modules it names things of; the experience
+  module depends on the logic modules its pages and journeys call; a logic module never depends on an experience
+  module, and two modules never depend on each other. A change that would need a cycle moves the shared thing
+  down instead.
+- **A new module is a decision for the owner**: a separate module pays off when its content is released, owned or
+  reused apart (a second feature area, a common base several areas share, the experience). The plan names it
+  (`Create module <name>: <reason>`) and says why it isn't part of an existing one.
 
 If the server lists no tools, or says it needs authentication, the user isn't signed in: they sign in themselves, in
 their browser (`/logic-fabric:server` says how in each client); never sign in for them, and never go on with another
@@ -266,12 +350,12 @@ message from them: "this test fails, look into it"). You can't tell whether your
 what matters - the stage, what waits, the Console address, what failed - in a line or two, without repeating a whole
 document or run. A message that comes from a view is the user's request like any other: do it inside the change.
 
-**One folder, one module.** A folder works on the module its `.logic-fabric.json` names, on the Server the
-`logicfabric` server reaches. A change that needs another module's artifacts adds a dependency on it
-(`AddModuleDependency`); it doesn't edit that module. A change is its module's, on its Server: after the folder's
-module changes (`/logic-fabric:server`), read the state again (`ListChanges`, `GetChange`) and carry nothing over -
-no change number, no document, no artifact revision. Another session, in another folder, can work on another
-module at the same time: each call names its own.
+**One folder, one module or one solution.** A folder works on what its `.logic-fabric.json` names, on the Server the
+`logicfabric` server reaches: a module (`module`), or a solution (`solution`) when the work is on its modules
+together. A change is its home's, on its Server: after the folder's module or solution changes
+(`/logic-fabric:server`), read the state again (`ListChanges`, `GetChange`) and carry nothing over - no change
+number, no document, no artifact revision. Another session, in another folder, can work on another module at the
+same time: each call names its own.
 
 **The Server's generation.** `StartGeneration` hands a blueprint to the Server, which then builds the module itself
 with its own model, outside the plan's tasks. Use it only when the approved plan has a task that says so and holds
@@ -284,9 +368,10 @@ this workflow, and those go around the change.
 
 ### Work the authoring server can't do
 
-Some things belong to the Console and its administrators, not to the module's draft: creating a module, giving it
-its design environment, the instances a design environment offers to import (REST and GraphQL APIs, MCP servers,
-agents, databases) and their credentials, users and the roles they hold in an environment, publishing a version and
+Some things belong to the Console and its administrators, not to the module's draft: creating a solution, or a
+module outside a solution's change (in one, `CreateModule`: section 4), giving a module or a solution its design
+environment, the instances a design environment offers to import (REST and GraphQL APIs, MCP servers, agents,
+databases) and their credentials, users and the roles they hold in an environment, publishing a version and
 releasing it. **Never do these another way yourself**: not through the Server's REST API, not with a script, not in a
 browser. Changes made that way skip the change and its record. When a task needs one:
 
@@ -307,14 +392,16 @@ authoring server, never copied here.
 
 - **Before the first artifact of a kind**: `GetArtifactSchema` for the kind (its knowledge base sections, an outline
   of one in this module, and which keys the item tools own).
-- **Before building several**: knowledge base topic `14-build-order`.
+- **Before building several**: knowledge base topic `14-build-order`; in a solution, `15-solutions` too (where a
+  thing goes, what crosses modules and in which form, the order across modules).
 - **Expressions**: `02-expressions`. **Blocks**: `03-blocks`. **Flows**: `04-flows`. **Processes**: `05-bpm-process`.
   **Data**: `06-data-model`. **Security, notifications, APIs**: `07-security-notifications-api`. **Integrations,
   jobs, events, MCP tools, agents**: `10-integrations-and-services`. **Journeys** (an experience module's):
   `11-journeys`. **Pages, components, style sheets** (an experience module's): `18-pages`. **Changing what
-  exists, and solutions**: `12-changing-artifacts`. **Access zones and AI artifacts**: `13-access-and-ai-artifacts`. **Tests**:
-  `17-tests`. Read `08-gotchas-and-unknowns` before trusting an edge case; `SearchKnowledgeBase` finds a section.
-- **What exists**: `ListArtifacts` and `ReadArtifact`. Never invent a name, an id, a value set value or a reference.
+  exists**: `12-changing-artifacts`. **Solutions**: `15-solutions`. **Access zones and AI artifacts**:
+  `13-access-and-ai-artifacts`. **Tests**: `17-tests`. Read `08-gotchas-and-unknowns` before trusting an edge case; `SearchKnowledgeBase` finds a section.
+- **What exists**: `ListArtifacts` and `ReadArtifact`, in the module and - in a solution - in the modules it
+  depends on (the same tools, naming that module). Never invent a name, an id, a value set value or a reference.
 
 ## 7. Rules that save the most rework
 
@@ -333,8 +420,11 @@ authoring server, never copied here.
   `Date of Birth`, `VAT Number`, `API Key`. Never the name itself (`PermitApplicant`, `orderNumber`), sentence case
   (`Order number`) or all capitals. The Console, Studio and the Operations app show display names to the module's
   users; a name is for code. When you change an artifact, put a display name that isn't in Title Case right.
-- **Refer by the module's name**, never its id: `DataType:<Module>:<Name>`, `<Module>:<Flow>`. Check a reference
-  with `ValidateReference` before wiring it in.
+- **Refer by the module's name**, never its id: `DataType:<Module>:<Name>`, `<Module>:<Flow>`. What another module
+  holds is named with *that* module's name (`ValueSet:common:Status`), once this module depends on it
+  (`AddModuleDependency`; `BuildArtifactReference` with `ofModule` composes it). Check a reference with
+  `ValidateReference` before wiring it in: one into a module of the solution is checked against that module's
+  draft.
 - **Choose a data model's kind from the data's shape** (knowledge base `06-data-model`, "Which kind of data
   model"); relational entities that reference each other live in one model.
 - **Values a business may change are not constants in logic**: thresholds, rates and limits go in a configuration,
@@ -347,7 +437,8 @@ authoring server, never copied here.
   this edit...", with Studio's message; or errors as `{ path, code, message, hint }`). Fix what it names; never get
   past it with a different shape that only parses.
 - **Validate before you call anything done**: `ValidateArtifact` after each artifact, `ValidateModule` at the end
-  of the build. The work isn't done while either reports an error.
+  of the build for each module the change edited, and `ValidateSolution` when the module is in a solution. The work
+  isn't done while one of them reports an error.
 
 **Probing**: `PatchArtifact` and `ReplaceArtifact` take `dryRun: true`, which shows what would change and its errors
 without writing. When you must run something to learn how it behaves, create a clearly temporary artifact
@@ -368,9 +459,14 @@ an invented id. Data that is personal or sensitive is marked so in the data mode
 
 **Users need an access zone.** A user exists only in an access zone, and signs in through it: whenever a change needs
 users - a persona, a user task's assignee, a person or an application calling an entry point - the spec names the
-access zones they come through, and the plan creates those the module doesn't have, each with the capability sets
+access zones they come through, and the plan creates those the solution doesn't have, each with the capability sets
 that say what it exposes, early enough for the personas' test users to be made in them (knowledge base
-`13-access-and-ai-artifacts`). Without one, no user can be made, and every test that runs as a persona waits.
+`13-access-and-ai-artifacts`). Without one, no user can be made, and every test that runs as a persona waits. A
+capability set's rules select from what its build holds - its own module and the modules it depends on, in the
+design environment -, so a zone and its sets go in a module that depends on everything they front: one that fronts
+experiences, in the experience module; one that several modules' callers share, in a module on top of them, never
+in the common module below them. Scope every rule with a module, names or tags: once deployed, a rule with only a
+kind selects that kind from every module of the environment.
 
 ## 9. When something fails
 
@@ -378,6 +474,10 @@ that say what it exposes, early enough for the personas' test users to be made i
   again and redo the change on what is there now. Don't overwrite.
 - A write refused for permission: report it; don't work around security.
 - A write refused with a change's code (`[ChangeNotInBuild]`, `[DeleteNotListed]`...): section 4.
+- A call refused because its name says another module ("names an artifact of the module ..."): make the call on
+  that module, in its `module` argument.
+- An entity refused because its foreign key references an entity of another module: a lookup stays in one data
+  model of one module ("How a solution is laid out").
 - An import that finds no source, or a design environment that isn't running: it is the Console's work (section 5).
 - "The module has no design environment" (from `RunTestSuites` or `ListImportSources`): nothing of the module can
   run, so its tests can't, and `SetChangeStage review` is refused with `[ChangeTestsNotRun]` until they have. A
