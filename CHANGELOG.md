@@ -2,6 +2,10 @@
 
 Each release is tagged `v<version>`.
 
+## 0.4.1 (2026-12-12)
+
+- The plugin's icon is named in its Claude manifest (`icon`), for the directory listing.
+
 ## 0.4.0 (2026-12-12)
 
 - A change of a solution. A piece of work that spans a solution's modules - several of them, something they share,
