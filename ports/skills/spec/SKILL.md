@@ -35,7 +35,7 @@ so: (the text the user gave after the skill's name)
      capability sets: which APIs, MCP tools, agents and experiences); and each persona's zone;
    - one requirement per behaviour (`REQ-n`), each naming its artifact kind and proposed name, following the
      module's existing names - in a solution's change, with the module it goes in (`<module>:<Name>`);
-   - in a solution's change, **where it goes** (the template's section 9): for everything the change adds or
+   - in a solution's change, **where it goes** (the template's section 10): for everything the change adds or
      reuses that more than one module is concerned with, the module it lives in and why, what is reused where it
      is, what moves to a common module, each new module and why it is one, and the dependencies the change adds.
      Place each thing by "How a solution is laid out" in the authoring skill: reuse first; what several modules use,

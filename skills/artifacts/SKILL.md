@@ -109,6 +109,32 @@ answers `tags` and `organization`, and a patch changes them (`{ "op": "add", "pa
 `DeleteTransition` take the process's id. Declare the process's variables first (a patch to its metadata), then its
 nodes, then the transitions between them; a transition whose condition reads an undeclared variable is refused.
 
+**Pages, components and style sheets** are trees of nodes a person can lock in Studio: once one exists it is never
+written whole (not `PatchArtifact` on `/metadata/root`, not `ReplaceArtifact` - the Server refuses an agent's whole
+edit that changes a locked node) but a part at a time, with the page tools, each call one change the user can undo:
+
+1. `GetPageCatalogue` once: the blocks (`table`, `form`, `searchBox`, `pager`...), the elements, the actions and
+   their keys, the targets a data source, a run and a submit name, the shapes of a page's parts and the values its
+   keys take. Knowledge base topic `18-pages` has the rest, with recipes for whole pages.
+2. `CreatePage(name, displayName, route, template?)`; a component or a style sheet: `CreateArtifactOfKind` with the
+   shape `GetArtifactSchema` gives.
+3. What a page holds beside its tree - route, parameters, variables, data sources, computed values, personas,
+   layout, seo - a component's properties and slots, a style sheet's tokens, breakpoints and classes:
+   `AddPageDataSource`, `UpdatePageSetting(page, path, valueJson)` and `RemovePageSetting(page, path)`. A path names
+   members, and an item of a list by its key in brackets: `seo/title`, `variables/[query]`, `data/[orders]/sort`,
+   `tokens/color.brand`, `classes/[card]/byState/hover`.
+4. Its tree: `GetPageOutline` for the nodes' ids, then `AddPageElement`, `AddPageBlock`, `AddPageSection`, the
+   `UpdatePageNode*` tools (`Text`, `Property`, `Style`, `Classes`, `Binding`, and `Key` for a node's other keys:
+   `hiddenOn`, `styleVariants`, a block's settings), `AddPageNodeAction` (an action is `{ "do": "<kind>", ... }`),
+   `MovePageNode`, `DeletePageNode`.
+5. Read each answer: a change that leaves a warning - a button a screen reader can't name, an image without `alt`, a
+   data source a persona can't read - says it after what it did. Fix it in the same task. At the end of a page,
+   `GetPageProblems`: nothing reported.
+
+A node locked in Studio, and what is under it, is the user's: the tools and the Server refuse to change it. Leave
+it, and say so if the task needs it changed: the user unlocks it in Studio. Personas, journeys, views and
+experiences are written as JSON like the other kinds (`11-journeys`).
+
 **Deleting.** `DeleteArtifact(artifactId)` also deletes the artifact's children (a data model's entities, an API
 node's child nodes) and is refused while anything references it; the refusal names what does. In a change, the
 Server also refuses a delete the approved plan doesn't name, unless the change created the artifact (authoring
@@ -128,6 +154,7 @@ On this server use:
 | The reference builders | `BuildArtifactReference` writes a reference to an artifact for you (`ofModule` for an artifact of a module this one depends on), and `ValidateReference` checks one - one into a module of the solution against that module's draft: prefer them to a reference written by hand |
 | The expression builders | Write the expression as the JSON `02-expressions` shows; missing ids are filled in |
 | The journey drafting tools | `CreateArtifactOfKind` with the body `11-journeys` describes |
+| A page's or a component's tree written whole | Never: the page tools, a node at a time (above) |
 
 Don't ask for a tool this server doesn't list, and don't guess that one exists.
 
@@ -156,16 +183,34 @@ resources, notifications; event definitions; blocks; flows, each with its steps 
 principal after it; what runs or exposes them (jobs, event handlers, API nodes, MCP tools, recipes); then what a
 zone waited for (a capability set's rule that names a capability, a zone's event flows); then, in the solution's
 experience module (the `authoring` skill, section 5), its dependency on the logic modules, personas, views, style
-sheets and components, pages, journeys, then experiences. Within a layer, what another artifact of that layer
+sheets and components, pages, journeys, then experiences; last, once their texts are settled, each module's
+translations (below). Within a layer, what another artifact of that layer
 references comes first. Two artifacts that need each other: create one without the reference, the other with it,
 then add the missing reference.
 
 **Across a solution's modules**, build the module that is used first - common modules, then the feature modules
 that name their artifacts, then the experience module - and in each the order above (`15-solutions`).
 
+## Translations
+
+A module's texts - every display name, label, message and page text - are written in its own language; each other
+language is a localization module of the module's draft (`<module>.localization.<language>`), kept beside the module,
+not an artifact of it (`01-app-structure`). Translate once the texts are settled, at the end of the build:
+
+1. `GetTranslationLanguages`: the module's language, how many texts it has, each language with its status and
+   progress. `AddTranslationLanguage(language)` adds a language the spec names.
+2. `GetTranslationTexts(language, state: "Untranslated")`: each text's `key`, its source, its `{{tags}}`, where it is;
+   at most 200 a call (`skip` for the next).
+3. `SaveTranslations(language, translationsJson)` with `[{ "key": "...", "text": "..." }]`, at most 200 a call. A
+   translation keeps every `{{tag}}` of its source; a person's translation is kept. The answer says each key it
+   didn't save and why. A text added a moment ago is listed once the draft's texts are built again, within seconds.
+4. `UpdateTranslationStatus(language, "Ready")` once no text of it is untranslated or stale: a Ready language is
+   published with the module. What a model wrote shows in the Locale app as a model's, for the translators to confirm.
+
 ## After each task
 
-1. `ValidateArtifact(artifactId)` for what the task made or changed: nothing reported.
+1. `ValidateArtifact(artifactId)` for what the task made or changed - a page: `GetPageProblems`, and no warning left
+   in the page tools' answers -: nothing reported.
 2. The task's tests (testing skill).
 3. `UpdateChangeTask` with `done` and what was built, so the change shows it. The Server records the artifacts
    the task created and changed on the change itself.

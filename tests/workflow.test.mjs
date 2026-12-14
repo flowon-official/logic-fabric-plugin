@@ -255,6 +255,40 @@ test('the README lists the commands, skills and agents the plugin has', () => {
   }
 });
 
+// The Server's page tools (PageMetadataTools: a page, a component or a style sheet built a part at a time, never its tree
+// written whole) and a module's translation tools (LocalizationTools).
+const PAGE_TOOLS = ['GetPageCatalogue', 'GetPageOutline', 'GetPageProblems', 'CreatePage', 'AddPageDataSource', 'AddPageElement', 'AddPageBlock',
+  'AddPageSection', 'UpdatePageNodeText', 'UpdatePageNodeProperty', 'UpdatePageNodeStyle', 'UpdatePageNodeClasses', 'UpdatePageNodeBinding',
+  'UpdatePageNodeKey', 'AddPageNodeAction', 'MovePageNode', 'DeletePageNode', 'UpdatePageSetting', 'RemovePageSetting'];
+const TRANSLATION_TOOLS = ['GetTranslationLanguages', 'GetTranslationTexts', 'AddTranslationLanguage', 'SaveTranslations', 'UpdateTranslationStatus',
+  'DeleteTranslationLanguage'];
+
+test('a page or translation tool named anywhere is one the Server has, and the authoring skill lists them all', () => {
+  const known = new Set([...PAGE_TOOLS, ...TRANSLATION_TOOLS]);
+
+  for (const { file, text } of WITH_README) {
+    for (const [, word] of text.matchAll(/`([A-Z][A-Za-z]*(?:Page|Translation)[A-Za-z]*)`/g)) {
+      assert.ok(known.has(word), `${file} names ${word}, which isn't a page or translation tool of the Server`);
+    }
+
+    for (const tool of text.matchAll(/mcp__plugin_logic-fabric_logicfabric__(\w+)/g)) {
+      if (/Page|Translation/.test(tool[1])) {
+        assert.ok(known.has(tool[1]), `${file} grants ${tool[1]}, which isn't a page or translation tool of the Server`);
+      }
+    }
+  }
+
+  const authoring = read('skills', 'authoring', 'SKILL.md');
+
+  for (const tool of known) {
+    assert.ok(authoring.includes(`\`${tool}\``), `the authoring skill's table lists ${tool}`);
+  }
+
+  // A page's tree is never written whole, and the reviewer reads a page's problems.
+  assert.match(read('skills', 'artifacts', 'SKILL.md'), /never\s+written whole/);
+  assert.ok(tools('reviewer').includes(`${SERVER_TOOL}GetPageProblems`) && tools('reviewer').includes(`${SERVER_TOOL}GetTranslationTexts`));
+});
+
 test('the agents that review and explore can only read: the authoring server\'s reading tools, and no file', () => {
   for (const agent of ['explorer', 'reviewer', 'security-reviewer']) {
     const granted = tools(agent);
