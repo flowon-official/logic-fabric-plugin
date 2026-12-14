@@ -85,6 +85,24 @@ it.>
 - [ ] T-14 Create API path `<path>` with operation `<name>` (runs T-09)            REQ-4
       Done when: created, `ValidateArtifact` reports nothing
 
+<An experience module's change builds its pages under the two groups below; leave them out of a logic module's plan.>
+
+### Experience
+- [ ] T-15 Create style sheet `<Theme>` and component `<Card>`                          REQ-5
+      Holds: <the tokens, breakpoints and classes; the component's properties and slots>
+      Done when: created, `ValidateArtifact` reports nothing
+
+- [ ] T-16 Create page `<Orders>` at `</orders>` for persona `<Agent>`                   REQ-5
+      Shows: <its data sources and what reads them: a table, a search box, a pager> · Does: <its actions>
+      Done when: built with the page tools, `GetPageProblems` reports nothing and no change left a warning
+
+- [ ] T-17 Create experience `<Portal>`: its menu, start, sign-in and error pages        REQ-5
+      Done when: created, `ValidateArtifact` reports nothing
+
+### Languages
+- [ ] T-18 Translate the module's texts into `<language>`                                 REQ-5
+      Done when: `GetTranslationLanguages` shows `<language>` with no text untranslated or stale, status `Ready`
+
 ### Finish
 - [ ] T-20 Validate the module and run every suite
       Done when: `ValidateModule` reports nothing (and `ValidateSolution` answers `valid`, for a module of a solution

@@ -110,6 +110,22 @@ goes in a module that depends on everything it fronts.>
       Depends on: T-11, T-02
       Done when: each persona's user exists in `<Zone>`, and the Run As right is granted
 
+### <experience>: Pages
+- [ ] T-14 Create style sheet `<Theme>` and component `<Card>` in `<experience>`          REQ-5
+      Holds: <the tokens, breakpoints and classes; the component's properties and slots>
+      Done when: created, `ValidateArtifact` reports nothing
+
+- [ ] T-15 Create page `<Orders>` at `</orders>` for persona `<Name>` in `<experience>`   REQ-5
+      Shows: <its data sources, from `<feature>:<Query>` or `<feature>:<Flow>`> · Does: <its actions, running `<feature>:<Flow>`>
+      Done when: built with the page tools, `GetPageProblems` reports nothing and no change left a warning
+
+- [ ] T-16 Create experience `<Portal>` in `<experience>`: its menu, start, sign-in and error pages   REQ-5
+      Done when: created, `ValidateArtifact` reports nothing
+
+### <experience>: Languages
+- [ ] T-17 Translate the texts of `<experience>` into `<language>`                       REQ-5
+      Done when: `GetTranslationLanguages` on `<experience>` shows `<language>` with no text untranslated or stale, status `Ready`
+
 ### Finish
 - [ ] T-20 Validate the solution and run every suite of each module edited
       Done when: `ValidateModule` reports nothing for `<common>`, `<feature>` and `<experience>`, `ValidateSolution`
