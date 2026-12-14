@@ -2,6 +2,15 @@
 
 Each release is tagged `v<version>`.
 
+## 0.5.0 (2026-12-14)
+
+- Comments on artifacts. The build reads the open comment threads on what the change made before it hands the
+  change to review, answers those that ask it, and resolves only threads it opened; a request a thread makes that
+  the plan doesn't have is a plan amendment or the owner's call. The review opens one thread per blocker or major
+  finding on its artifact (or the item its path names), and on a fixed finding replies with the fix and resolves
+  it. The reviewers read the open threads on what they review. Needs a Server with the comment tools (release
+  9680 or later); on an earlier one the threads are skipped.
+
 ## 0.4.1 (2026-12-12)
 
 - The plugin's icon is named in its Claude manifest (`icon`), for the directory listing.
