@@ -69,6 +69,11 @@ only one that is `Ready` can be imported. An existing database's tables come in 
 `GetDataModelRefreshPreview`) can remove what the source no longer has: the plan says so, and removals are confirmed
 with the owner.
 
+A `Resource` of type `File` (a logo, an image, a font, a PDF a page links to) is its file and its metadata. Upload the
+file first with `UploadResourceFile(fileName, text?, contentBase64?)` - an SVG or another text file as `text`, a binary
+one as base64, at most 4 MB - and create the Resource with the metadata it answers (`type`, `extension`,
+`contentType`, `size`, `sha256`) as its `metadataJson`. A page names it `asset:<Name>`.
+
 ## Changing
 
 1. `ReadArtifact` and note its `revision`.

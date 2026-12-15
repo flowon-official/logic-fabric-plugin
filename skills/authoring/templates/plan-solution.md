@@ -106,7 +106,8 @@ goes in a module that depends on everything it fronts.>
       Done when: created, `ValidateArtifact` reports nothing
 
 - [ ] T-13 Console: the personas' test users in access zone `<Zone>`, and the Run As right   REQ-5
-      Who and where: <the owner or an administrator>, in the design environment: <persona: user, groups and roles>
+      Who and where: <the owner or an administrator>, in the design environment's Users (workbench users: a name, the
+      module's groups and roles; they never sign in, so no sign-in provider is needed): <persona: user, groups and roles>
       Depends on: T-11, T-02
       Done when: each persona's user exists in `<Zone>`, and the Run As right is granted
 
