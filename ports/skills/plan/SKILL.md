@@ -59,7 +59,9 @@ your active change. What the user wants changed, if they said so: (the text the 
      capability sets that say what it exposes, unless the module has them already (a zone that fronts experiences
      is the solution's experience module's: knowledge base `11-journeys`). A user exists only in an access
      zone: the `Console:` task that makes the personas' test users names each user's zone and depends on its task, so
-     the zones come early, right after the security tasks, and the users can be made while the rest is built. A set
+     the zones come early, right after the security tasks, and the users can be made while the rest is built. In
+     the design environment those test users are its workbench users (a name, the module's groups and roles), which
+     never sign in: the task asks for no sign-in provider, only the users and the Run As right. A set
      that names a capability (`names`) waits for it; select by module, kind and tags to build it early. A spec that
      needs users and names no zone is completed here: add the zones and say so in the summary.
    - The Server's own generation is used only by a task that says so and holds its blueprint, in a fenced block
