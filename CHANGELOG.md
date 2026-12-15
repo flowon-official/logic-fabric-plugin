@@ -21,6 +21,10 @@ Each release is tagged `v<version>`.
   targets, forms and lists, accessibility, tokens over written styles, the experience's navigation, locked nodes,
   and each language complete and Ready. The explorer, the reviewer, the security reviewer and the documenter read
   pages' outlines and the module's languages.
+- A `File` Resource (a logo, an image, a font) is made by uploading its file first (`UploadResourceFile`), then
+  creating the Resource with the metadata the upload answers.
+- A design environment's test users are its workbench users - a name and the module's groups and roles - which never
+  sign in: a plan no longer asks for a sign-in provider for them.
 
 ## 0.4.1 (2026-12-12)
 
