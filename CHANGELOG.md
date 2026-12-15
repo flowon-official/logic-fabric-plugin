@@ -2,7 +2,7 @@
 
 Each release is tagged `v<version>`.
 
-## 0.5.0 (2026-12-14)
+## 0.6.0 (2026-12-15)
 
 - An experience module's pages, components and style sheets. They are built a part at a time with the Server's page
   tools - the catalogue of the page grammar, a page's outline, its data sources, elements, blocks and sections, a
@@ -25,6 +25,15 @@ Each release is tagged `v<version>`.
   creating the Resource with the metadata the upload answers.
 - A design environment's test users are its workbench users - a name and the module's groups and roles - which never
   sign in: a plan no longer asks for a sign-in provider for them.
+
+## 0.5.0 (2026-12-14)
+
+- Comments on artifacts. The build reads the open comment threads on what the change made before it hands the
+  change to review, answers those that ask it, and resolves only threads it opened; a request a thread makes that
+  the plan doesn't have is a plan amendment or the owner's call. The review opens one thread per blocker or major
+  finding on its artifact (or the item its path names), and on a fixed finding replies with the fix and resolves
+  it. The reviewers read the open threads on what they review. Needs a Server with the comment tools (release
+  9680 or later); on an earlier one the threads are skipped.
 
 ## 0.4.1 (2026-12-12)
 

@@ -100,6 +100,13 @@ change can break. The workflow is specified in the platform's `docs/module-chang
   `ValidateReference` checks a reference into a module of the solution against its draft, and
   `GetArtifactDependants` lists the users in the solution's other modules with their `module`. A Server from
   before these has an `OpenChange` with no `solution` argument: the plugin says so and works module by module.
+- **Comments** (`CommentsSession` in `Flowon.LogicFabric.Server.Comments.AspNetCore`, the platform's
+  `docs/gartner-ailcap-amp-specs/features/G-04-artifact-comments.md`): `ListComments` (artifact, item, status,
+  mentionsMe, change, orphaned; at most 100 threads), `ReadCommentThread`, `AddComment` (artifact, text, item,
+  pointer), `ReplyToComment` and `ResolveComment` (reopen), with the agent's source `mcp`; an agent resolves only a
+  thread it opened (`youMayResolve`); a session that may only read gets the first two. `GetChange` counts the
+  change's open threads and its `next` names those that mention the caller. On a Server from before these
+  (release 9680), the tools aren't there: the build and the review skip the threads.
 
 When one of these changes, change the skills, the commands and the tests with it.
 

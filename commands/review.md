@@ -24,6 +24,10 @@ $ARGUMENTS
    and what `ValidateSolution` reports in its header; and under `## Failing tests`, each test that fails in the change's
    latest run of every suite, as the run names it (`<suite> / <test>`), with what it means for the change - the
    Server asks for the acceptance only when each is named there. Save it: `SaveChangeDocument review`.
+   Then open one comment thread per blocker or major finding on its artifact (`AddComment`: the artifact, the item
+   its path names when there is one, and a text with the finding, its rule and its fix), so the module's people see
+   it in Studio and on the change's Comments tab. Not for a minor finding, nor for one an open thread already has
+   (`ListComments` on the artifact, `status` open). In a solution's change, on the module the artifact is in.
 5. Every blocker or major finding is fixed, unless the owner chooses to accept it as a risk (ask them; it stays in
    the review as `accepted as a risk`, with their reason). To fix:
    1. `SetChangeStage build`, with a note that names the findings to fix. The module changes only in the build.
@@ -32,8 +36,9 @@ $ARGUMENTS
       is a plan amendment, approved like any other (`/logic-fabric:build`, step 4).
    3. Run every suite again (`RunTestSuites` with no names; in a solution's change, in each module a fix
       edited), then `SetChangeStage review`, its note naming any failing test the owner chose to leave
-      (`/logic-fabric:build`, step 6).
+      (`/logic-fabric:build`, step 7).
    4. Review again, only the artifacts the fixes changed, and save a new version of the `review` with each finding
-      `fixed` or still `open`.
+      `fixed` or still `open`. On a fixed finding's thread, reply with the fix (`ReplyToComment`) and resolve it
+      (`ResolveComment`; you opened it).
 6. When no blocker or major finding is open, offer the next step as a choice in your question tool: the acceptance
    (`/logic-fabric:accept`), or not now ("Offer the next step" in the authoring skill says how).

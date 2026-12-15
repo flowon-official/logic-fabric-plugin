@@ -59,7 +59,13 @@ active change.
    refusal names them. Add a note of what wasn't run and why. A failure is fixed here, in the
    build. A task still blocked is the owner's call: ask whether to wait for it or to go on to the review without
    it.
-6. When everything passes: `SetChangeStage review`, and offer the next step as a choice in your question tool: the
+6. Before the review, read the open comment threads on what the change made (`ListComments` with the change's
+   number and `status` open, then on each artifact it changed; `GetChange` counts them and its `next` names those that
+   mention you). Answer each that asks you or the build (`ReplyToComment`: what you did, or why not). What a thread
+   asks that the plan doesn't have is a plan amendment (step 4) or the owner's call: say so in the reply, don't build
+   it. Resolve a thread only if you opened it (`ResolveComment`); a person's thread is theirs to resolve. A Server
+   without these tools has no threads: skip this step.
+7. When everything passes: `SetChangeStage review`, and offer the next step as a choice in your question tool: the
    review (`/logic-fabric:review`), or not now ("Offer the next step" in the authoring skill says how). A test
    that still fails and can't be fixed in this change (it waits for Console work, an instance, a decision) is the
    owner's call too: ask, and if they go on without it, name each in the move's note as the run names it
