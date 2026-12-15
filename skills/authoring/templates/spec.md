@@ -12,7 +12,7 @@ touches or creates, the one that is used first.>
 |---|---|
 
 ## 3. Data model
-<In a solution, each table below has a **Module** column, and section 9 says where each new thing goes and why.>
+<In a solution, each table below has a **Module** column, and section 10 says where each new thing goes and why.>
 
 | Data model (Relational, Documents or Graph) | Entity | Property | Type | New or existing | Purpose |
 |---|---|---|---|---|---|
@@ -48,12 +48,28 @@ AC-1.2 ...
 <each external REST or GraphQL API, MCP server or agent: the design environment's instance it is imported from, the
 operations used, and what happens when it fails; or none>
 
-## 7. Non-functional requirements
+## 7. The experience
+<When the change builds or changes an experience module's pages; leave this section out otherwise.>
+
+**Personas**: <each persona: who they are, the access zone they sign in through, the groups or roles it maps to; a
+visitor who doesn't sign in, when there is one>
+
+| Page | Route | For | Shows (and where from) | Does | REQ |
+|---|---|---|---|---|---|
+| <Orders> | </orders> | <Agent> | <the open orders, `sales:ListOpenOrders`, 20 a page, newest first, searchable by number> | <New order opens /orders/new; a row opens /orders/:id> | REQ-2 |
+
+**Navigation**: <the experience's menu and phone navigation, its start page, and its sign-in, registration,
+access-denied and error pages>
+**Look**: <the brand as tokens (colours, fonts, spaces), the breakpoints, light and dark>
+**Languages**: <the module's own language, and each language its texts are translated into and by whom (this build,
+as a model's translation the translators confirm, or the translators); or none>
+
+## 8. Non-functional requirements
 - Time budgets, audit, error messages, safe to run twice, what agents and API clients may call.
 
-## 8. Assumptions and open questions
+## 9. Assumptions and open questions
 
-## 9. Where it goes
+## 10. Where it goes
 <In a solution only; leave this section out for a module alone. One row for everything the change adds or reuses that
 more than one module is concerned with, and for every new module. Reuse comes first: what exists in a module of the
 solution is named there, never built a second time.>
