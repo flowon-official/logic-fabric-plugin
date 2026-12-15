@@ -259,6 +259,7 @@ The server offers a small set of tools over every kind of artifact (the `artifac
 |---|---|
 | `ListChanges`, `GetChange`, `ReadChangeDocument`, `OpenChange`, `ResumeChange`, `LeaveChange`, `SaveChangeDocument`, `RequestApproval`, `UpdateChangeTask`, `AddChangeNote`, `SetChangeStage` | The change, of a module (`module`) or of a solution (`solution`): sections 2 to 4 |
 | `ListArtifacts`, `ReadArtifact`, `GetArtifactDependants` | Find and read artifacts; what references one |
+| `ListComments`, `ReadCommentThread`, `AddComment`, `ReplyToComment`, `ResolveComment` | The module's comment threads on an artifact or one of its items: read the open ones on what you change before the review and answer those that ask you; a review's finding is a thread on its artifact. Resolve only a thread you opened. A comment never changes the model |
 | `GetArtifactSchema`, `ListKnowledgeBaseTopics`, `ReadKnowledgeBaseTopic`, `SearchKnowledgeBase` | Learn how a kind is written: the server's knowledge base is the grammar |
 | `CreateArtifactOfKind`, `PatchArtifact`, `ReplaceArtifact`, `DeleteArtifact` | Create, change and delete artifacts |
 | `AddArtifactItem`, `UpdateArtifactItem`, `DeleteArtifactItem`, `UpdateExecutionPolicy` | Properties, arguments, errors, values, API operations; who may run something |
