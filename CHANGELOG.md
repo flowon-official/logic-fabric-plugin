@@ -2,6 +2,30 @@
 
 Each release is tagged `v<version>`.
 
+## 0.6.0 (2026-12-15)
+
+- An experience module's pages, components and style sheets. They are built a part at a time with the Server's page
+  tools - the catalogue of the page grammar, a page's outline, its data sources, elements, blocks and sections, a
+  node's texts, properties, styles, classes, bindings, other keys and actions, and what a page, a component or a
+  style sheet holds beside its tree (`UpdatePageSetting`) - never written whole: a node a person locked in Studio
+  stays theirs. A change's answer says the warnings it left (a control a screen reader can't name, a data source a
+  persona can't read), fixed in the same task. Needs a Server whose page tools include `UpdatePageNodeKey` and
+  `UpdatePageSetting`.
+- A module's translations: the languages of its draft, the texts left to translate, translations saved as a model's
+  (a person's kept) and a language marked Ready to publish with the module (`GetTranslationLanguages`,
+  `GetTranslationTexts`, `AddTranslationLanguage`, `SaveTranslations`, `UpdateTranslationStatus`).
+- The spec describes the experience: its personas, its pages (route, who they are for, what they show and do), its
+  navigation, its look and its languages. The plans build an experience module's style sheets, components, pages and
+  experience, then its translations, each with when it is done.
+- The review checks the experience: every page the spec lists, what is public, who can reach what, the actions'
+  targets, forms and lists, accessibility, tokens over written styles, the experience's navigation, locked nodes,
+  and each language complete and Ready. The explorer, the reviewer, the security reviewer and the documenter read
+  pages' outlines and the module's languages.
+- A `File` Resource (a logo, an image, a font) is made by uploading its file first (`UploadResourceFile`), then
+  creating the Resource with the metadata the upload answers.
+- A design environment's test users are its workbench users - a name and the module's groups and roles - which never
+  sign in: a plan no longer asks for a sign-in provider for them.
+
 ## 0.5.0 (2026-12-14)
 
 - Comments on artifacts. The build reads the open comment threads on what the change made before it hands the

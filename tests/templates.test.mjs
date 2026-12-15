@@ -259,7 +259,7 @@ test('the plan template\'s tasks are tasks to the Server: each id once, its titl
   }
 
   assert.deepEqual([...new Set(read.map((task) => task.section))],
-    ['Dependencies and security', 'Data', 'Logic', 'Entry points', 'Finish']);
+    ['Dependencies and security', 'Data', 'Logic', 'Entry points', 'Experience', 'Languages', 'Finish']);
   assert.ok(lines.every((line) => line.includes('- [ ] ')), 'no box is ticked: a task\'s state is kept beside the plan');
 });
 

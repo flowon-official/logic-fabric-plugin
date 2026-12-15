@@ -268,6 +268,9 @@ The server offers a small set of tools over every kind of artifact (the `artifac
 | `GetModuleDependencies`, `GetModuleVersions`, `AddModuleDependency`, `UpdateModuleDependency`, `RemoveModuleDependency` | The modules this one uses |
 | `ListModules`, `ListSolutions`, `ValidateSolution`, `CreateModule` | The modules the user may work on, the solutions they are in, a solution's modules checked as one, and a new module of a solution (in a solution's change that names it) |
 | `ListImportSources`, `GetImportPreview`, `ImportExternalArtifact`, `RefreshExternalArtifact`, `ListDataSourceTables`, `ImportDataModelTables`, `GetDataModelRefreshPreview`, `RefreshDataModel` | External APIs, MCP servers, agents and existing databases, from the design environment |
+| `GetPageCatalogue`, `GetPageOutline`, `GetPageProblems`, `CreatePage`, `AddPageDataSource`, `AddPageElement`, `AddPageBlock`, `AddPageSection`, `UpdatePageNodeText`, `UpdatePageNodeProperty`, `UpdatePageNodeStyle`, `UpdatePageNodeClasses`, `UpdatePageNodeBinding`, `UpdatePageNodeKey`, `AddPageNodeAction`, `MovePageNode`, `DeletePageNode`, `UpdatePageSetting`, `RemovePageSetting` | An experience module's pages, components and style sheets, a part at a time (the `artifacts` skill, "Pages") |
+| `GetTranslationLanguages`, `GetTranslationTexts`, `AddTranslationLanguage`, `SaveTranslations`, `UpdateTranslationStatus`, `DeleteTranslationLanguage` | A module's translations into other languages (the `artifacts` skill, "Translations") |
+| `UploadResourceFile` | The file of a `File` Resource (a logo, an image, a font), before the Resource is created with the metadata it answers (the `artifacts` skill, "Creating") |
 | `ListTestSuites`, `GetTestSuite`, `SaveTestSuite`, `AddTest`, `UpdateTest`, `DeleteTest`, `RunTestSuites`, `GetTestRuns`, `GenerateTests`, `CreateTestFromRun` | The module's tests (the `testing` skill) |
 | `StartGeneration`, `GetGeneration`, `UpdateGenerationBlueprint`, `ApproveGeneration`, `CancelGeneration` | The Server's own generation from a blueprint (see below) |
 
@@ -290,7 +293,8 @@ Knowledge base topic `15-solutions` has the rules (on a Server without it, `12-c
 "Solutions"). What they mean for a change:
 
 - **A persona, a journey, a view, an experience or a page is built in the solution's experience module**, never in
-  a logic module: the Server refuses it there, and nothing was saved. Name the experience module in those calls'
+  a logic module: the Server refuses it there, and nothing was saved. A call names the module whose tools it uses:
+  the page tools are an experience module's, the data, logic and process tools a logic module's. Name the experience module in those calls'
   `module` argument, and the logic module in the others'. If the solution has no experience module, a solution's
   change creates it (`Create experience module <name>: <reason>` in its plan, then `CreateModule`); otherwise the
   user adds one on the solution's page in the Console (Add Module) and says when it's there.
@@ -398,8 +402,8 @@ authoring server, never copied here.
 - **Expressions**: `02-expressions`. **Blocks**: `03-blocks`. **Flows**: `04-flows`. **Processes**: `05-bpm-process`.
   **Data**: `06-data-model`. **Security, notifications, APIs**: `07-security-notifications-api`. **Integrations,
   jobs, events, MCP tools, agents**: `10-integrations-and-services`. **Journeys** (an experience module's):
-  `11-journeys`. **Pages, components, style sheets** (an experience module's): `18-pages`. **Changing what
-  exists**: `12-changing-artifacts`. **Solutions**: `15-solutions`. **Access zones and AI artifacts**:
+  `11-journeys`. **Pages, components, style sheets** (an experience module's): `18-pages`. **A module's
+  translations**: `01-app-structure`. **Changing what exists**: `12-changing-artifacts`. **Solutions**: `15-solutions`. **Access zones and AI artifacts**:
   `13-access-and-ai-artifacts`. **Tests**: `17-tests`. Read `08-gotchas-and-unknowns` before trusting an edge case; `SearchKnowledgeBase` finds a section.
 - **What exists**: `ListArtifacts` and `ReadArtifact`, in the module and - in a solution - in the modules it
   depends on (the same tools, naming that module). Never invent a name, an id, a value set value or a reference.

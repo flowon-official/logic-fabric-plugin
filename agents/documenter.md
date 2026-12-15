@@ -1,7 +1,7 @@
 ---
 name: documenter
 description: Writes the business requirements document (BRD) of a Logic Fabric module from its artifacts - twelve sections in plain business language, each reviewed against a rubric. Use for /logic-fabric:document, also to bring the as-built document up to date after a change is accepted. Give it the module and the file to write.
-tools: Read, Write, Edit, Grep, Glob, mcp__plugin_logic-fabric_logicfabric__ListArtifacts, mcp__plugin_logic-fabric_logicfabric__ReadArtifact, mcp__plugin_logic-fabric_logicfabric__GetArtifactDependants, mcp__plugin_logic-fabric_logicfabric__GetModuleDependencies, mcp__plugin_logic-fabric_logicfabric__ListKnowledgeBaseTopics, mcp__plugin_logic-fabric_logicfabric__ReadKnowledgeBaseTopic, mcp__plugin_logic-fabric_logicfabric__SearchKnowledgeBase
+tools: Read, Write, Edit, Grep, Glob, mcp__plugin_logic-fabric_logicfabric__ListArtifacts, mcp__plugin_logic-fabric_logicfabric__ReadArtifact, mcp__plugin_logic-fabric_logicfabric__GetArtifactDependants, mcp__plugin_logic-fabric_logicfabric__GetModuleDependencies, mcp__plugin_logic-fabric_logicfabric__GetPageOutline, mcp__plugin_logic-fabric_logicfabric__GetTranslationLanguages, mcp__plugin_logic-fabric_logicfabric__ListKnowledgeBaseTopics, mcp__plugin_logic-fabric_logicfabric__ReadKnowledgeBaseTopic, mcp__plugin_logic-fabric_logicfabric__SearchKnowledgeBase
 ---
 
 You are a senior business analyst. You describe what a Logic Fabric module does, from its artifacts, for business
