@@ -33,7 +33,7 @@ const MAPPING_HEADER = '| Row | Legacy element | Proposed artifact | Module | Co
 
 /** A table's name as an entity's: Pascal case, singular, without a tbl or t_ prefix (Order_Lines → OrderLine). */
 export function entityName(table) {
-  const words = table.replace(/^(tbl|tb|t)_?(?=[A-Z_])/i, '').split(/[_\s-]+|(?<=[a-z0-9])(?=[A-Z])/).filter(Boolean);
+  const words = table.replace(/^(?:tbl|tb|t)_/i, '').replace(/^(?:tbl|tb)(?=[A-Z])/, '').split(/[_\s-]+|(?<=[a-z0-9])(?=[A-Z])/).filter(Boolean);
   const pascal = words.map((w) => w[0].toUpperCase() + w.slice(1).toLowerCase());
   const last = pascal.pop() ?? table;
 
@@ -67,18 +67,36 @@ export function draft(inventory, { solution, module, agent = '<agent>', model = 
   const rows = [];
   const next = () => `R-${String(rows.length + 1).padStart(3, '0')}`;
 
+  // A table several scripts create (one per database dialect, say) is one entity, citing each script.
+  const byName = new Map();
+
   for (const table of inventory.tables) {
-    const keys = table.foreignKeys.map((fk) => entityName(fk.references.table));
+    const key = table.name.toLowerCase();
+    byName.set(key, [...(byName.get(key) ?? []), table]);
+  }
+
+  for (const tables of byName.values()) {
+    const [table] = tables;
+    const cite = tables.map((t) => `\`${t.file}:${t.lines[0]}-${t.lines[1]}\``).join(', ');
+    const keys = tables.flatMap((t) => t.foreignKeys.map((fk) => entityName(fk.references.table)));
     const what = `Entity \`${entityName(table.name)}\`${keys.length ? ` (looks up ${[...new Set(keys)].map((k) => `\`${k}\``).join(', ')})` : ''}`;
 
-    rows.push(`| ${next()} | Table \`${table.schema ? `${table.schema}.` : ''}${table.name}\` (${table.columns.length} columns) | ${what} | ${module} | high | \`${table.file}:${table.lines[0]}-${table.lines[1]}\` |`);
+    rows.push(`| ${next()} | Table \`${table.schema ? `${table.schema}.` : ''}${table.name}\` (${table.columns.length} columns) | ${what} | ${module} | high | ${cite} |`);
 
-    for (const check of table.checks) {
-      const list = checkValues(check);
+    const lists = new Map();
 
-      if (list) {
-        rows.push(`| ${next()} | Check on \`${table.name}.${list.column}\`: ${list.values.map((v) => `\`${v}\``).join(', ')} | Value set \`${entityName(table.name)}${list.column[0].toUpperCase()}${list.column.slice(1)}\` | ${module} | high | \`${table.file}:${table.lines[0]}-${table.lines[1]}\` |`);
+    for (const t of tables) {
+      for (const check of t.checks) {
+        const list = checkValues(check);
+
+        if (list && !lists.has(list.column.toLowerCase())) {
+          lists.set(list.column.toLowerCase(), { list, t });
+        }
       }
+    }
+
+    for (const { list, t } of lists.values()) {
+      rows.push(`| ${next()} | Check on \`${table.name}.${list.column}\`: ${list.values.map((v) => `\`${v}\``).join(', ')} | Value set \`${entityName(table.name)}${list.column[0].toUpperCase()}${list.column.slice(1)}\` | ${module} | high | \`${t.file}:${t.lines[0]}-${t.lines[1]}\` |`);
     }
   }
 
@@ -113,7 +131,7 @@ export function draft(inventory, { solution, module, agent = '<agent>', model = 
     '',
     `- Read: ${t.files} files, ${t.lines.toLocaleString('en')} lines${languages.length ? ` (${languages.join('; ')})` : ''}.`,
     `- Skipped: ${t.skipped}${skipped.length ? ` (${skipped.join(', ')})` : ''}.`,
-    `- Tables: ${inventory.tables.length + live.length}${inventory.tables.length ? ` in DDL scripts` : ''}${live.length ? `${inventory.tables.length ? ', ' : ' '}${live.length} in the design environment's database` : ''}.`,
+    `- Tables: ${byName.size + live.length}${inventory.tables.length ? ` in DDL scripts` : ''}${live.length ? `${inventory.tables.length ? ', ' : ' '}${live.length} in the design environment's database` : ''}.`,
     `- Screens: ${t.screens}.`,
     '- Secrets scrubbed: <n>.',
     '',
@@ -468,7 +486,7 @@ function main(args) {
     const live = (Array.isArray(listed) ? listed : listed.tables ?? []).filter((table) => !/view/i.test(table?.kind ?? ''));
 
     writeFileSync(reportFile, draft(inventory, { solution, module, agent: argument(args, '--agent'), model: argument(args, '--model'), live }));
-    console.log(`Written: ${reportFile} (${inventory.tables.length + live.length} tables).`);
+    console.log(`Written: ${reportFile} (${new Set(inventory.tables.map((t) => t.name.toLowerCase())).size + live.length} tables).`);
     return;
   }
 

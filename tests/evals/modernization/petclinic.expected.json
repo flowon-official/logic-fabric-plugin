@@ -1,0 +1,31 @@
+{
+  "sample": "petclinic",
+  "about": "A Java Spring application with PostgreSQL, MySQL and H2 schemas: owners, pets, visits, vets.",
+  "source": {
+    "repository": "https://github.com/spring-projects/spring-petclinic",
+    "commit": "3be767b4d6ebde5e331302c546d31a3e6884737c",
+    "licence": "Apache-2.0"
+  },
+  "inventory": { "areas": [] },
+  "tables": ["owners", "pets", "specialties", "types", "vet_specialties", "vets", "visits"],
+  "rules": [
+    { "id": "P-01", "kind": "validation", "what": "A pet's name is required", "cite": "src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java:43-45" },
+    { "id": "P-02", "kind": "validation", "what": "A pet's name is at most 30 characters (\"Name must be no more than 30 characters\")", "cite": "src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java:46-48" },
+    { "id": "P-03", "kind": "validation", "what": "A new pet's type is required", "cite": "src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java:51-53" },
+    { "id": "P-04", "kind": "validation", "what": "A pet's birth date is required", "cite": "src/main/java/org/springframework/samples/petclinic/owner/PetValidator.java:56-58" },
+    { "id": "P-05", "kind": "validation", "what": "A pet's birth date can't be in the future", "cite": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java:115-118" },
+    { "id": "P-06", "kind": "validation", "what": "An owner's pets have different names, ignoring case (\"already exists\")", "cite": "src/main/java/org/springframework/samples/petclinic/owner/PetController.java:111-113" },
+    { "id": "P-07", "kind": "validation", "what": "An owner's (a person's) first and last names are required, at most 30 characters", "cite": "src/main/java/org/springframework/samples/petclinic/model/Person.java:31-39" },
+    { "id": "P-08", "kind": "validation", "what": "An owner's address (at most 255) and city (at most 80) are required", "cite": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java:52-60" },
+    { "id": "P-09", "kind": "validation", "what": "An owner's telephone is 10 digits", "cite": "src/main/java/org/springframework/samples/petclinic/owner/Owner.java:62-65" },
+    { "id": "P-10", "kind": "validation", "what": "A visit's date is after today", "cite": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:100-102" },
+    { "id": "P-11", "kind": "calculation", "what": "A new visit is for tomorrow unless set", "cite": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java:50-52" },
+    { "id": "P-12", "kind": "validation", "what": "A visit's description is required, at most 255 characters", "cite": "src/main/java/org/springframework/samples/petclinic/owner/Visit.java:43-45" },
+    { "id": "P-13", "kind": "decision", "what": "Finding owners by the start of a last name: none says not found, one opens that owner, several list them 5 a page", "cite": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:94-131" },
+    { "id": "P-14", "kind": "validation", "what": "An owner's edit is refused when the form's id isn't the address's", "cite": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:162-166" },
+    { "id": "P-15", "kind": "step", "what": "The vets are listed 5 a page; a page out of range goes to the first", "cite": "src/main/java/org/springframework/samples/petclinic/vet/VetController.java:45-70" },
+    { "id": "P-16", "kind": "step", "what": "Creating an owner saves it and opens its page with \"New Owner Created\"", "cite": "src/main/java/org/springframework/samples/petclinic/owner/OwnerController.java:77-87" },
+    { "id": "P-17", "kind": "step", "what": "Booking a visit for an owner's pet (\"Your visit has been booked\")", "cite": "src/main/java/org/springframework/samples/petclinic/owner/VisitController.java:97-112" },
+    { "id": "P-18", "kind": "unclear", "what": "/oups throws on purpose, to show the error page", "cite": "src/main/java/org/springframework/samples/petclinic/system/CrashController.java:31-35" }
+  ]
+}

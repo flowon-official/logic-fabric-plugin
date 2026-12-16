@@ -25,6 +25,9 @@ export const AREA_LINES = 6_000;
 /** Pictures at least this wide and tall are screens; smaller ones are icons and logos. */
 const SCREEN_MIN = { width: 400, height: 250 };
 
+/** A path that says it holds screenshots: screens/, screenshots/, Screen Captures/, orders-screen.png. */
+const SCREEN_NAMES = /screen|capture|mock-?up|wireframe/i;
+
 /** Where the working state is kept, under the folder (D13). */
 export const STATE_FOLDER = join('.logic-fabric', 'modernization');
 
@@ -427,7 +430,7 @@ export function outlineVb(text) {
   return items.sort((a, b) => a.start - b.start || b.end - a.end);
 }
 
-const SQL_OBJECT = /^\s*(?:CREATE|ALTER)\s+(?:OR\s+(?:REPLACE|ALTER)\s+)?(?:DEFINER\s*=\s*\S+\s+)?(?:EDITIONABLE\s+|NONEDITIONABLE\s+)?(?:(?:GLOBAL\s+)?TEMPORARY\s+)?(PROCEDURE|PROC|FUNCTION|TRIGGER|VIEW|TABLE|PACKAGE\s+BODY|PACKAGE|TYPE\s+BODY|TYPE|SEQUENCE|INDEX|UNIQUE\s+INDEX|EVENT)\s+(?:IF\s+NOT\s+EXISTS\s+)?((?:[`"[]?[\w$#]+[`"\]]?\.)?[`"[]?[\w$#]+[`"\]]?)/i;
+const SQL_OBJECT = /^\s*(?:CREATE|ALTER)\s+(?:OR\s+(?:REPLACE|ALTER)\s+)?(?:DEFINER\s*=\s*\S+\s+)?(?:EDITIONABLE\s+|NONEDITIONABLE\s+)?(?:(?:GLOBAL\s+)?TEMPORARY\s+)?(PROCEDURE|PROC|FUNCTION|TRIGGER|VIEW|TABLE|PACKAGE\s+BODY|PACKAGE|TYPE\s+BODY|TYPE|SEQUENCE|INDEX|UNIQUE\s+INDEX|EVENT)\s+(?:IF\s+NOT\s+EXISTS\s+)?((?:(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+)\.)?(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+))/i;
 
 /**
  * The outline of a SQL script: each object it creates or alters (procedure, function, trigger, view, table, package...)
@@ -449,6 +452,14 @@ export function outlineSql(text) {
 
   return starts.map((item, k) => {
     let end = (k + 1 < starts.length ? starts[k + 1].start : lines.length + 1) - 1;
+
+    // A batch separator ends the object: T-SQL's GO, SQL*Plus's "/". What follows it (data, settings) isn't its.
+    for (let n = item.start; n < end; n++) {
+      if (/^\s*(GO|\/)\s*$/i.test(lines[n])) {
+        end = n;
+        break;
+      }
+    }
 
     while (end > item.start && /^\s*(GO|\/|DELIMITER\s+\S+|--.*|\$\$\s*;?|)\s*$/i.test(lines[end - 1])) {
       end--;
@@ -494,7 +505,7 @@ export function outline(text, language) {
 export function tablesFromDdl(text, file = '') {
   const tables = [];
   const clean = stripSqlComments(text);
-  const create = /\bCREATE\s+(?:(?:GLOBAL\s+)?TEMPORARY\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?((?:[`"[]?[\w$#]+[`"\]]?\.)*[`"[]?[\w$#]+[`"\]]?)\s*\(/gi;
+  const create = /\bCREATE\s+(?:(?:GLOBAL\s+)?TEMPORARY\s+)?TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?((?:(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+)\.)*(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+))\s*\(/gi;
   let match;
 
   while ((match = create.exec(clean))) {
@@ -526,7 +537,7 @@ export function tablesFromDdl(text, file = '') {
     create.lastIndex = close;
   }
 
-  const alter = /\bALTER\s+TABLE\s+(?:ONLY\s+)?((?:[`"[]?[\w$#]+[`"\]]?\.)*[`"[]?[\w$#]+[`"\]]?)\s+(?:WITH\s+(?:NO)?CHECK\s+)?ADD\s+([\s\S]*?)(?:;|\n\s*GO\b|$)/gi;
+  const alter = /\bALTER\s+TABLE\s+(?:ONLY\s+)?((?:(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+)\.)*(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+))\s+(?:WITH\s+(?:NO)?CHECK\s+)?ADD\s+([\s\S]*?)(?:;|\n\s*GO\b|$)/gi;
 
   while ((match = alter.exec(clean))) {
     const name = unquote(match[1]).split('.').pop();
@@ -541,10 +552,10 @@ export function tablesFromDdl(text, file = '') {
 }
 
 function readTablePart(table, part) {
-  const constraint = part.replace(/^CONSTRAINT\s+[`"[]?[\w$#]+[`"\]]?\s*/i, '');
+  const constraint = part.replace(/^CONSTRAINT\s+(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+)\s*/i, '');
   const pk = constraint.match(/^PRIMARY\s+KEY\s*(?:CLUSTERED|NONCLUSTERED)?\s*\(([^)]*)\)/i);
-  const fk = constraint.match(/^FOREIGN\s+KEY\s*\(([^)]*)\)\s*REFERENCES\s+((?:[`"[]?[\w$#]+[`"\]]?\.)*[`"[]?[\w$#]+[`"\]]?)\s*(?:\(([^)]*)\))?/i);
-  const unique = constraint.match(/^UNIQUE\s*(?:KEY|INDEX)?\s*(?:[`"[]?[\w$#]+[`"\]]?\s*)?\(([^)]*)\)/i);
+  const fk = constraint.match(/^FOREIGN\s+KEY\s*\(([^)]*)\)\s*REFERENCES\s+((?:(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+)\.)*(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+))\s*(?:\(([^)]*)\))?/i);
+  const unique = constraint.match(/^UNIQUE\s*(?:KEY|INDEX)?\s*(?:(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+)\s*)?\(([^)]*)\)/i);
   const check = constraint.match(/^CHECK\s*\(([\s\S]*)\)\s*$/i);
 
   if (pk) {
@@ -558,19 +569,19 @@ function readTablePart(table, part) {
   } else if (/^(KEY|INDEX|FULLTEXT|SPATIAL|PERIOD|CONSTRAINT|EXCLUDE|LIKE)\b/i.test(part)) {
     // An index, or what isn't a column: not part of the table's shape.
   } else {
-    const column = part.match(/^([`"[]?[\w$#]+[`"\]]?)\s+([\w$]+(?:\s+(?:VARYING|PRECISION|ZONE|WITHOUT|WITH|TIME|UNSIGNED))*(?:\s*\([^)]*\))?)([\s\S]*)$/i);
+    const column = part.match(/^((?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+))\s+((?:"[\w$]+"|\[[\w$ ]+\]|[\w$]+)(?:\s+(?:VARYING|PRECISION|ZONE|WITHOUT|WITH|TIME|UNSIGNED))*(?:\s*\([^)]*\))?)([\s\S]*)$/i);
 
     if (column) {
       const rest = column[3];
       const name = unquote(column[1]);
 
-      table.columns.push({ name, type: column[2].replace(/\s+/g, ' '), nullable: !/\bNOT\s+NULL\b|\bPRIMARY\s+KEY\b/i.test(rest) });
+      table.columns.push({ name, type: column[2].replace(/["[\]]/g, '').replace(/\s+/g, ' '), nullable: !/\bNOT\s+NULL\b|\bPRIMARY\s+KEY\b/i.test(rest) });
 
       if (/\bPRIMARY\s+KEY\b/i.test(rest)) {
         table.primaryKey = [name];
       }
 
-      const references = rest.match(/\bREFERENCES\s+((?:[`"[]?[\w$#]+[`"\]]?\.)*[`"[]?[\w$#]+[`"\]]?)\s*(?:\(([^)]*)\))?/i);
+      const references = rest.match(/\bREFERENCES\s+((?:(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+)\.)*(?:"[^"\n]+"|\[[^\]\n]+\]|`[^`\n]+`|[\w$#]+))\s*(?:\(([^)]*)\))?/i);
 
       if (references) {
         table.foreignKeys.push({ columns: [name], references: { table: unquote(references[1]).split('.').pop(), columns: references[2] ? columnsOf(references[2]) : [] } });
@@ -814,19 +825,20 @@ export function inventory(folder, { areas = [], screens = null, now = new Date()
     const extension = extname(path).toLowerCase();
     const bytes = statSync(full).size;
 
-    if (PICTURES.has(extension)) {
+    const byPath = skipByPath(path);
+    const outside = wanted.length > 0 && !wanted.some((glob) => glob.test(path));
+
+    if (PICTURES.has(extension) && !(byPath && byPath !== 'binary') && !(outside && !screensRoot)) {
       picture(full, path, bytes, screensRoot ? full.startsWith(screensRoot + sep) : null);
       return;
     }
-
-    const byPath = skipByPath(path);
 
     if (byPath) {
       result.skipped.push({ path, reason: byPath });
       return;
     }
 
-    if (wanted.length && !wanted.some((glob) => glob.test(path))) {
+    if (outside) {
       result.skipped.push({ path, reason: 'outside --areas' });
       return;
     }
@@ -875,7 +887,11 @@ export function inventory(folder, { areas = [], screens = null, now = new Date()
   function picture(full, path, bytes, inScreens) {
     const size = pictureSize(readFileSync(full).subarray(0, 64 * 1024));
 
-    if (inScreens === true || (inScreens === null && size && size.width >= SCREEN_MIN.width && size.height >= SCREEN_MIN.height)) {
+    // Without --screens, a screenshot is a picture of a screen's size in a folder, or with a name, that says so: an
+    // application's own pictures (a product's photo, a banner) are not its screens.
+    const named = SCREEN_NAMES.test(path);
+
+    if (inScreens === true || (inScreens === null && named && size && size.width >= SCREEN_MIN.width && size.height >= SCREEN_MIN.height)) {
       result.screens.push({ path, bytes, ...(size ?? {}) });
     } else {
       result.skipped.push({ path, reason: inScreens === false ? 'picture outside --screens' : 'picture, not a screen', ...(size ?? {}) });
