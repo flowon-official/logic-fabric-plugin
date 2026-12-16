@@ -16,8 +16,10 @@ Follow the `logic-fabric:authoring` skill. The request: (the text the user gave 
      for a token.
    - If the folder names neither yet (no `.logic-fabric.json`, or no `module` and no `solution` in it), let the user
      pick from `ListModules`' list and write it, as `/logic-fabric:server` does. A solution that doesn't exist yet
-     is created in the Console (Solutions, then New), with its design environment; a module of an existing solution
-     can be created by the change itself (step 4). Create nothing another way.
+     is created in the Console (Solutions, then New), with its design environment - or, when the user asks you to,
+     with `CreateSolution` (the template `Logic + Experience` unless they say otherwise; its design environment is
+     then still created on the solution's page); a module of an existing solution can be created by the change
+     itself (step 4). Create nothing another way. Moving a legacy application: `/logic-fabric:modernize`.
    - If the folder's module or solution isn't in the lists (`ListModules`, `ListSolutions`), or its `server` isn't
      the Server in the list's urls, say so and follow `/logic-fabric:server`: the folder was set up for another
      Server, or the user can't work on it.

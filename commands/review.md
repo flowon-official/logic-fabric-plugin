@@ -23,7 +23,8 @@ $ARGUMENTS
    path, rule, evidence, fix and status, and what `ValidateModule` reports - for each module the change edited -
    and what `ValidateSolution` reports in its header; and under `## Failing tests`, each test that fails in the change's
    latest run of every suite, as the run names it (`<suite> / <test>`), with what it means for the change - the
-   Server asks for the acceptance only when each is named there. Save it: `SaveChangeDocument review`.
+   Server asks for the acceptance only when each is named there. A modernization change's review has its
+   `## Coverage` table too, every row of the conversion report from the reviewer's. Save it: `SaveChangeDocument review`.
    Then open one comment thread per blocker or major finding on its artifact (`AddComment`: the artifact, the item
    its path names when there is one, and a text with the finding, its rule and its fix), so the module's people see
    it in Studio and on the change's Comments tab. Not for a minor finding, nor for one an open thread already has

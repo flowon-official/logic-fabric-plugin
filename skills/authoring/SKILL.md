@@ -247,6 +247,7 @@ what would let the call through.
 | `ChangeAttachmentTooLarge` | The file is over 8 MB, or empty | Tell the user, as above |
 | `ChangeAttachmentKey` | The upload address expired, was used, or was changed | `AddChangeAttachment` again for a new address, then its command |
 | `ChangeAttachmentNotFound` | The change has no file of that name or id | Use a name the refusal lists |
+| `DocumentHoldsSecret` | A request, a document, a note or a text file holds what looks like a secret (a connection string's password, a key, a token), at the line the refusal names | Put `«secret:1»` in its place (`«secret:2»` for a second), never the secret shortened or reworded, and send it again. If it isn't a secret, write it so it doesn't look like one (`<password>`) |
 
 Don't work around a refusal: never reach the Server another way to get past one. Something the approved plan
 doesn't cover is a plan amendment (a new version, approved again) or a new change.
@@ -266,7 +267,7 @@ The server offers a small set of tools over every kind of artifact (the `artifac
 | `AddProcessNode`, `UpdateProcessNode`, `DeleteProcessNode`, `AddTransition`, `UpdateTransition`, `DeleteTransition` | A business process's nodes and flows |
 | `ValidateArtifact`, `ValidateModule`, `ValidateReference`, `BuildArtifactReference` | Check what was built, and references |
 | `GetModuleDependencies`, `GetModuleVersions`, `AddModuleDependency`, `UpdateModuleDependency`, `RemoveModuleDependency` | The modules this one uses |
-| `ListModules`, `ListSolutions`, `ValidateSolution`, `CreateModule` | The modules the user may work on, the solutions they are in, a solution's modules checked as one, and a new module of a solution (in a solution's change that names it) |
+| `ListModules`, `ListSolutions`, `ValidateSolution`, `CreateModule`, `CreateSolution` | The modules the user may work on, the solutions they are in, a solution's modules checked as one, a new module of a solution (in a solution's change that names it), and a new solution from a template (only when the user asked for it: `/logic-fabric:modernize`) |
 | `ListImportSources`, `GetImportPreview`, `ImportExternalArtifact`, `RefreshExternalArtifact`, `ListDataSourceTables`, `ImportDataModelTables`, `GetDataModelRefreshPreview`, `RefreshDataModel` | External APIs, MCP servers, agents and existing databases, from the design environment |
 | `GetPageCatalogue`, `GetPageOutline`, `GetPageProblems`, `CreatePage`, `AddPageDataSource`, `AddPageElement`, `AddPageBlock`, `AddPageSection`, `UpdatePageNodeText`, `UpdatePageNodeProperty`, `UpdatePageNodeStyle`, `UpdatePageNodeClasses`, `UpdatePageNodeBinding`, `UpdatePageNodeKey`, `AddPageNodeAction`, `MovePageNode`, `DeletePageNode`, `UpdatePageSetting`, `RemovePageSetting` | An experience module's pages, components and style sheets, a part at a time (the `artifacts` skill, "Pages") |
 | `GetTranslationLanguages`, `GetTranslationTexts`, `AddTranslationLanguage`, `SaveTranslations`, `UpdateTranslationStatus`, `DeleteTranslationLanguage` | A module's translations into other languages (the `artifacts` skill, "Translations") |
@@ -276,7 +277,8 @@ The server offers a small set of tools over every kind of artifact (the `artifac
 
 **Every module tool names its module.** The server is the Server's, not one module's: each tool above takes the
 module it works on as its `module` argument (the module's name), and the knowledge base tools, `ListModules`
-and `ListSolutions` take none (`ValidateSolution` and `CreateModule` take the solution's name). The change
+and `ListSolutions` take none (`ValidateSolution` and `CreateModule` take the solution's name, `CreateSolution` the
+new one's). The change
 tools take the change's home: `module` for a module's change, `solution` in its place for a solution's. Pass
 the folder's module - `module` in `.logic-fabric.json` at the root of the folder you work in - or, in a folder that
 works on a solution (`solution` there), the module of the solution each call works on, and give the module, or
@@ -373,7 +375,8 @@ this workflow, and those go around the change.
 
 ### Work the authoring server can't do
 
-Some things belong to the Console and its administrators, not to the module's draft: creating a solution, or a
+Some things belong to the Console and its administrators, not to the module's draft: creating a solution (unless
+the user asks you to: `CreateSolution`, which makes it as the Console does, without a design environment), or a
 module outside a solution's change (in one, `CreateModule`: section 4), giving a module or a solution its design
 environment, the instances a design environment offers to import (REST and GraphQL APIs, MCP servers, agents,
 databases) and their credentials, users and the roles they hold in an environment, publishing a version and
@@ -388,7 +391,31 @@ browser. Changes made that way skip the change and its record. When a task needs
    task `open` and build it.
 
 Credentials and secrets never go into an artifact, a document, a note or the conversation: an integration is bound
-to an instance the design environment already holds.
+to an instance the design environment already holds. The Server refuses a change's text that holds one
+(`DocumentHoldsSecret`, section 4).
+
+### A modernization change
+
+`/logic-fabric:modernize` (the `modernizing` skill) opens a solution's change whose request is a **conversion
+report** of a legacy application: rows `R-nnn`, each a legacy element, the artifact proposed for it, its module, a
+confidence (`high`, `medium`, `low`) and its citations - the readers' facts (`F-03001`, in the attached
+`modernization-facts-<n>.json`) and the legacy lines (`src/Orders/OrderService.cs:12-30`) - then what needs a
+person and the open questions. Past 256 KB the request holds each row's first line and the whole report is attached
+as `modernization-report.md`. In each stage:
+
+- **Spec:** written from the report in the business's words; every requirement names the rows it comes from
+  (`REQ-4 (R-012, R-013)`), and the open questions are asked before it is saved. A row the spec leaves out is named
+  there with why. The owner's approval is the conversion's go-ahead.
+- **Plan:** a task per artifact, naming its rows; the logic module's entities and flows before the experience
+  module's pages; a test per converted rule (a validation, a calculation, a decision, a state change), its
+  description citing the legacy lines its expected values come from, so the owner checks them against the old
+  behaviour. Nothing runs the legacy code.
+- **Build:** as any change. The data model is imported from the design environment's database
+  (`ImportDataModelTables`) when the schema was live, made as a managed model from the DDL otherwise; pages are
+  checked with `GetPageProblems`.
+- **Review:** the review's `## Coverage` table names every row: `built` (with the artifact), `deferred` (with the
+  reason and where it goes next) or `refused` (with why). A row missing from it is a finding.
+- The report's secrets are already `«secret:n»`: never ask for, or write, the value; a binding holds it.
 
 ## 6. What you must know before writing an artifact
 

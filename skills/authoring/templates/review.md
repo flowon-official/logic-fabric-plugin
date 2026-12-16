@@ -18,5 +18,15 @@ names it. The Server asks for the acceptance only when each is named here.>
 |---|---|---|
 | `<suite> / <test>` <in a solution's change: and its module> | <...> | <what the owner accepts with it, and what makes it pass> |
 
+## Coverage
+<A modernization change only (its request is a conversion report): every row of the report, in its order.
+Leave this part out of any other change.>
+
+| Row | State | Artifact, or why not |
+|---|---|---|
+| R-001 | built | `Entity Customer` in `<module>` |
+| R-014 | deferred | <why, and where it goes next: a later change, an area> |
+| R-020 | refused | <why: the spec leaves it out> |
+
 **Verdict:** <ready for acceptance | fixes needed (F-..)>
 Categories with no findings: <...>. Could not check: <...>.
