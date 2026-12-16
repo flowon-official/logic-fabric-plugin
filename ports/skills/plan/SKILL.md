@@ -90,7 +90,9 @@ your active change. What the user wants changed, if they said so: (the text the 
 5. Add the plan's `## Tests` table: one row per test of the change's suite, named by the acceptance criteria it
    proves, with the data it makes, what it calls, what it expects and its stubs; every case the testing skill's
    table asks for per kind; and for each entry point an allowed and a refused caller (the refused one as a persona
-   the spec names).
+   the spec names). A modernization change (its request is a conversion report): each task names the report's rows
+   it builds (`R-012`), and each converted rule has a test whose description cites the legacy lines its expected
+   values come from ("A modernization change" in the authoring skill).
 6. `SaveChangeDocument plan`, then `RequestApproval plan`. Tell the user in a few lines what the plan does (what
    will exist, what changes, what runs on its own once built, the deletions, the Console work, the risks), give
    them the Console address from the answer, where they read it and approve it or send it back, and say that its

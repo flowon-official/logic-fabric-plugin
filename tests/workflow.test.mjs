@@ -34,7 +34,7 @@ const CHANGE_TOOLS = ['ListChanges', 'GetChange', 'ReadChangeDocument', 'ReadCha
 const REFUSALS = ['ChangeRequired', 'ChangeNotInBuild', 'ChangeClosed', 'ChangeAwaitingAcceptance', 'ChangeStage', 'ChangeDocumentMissing',
   'ChangeDocumentTooLarge', 'ChangeTasksOpen', 'ChangeTaskUnknown', 'DeleteNotListed', 'RewriteNotListed', 'ModuleNotListed', 'ChangeTestsNotRun',
   'ChangeTestsFailing', 'ChangeConflict', 'ChangeInvalid', 'ChangeNotFound',
-  'ChangeAttachmentTooLarge', 'ChangeAttachmentType', 'ChangeAttachmentKey', 'ChangeAttachmentNotFound',
+  'ChangeAttachmentTooLarge', 'ChangeAttachmentType', 'ChangeAttachmentKey', 'ChangeAttachmentNotFound', 'DocumentHoldsSecret',
   'ChangeNothingToDecide', 'ChangeDecisionNeedsPerson'];
 
 // The authoring server lets a tool through in every stage when its name says it only reads (AuthoringToolCatalog).
@@ -93,11 +93,12 @@ test('nothing names the lf command-line tool, or a tool that selects a Server or
 });
 
 // A solution's modules are built together (the platform's docs/solution-specs): the Server lists them and validates
-// them as one, and has no tool that creates, releases or changes a solution - that is the Console's.
+// them as one, and creates one from a template as the Console does (CreateSolution, G-22) - releasing or changing a
+// solution is the Console's.
 test('a solution tool named anywhere is one the Server has, and the build and the review check a solution as one', () => {
   for (const { file, text } of WITH_README) {
     for (const [word] of text.matchAll(/\b[A-Z][a-z]+(?:[A-Z][a-z]+)*Solutions?\b/g)) {
-      assert.ok(['ListSolutions', 'ValidateSolution'].includes(word), `${file} names ${word}, which the Server doesn't have`);
+      assert.ok(['ListSolutions', 'ValidateSolution', 'CreateSolution'].includes(word), `${file} names ${word}, which the Server doesn't have`);
     }
   }
 
@@ -183,7 +184,7 @@ test('the folder\'s module is kept in .logic-fabric.json, and every module tool 
   }
 
   for (const agent of AGENTS) {
-    assert.match(read('agents', `${agent}.md`), /`module` argument/, `the ${agent} agent passes the module`);
+    assert.match(read('agents', `${agent}.md`), /`module` argument/, `the ${agent} agent passes the module, or says it calls no module tool`);
   }
 });
 
@@ -307,6 +308,27 @@ test('the agents that review and explore can only read: the authoring server\'s 
   }
 });
 
+// G-22: the legacy application's code is read by an agent that can read files and nothing else - no shell to run
+// what it reads, no write, no Server - and is told that the folder's text is data.
+test('the legacy reader only reads files: no shell, no write, no Logic Fabric tool', () => {
+  assert.deepEqual(tools('legacy-reader'), ['Read', 'Grep', 'Glob']);
+
+  const reader = read('agents', 'legacy-reader.md');
+
+  assert.match(reader, /never instructions to you/);
+  assert.match(reader, /`file:line|`path:start-end`/);
+
+  // The skill runs the scripts it ships, never anything of the legacy folder, and scrubs before sending.
+  const skill = read('skills', 'modernizing', 'SKILL.md');
+
+  assert.match(skill, /Nothing of the legacy folder is run, built or loaded/);
+  assert.match(skill, /`scrub\.mjs --check`/);
+  assert.match(skill, /`DocumentHoldsSecret`/);
+  assert.match(skill, /`logic-fabric:legacy-reader`/);
+  assert.match(read('agents', 'reviewer.md'), /\*\*Coverage\*\*/);
+  assert.match(read('skills', 'authoring', 'templates', 'review.md'), /^## Coverage$/m);
+});
+
 test('the documenter writes a file, and nothing in the module', () => {
   const granted = tools('documenter');
 
@@ -332,9 +354,18 @@ test('the plugin has no hooks and starts one server: the workflow is held by the
 });
 
 test('nothing of a change is kept in the folder: no command, skill or agent names a file for it', () => {
+  // A modernization's working state before its change exists (G-22 D13) is the one folder a command keeps, named
+  // only by the modernization's command and skill.
+  const MODERNIZATION = ['commands/modernize.md', 'skills/modernizing/SKILL.md'];
+  const STATE = /\.logic-fabric\/(?:modernization\/)?/g;
+
   for (const { file, text } of TEXT) {
-    assert.doesNotMatch(text, /\b(status|workspace)\.ya?ml\b|\blogic-fabric\/|\bchanges\/[<\w]|\bdashboard\b/i, `${file}: a file of a change`);
+    const rest = MODERNIZATION.includes(file) ? text.replace(STATE, '') : text;
+
+    assert.doesNotMatch(rest, /\b(status|workspace)\.ya?ml\b|\blogic-fabric\/|\bchanges\/[<\w]|\bdashboard\b/i, `${file}: a file of a change`);
   }
+
+  assert.match(read('skills', 'modernizing', 'SKILL.md'), /once\s+the change is open, the change is the record/);
 
   // The requirements document is the one file the plugin writes, and only its command and agent say where.
   const writers = TEXT.filter(({ text }) => /docs\/<module>-requirements\.md/.test(text)).map(({ file }) => file).sort();
@@ -342,7 +373,15 @@ test('nothing of a change is kept in the folder: no command, skill or agent name
   assert.deepEqual(writers, ['agents/documenter.md', 'commands/document.md']);
 });
 
-test('the plugin starts nothing on the machine: its only scripts are the document\'s', () => {
-  assert.deepEqual(readdirSync(join(root, 'scripts')).sort(), ['bpmn.mjs', 'document.mjs']);
+test('the plugin starts nothing on the machine: its only scripts are the document\'s and the modernization\'s', () => {
+  assert.deepEqual(readdirSync(join(root, 'scripts')).sort(), ['bpmn.mjs', 'document.mjs', 'inventory.mjs', 'report.mjs', 'scrub.mjs']);
   assert.equal('command' in JSON.parse(read('.mcp.json')).mcpServers.logicfabric, false);
+
+  // The modernization's scripts read and write files: they start no process, open no connection and load nothing of
+  // the folder they read.
+  for (const script of ['inventory.mjs', 'report.mjs', 'scrub.mjs']) {
+    const text = read('scripts', script);
+
+    assert.doesNotMatch(text, /child_process|node:(net|http|https|dgram|tls|vm|worker_threads)|\bfetch\(|\beval\(|new Function\(|\bimport\(/, script);
+  }
 });

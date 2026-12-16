@@ -45,7 +45,8 @@ folder remembers its module - or its solution, when it works on a solution's mod
      this folder is for. A change of that module edits that module only.
 
    A solution that doesn't exist yet is created in the Console first (Solutions, then New), with its design
-   environment; then list again. A module of an existing solution is created there too (Add Module on the
+   environment - or with `CreateSolution` when the user asks you to (the `/logic-fabric:start` command says how);
+   then list again. A module of an existing solution is created there too (Add Module on the
    solution's page) - or by a solution's change whose approved plan names it (`/logic-fabric:start`).
 4. **Remember it.** Write `.logic-fabric.json` at the root of the folder, keeping any other key it has:
 

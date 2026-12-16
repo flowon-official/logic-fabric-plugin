@@ -376,8 +376,9 @@ or let a colleague take it up, with `/logic-fabric:start`.
 
 `/logic-fabric:document` changes nothing in the module, runs at any time, and writes the business requirements
 document of the module as built: its processes, flows, business rules, data model, APIs, agents and tools, jobs,
-events, integrations, configurations, security and journeys, in plain business language. It is the one thing the
-plugin writes to your disk: `docs/<module>-requirements.md` in your folder, or the file or folder you name. It is
+events, integrations, configurations, security and journeys, in plain business language. With a modernization's
+working notes (below), it is the one thing the plugin writes to your disk: `docs/<module>-requirements.md` in your
+folder, or the file or folder you name. It is
 Markdown, or Word or PDF when you add `word` or `pdf`, for example `/logic-fabric:document pdf`. The plugin makes
 the Word file itself. It prints the PDF with Microsoft Edge, Google Chrome or Chromium; with none of them, it writes
 an HTML page that you can print to PDF from a browser.
@@ -388,13 +389,40 @@ which BPMN tools such as Camunda Modeler or bpmn.io open and edit.
 
 You can also just ask, for example "Which flows write to Order, and who may run them?".
 
+## Modernize a legacy application
+
+`/logic-fabric:modernize <folder>` moves an existing application to a Logic Fabric solution. Claude reads the
+application's folder on your machine - its database schema (a live database through the solution's design
+environment, or the DDL scripts in the folder), its database code (T-SQL, PL/SQL, PL/pgSQL, MySQL), its C#, VB.NET
+and Java code, and screenshots of its screens - and writes a **conversion report**: what the application holds, the
+artifact proposed for each part of it, each citing the files and lines it comes from, what needs a person, and the
+questions for you. It then opens a change of the solution (creating the solution first, when you say so) with the
+report as its request, and the change goes on through the usual stages: the spec, the plan, the build, the review -
+whose coverage table says of every row of the report whether it was built, deferred or refused - and your
+acceptance.
+
+- **Nothing of the application is run.** The plugin never builds, runs or loads its code, and never sends its SQL to
+  a database. Its scripts (`inventory.mjs`, `scrub.mjs`, `report.mjs`, plain Node) list and outline the files, and
+  check and split the report.
+- **The code stays on your machine.** Claude reads it with the model your client uses, under your organization's
+  agreement with that model's vendor; the report records which agent and model read it. The Logic Fabric Server
+  receives only the report, the facts it cites and the screenshots, with every connection string's password, key,
+  token and other secret replaced by `«secret:n»` first; the Server checks again and refuses a change's text that
+  still holds one (`DocumentHoldsSecret`).
+- **Large applications** (over 300,000 lines) are modernized a part at a time (`--areas`), one change per part.
+- Its working notes are kept in the application's folder, in `.logic-fabric/modernization/` (git-ignored), so a new
+  session, or a colleague with the folder, takes up where it stopped. Once the change is open, the change is the record.
+
+Options: `--solution <name>` (the target solution), `--areas <globs>` (the folders to read), `--screens <folder>`
+(where the screenshots are, when they aren't in the application's folder).
+
 ## What's in the plugin
 
 | Part | Names | Purpose |
 |---|---|---|
-| Skills | `authoring`, `artifacts`, `testing` | The workflow, the change and its rules; how to build each kind of artifact with the authoring server's tools; tests |
-| Commands | `start`, `spec`, `plan`, `build`, `review`, `accept`, `status`, `test`, `document`, `server` | The stages, where changes stand, running tests, the requirements document, and which Server and module the folder works on |
-| Agents | `explorer`, `reviewer`, `security-reviewer`, `documenter` | Specialists that read the module; the first three write nothing, the documenter writes the requirements document |
+| Skills | `authoring`, `artifacts`, `testing`, `modernizing` | The workflow, the change and its rules; how to build each kind of artifact with the authoring server's tools; tests; moving a legacy application to a solution |
+| Commands | `start`, `spec`, `plan`, `build`, `review`, `accept`, `status`, `test`, `document`, `server`, `modernize` | The stages, where changes stand, running tests, the requirements document, which Server and module the folder works on, and a legacy application's modernization |
+| Agents | `explorer`, `reviewer`, `security-reviewer`, `documenter`, `legacy-reader` | Specialists: the first three read the module and write nothing, the documenter writes the requirements document, the legacy reader reads a legacy application's files and nothing else |
 | MCP server | `logicfabric` | Your Logic Fabric Server's authoring endpoint (`/mcp/authoring`), over HTTP and signed in as you: every module you may work on, each call naming its module |
 
 The plugin does not include or host a server, it has no hooks, and it holds no copy of the artifact grammar: the
@@ -424,6 +452,7 @@ your version.
 | `[ChangeTestsFailing]` | Tests fail in the latest run. Claude fixes them in the build, or asks you whether to go on with them named and explained. |
 | `[ChangeClosed]` | The change is accepted or cancelled. Further work on what it built is a new change: `/logic-fabric:start`. |
 | `[ChangeConflict]` | Someone else wrote the change at the same moment. Claude reads it again and repeats the step. |
+| `[DocumentHoldsSecret]` | A request, document, note or text file holds what looks like a secret, at the line the message names. Claude puts `«secret:1»` in its place and sends it again; nothing secret is kept with a change. |
 | `[ChangeDecisionNeedsPerson]` | A decision was tried with a sign-in that isn't a person's in a browser. Decide on the change's page in the Console, signed in yourself. |
 | A change is refused with `StaleRevision` | Someone changed the artifact, in Studio perhaps. Claude reads it again and redoes its change on what is there. |
 | A test can't run: the design environment isn't running, or an import finds no source | That is Console work: start the design environment, or add the instance to it, then tell Claude to go on. |

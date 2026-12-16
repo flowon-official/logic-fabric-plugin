@@ -24,15 +24,21 @@ README.md                     the plugin's documentation, for its users
 CHANGELOG.md                  one entry per release: the release notes
 skills/                       authoring (the workflow, the change and its tools, the rules, the documents' templates),
                               artifacts (the authoring server's tools per kind, pointing to the Server's knowledge
-                              base), testing (suites, tests, definition of done)
+                              base), testing (suites, tests, definition of done), modernizing (a legacy
+                              application to a solution's change)
 commands/                     one per stage (start, spec, plan, build, review, accept), status, test, document,
-                              server (which Logic Fabric Server and module the folder works on)
-agents/                       explorer, reviewer, security-reviewer (they only read), documenter
+                              server (which Logic Fabric Server and module the folder works on), modernize
+agents/                       explorer, reviewer, security-reviewer (they only read), documenter, legacy-reader
+                              (reads a legacy folder's files: Read, Grep, Glob only)
 ports/                        Codex and Copilot: command skills and agents (generated); config.json and
                               skills/setup/ (writes the server's address for Codex or Copilot) are hand-written
-scripts/                      document.mjs (the document command's Word and PDF) and bpmn.mjs (its process diagrams)
+scripts/                      document.mjs (the document command's Word and PDF) and bpmn.mjs (its process diagrams);
+                              the modernization's inventory.mjs (files, outlines, skips, DDL tables, areas),
+                              scrub.mjs (secrets to «secret:n») and report.mjs (the conversion report's draft,
+                              checks, facts bundles and 256 KB split) - plain Node, they read and write files only
 tests/                        node --test: the launcher, the templates as the Server reads them, what the text names
-                              against what the Server has, the document's formats and diagrams
+                              against what the Server has, the document's formats and diagrams, the modernization's
+                              scripts; evals/modernization: the modernization's evaluation set (expected rows)
 ```
 
 ## What the plugin relies on in the platform
@@ -108,6 +114,16 @@ change can break. The workflow is specified in the platform's `docs/module-chang
   change's open threads and its `next` names those that mention the caller. On a Server from before these
   (release 9680), the tools aren't there: the build and the review skip the threads.
 
+- **The modernization** (the platform's `docs/gartner-ailcap-amp-specs/features/G-22-modernization-accelerator.md`):
+  `CreateSolution` (`name`, `description`, `template`: `Logic + Experience`, `Logic` or `Blank`) on the tenant
+  endpoint, making a solution as the Console's New Solution does, without a design environment; the Server's secret
+  check (`ChangeSecrets` in `Flowon.LogicFabric.Server.Changes`), which refuses a change's request, document, note or
+  text attachment holding a secret with `DocumentHoldsSecret` and lets `«secret:n»` through - `scripts/scrub.mjs`
+  replaces what it refuses, and `tests/modernization.test.mjs` holds the scrubber to the Server's own test cases
+  (`ChangeSecretCheckTests`): change both together; the change document's 256 KB (`report.mjs`'s split) and an
+  attachment's 8 MB (its facts bundles); and `ListDataSourceTables`' answer (`tables`, each `schema`, `name`,
+  `kind`), which `report.mjs draft --live` reads.
+
 When one of these changes, change the skills, the commands and the tests with it.
 
 ## Changing the plugin
@@ -124,7 +140,11 @@ When one of these changes, change the skills, the commands and the tests with it
   answer; what the workflow expects next is the answer's `next`, and what it refuses is the Server's to say.
 - Nothing of a change goes to the user's disk: no status file, no copy of a document, no log. What a later session
   needs, it reads with `GetChange` and `ReadChangeDocument`. The requirements document (`document`) is the one file
-  the plugin writes.
+  the plugin writes, beside a modernization's working state before its change exists (`.logic-fabric/modernization/`
+  in the legacy folder, git-ignored: the inventory, the facts, the report being written), which only the modernize
+  command and the `modernizing` skill name.
+- A script never runs, builds or loads anything of a folder it reads, opens no connection and starts no process
+  (`tests/workflow.test.mjs` holds the modernization's three to that).
 - No command, skill or agent takes a decision for the owner, or tells the user to type one: a decision is made on
   the change's page in the Console.
 - Check a change as CI does: `claude plugin validate --strict .`, `node --test tests/*.test.mjs` (Node 20 or later),

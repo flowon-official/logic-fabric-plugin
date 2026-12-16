@@ -46,7 +46,9 @@ so: (the text the user gave after the skill's name)
    - integrations: each external API, MCP server or agent with the instance of the design environment it is
      imported from (`ListImportSources`), or the Console work it needs first.
    Choose artifact kinds as the `logic-fabric:artifacts` skill and the knowledge base describe; reuse what exists -
-   in a solution, what exists in any of its modules, named where it is.
+   in a solution, what exists in any of its modules, named where it is. A modernization change (its request is a
+   conversion report, `/logic-fabric:modernize`): every requirement names the report's rows it comes from, and a
+   row the spec leaves out is named with why ("A modernization change" in the authoring skill).
 3. Run the spec checks: every requirement has criteria with concrete values; every entity, property, value and
    artifact it names exists or is declared new; every entry point has an access statement whose permissions and
    roles exist or are declared new; every persona, and every entry point a user calls, has an access zone that exists

@@ -2,6 +2,26 @@
 
 Each release is tagged `v<version>`.
 
+## Unreleased
+
+- `/logic-fabric:modernize <folder>`: a legacy application's folder on your machine - its schema (a live database
+  through the design environment, or DDL scripts), its database code (T-SQL, PL/SQL, PL/pgSQL, MySQL), C#, VB.NET and
+  Java, and screenshots of its screens - read into a conversion report whose rows each name a legacy element, the
+  artifact proposed for it, its module, a confidence and the lines it comes from, then a change of the target
+  solution with the report as its request (the `modernizing` skill). Nothing of the application is run; an inventory
+  script outlines its files, `legacy-reader` agents (Read, Grep and Glob only) read it area by area into cited
+  facts, and a scrubber replaces every secret with `«secret:n»` before anything reaches the Server. Its working
+  state is kept in the folder's `.logic-fabric/modernization/` (git-ignored), so a long modernization resumes.
+- A solution is created over MCP when the user asks (`CreateSolution`, the `Logic + Experience` template by default),
+  as the Console's New Solution creates it.
+- A change's text that holds a secret is refused (`DocumentHoldsSecret`): the authoring skill and the README say
+  what to do.
+- A modernization change's spec names the report's rows each requirement comes from, its plan a task per row and a
+  test per converted rule citing its legacy lines, and its review a `## Coverage` table: each row built, deferred or
+  refused, which the reviewer checks.
+- Needs a Server with `CreateSolution` to create the solution from the plugin; without one, the
+  solution is created in the Console.
+
 ## 0.6.0 (2026-12-15)
 
 - An experience module's pages, components and style sheets. They are built a part at a time with the Server's page
