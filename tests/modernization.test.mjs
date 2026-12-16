@@ -3,15 +3,17 @@
 // scrubber that takes secrets out of what reaches the Server (the Server's own cases), and the conversion report's
 // shape and its split above 256 KB. Each fixture folder is written for the test, outside the repository.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { after, test } from 'node:test';
 import {
   areasOf, globRegex, ignored, inventory, outlineBraces, outlineSql, outlineVb, parseGitignore, pictureSize, sqlDialect, tablesFromDdl,
 } from '../scripts/inventory.mjs';
 import { findSecrets, scrub } from '../scripts/scrub.mjs';
 import { bundle, check, checkFacts, citations, draft, entityName, split } from '../scripts/report.mjs';
+import { finds, score } from './evals/modernization/score.mjs';
 
 const folders = [];
 
@@ -206,6 +208,8 @@ function sample() {
     'data/blob.cs': Buffer.from([0x63, 0x6c, 0, 0x73]),
     'screens/orders.png': png(1280, 800),
     'images/icon.png': png(32, 32),
+    'wwwroot/Pics/1.png': png(800, 600),
+    'node_modules/lib/hero.png': png(1280, 800),
     'README.md': '# Shop\n',
   });
 }
@@ -238,6 +242,8 @@ test('every file is listed with its language, size and lines, and what is skippe
     'lib/native.dll': 'binary',
     'data/blob.cs': 'binary',
     'images/icon.png': 'picture, not a screen',
+    'wwwroot/Pics/1.png': 'picture, not a screen',
+    'node_modules/lib/hero.png': 'vendored',
     'README.md': 'not code',
   });
 
@@ -501,4 +507,102 @@ test('a reader\'s facts are checked - id, kind, what, citations at real lines - 
 
   assert.deepEqual(files.map((f) => f.name), ['modernization-facts-1.json', 'modernization-facts-2.json', 'modernization-facts-3.json']);
   assert.deepEqual(files.flatMap((f) => JSON.parse(f.json).areas.map((a) => a.area)), ['A-01', 'A-02', 'A-03', 'A-04', 'A-05']);
+});
+
+test('a table several dialects\' scripts create is one entity, citing each script', () => {
+  const root = legacy({
+    'db/h2/schema.sql': 'CREATE TABLE owners (\n  id INTEGER PRIMARY KEY,\n  last_name VARCHAR(30)\n);\n',
+    'db/postgres/schema.sql': 'CREATE TABLE IF NOT EXISTS owners (\n  id INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,\n  last_name TEXT\n);\n',
+  });
+  const result = inventory(root);
+  const report = draft(result, { solution: 'Clinic', module: 'Clinic' });
+  const rows = report.split('\n').filter((line) => line.startsWith('| R-'));
+
+  assert.equal(result.tables.length, 2);
+  assert.deepEqual(rows, ['| R-001 | Table `owners` (2 columns) | Entity `Owner` | Clinic | high | `db/h2/schema.sql:1-4`, `db/postgres/schema.sql:1-4` |']);
+  assert.match(report, /^- Tables: 1 in DDL scripts\.$/m);
+  assert.deepEqual(check(report, result), []);
+});
+
+// Northwind (microsoft/sql-server-samples, MIT), as its script writes it: quoted names with spaces, bracketed types,
+// a procedure ended by GO with the data's INSERTs after it.
+test('T-SQL as an old script writes it: quoted names with spaces, bracketed types, objects ended by GO', () => {
+  const script = [
+    'CREATE TABLE "Order Details" (',
+    '\t"OrderID" "int" NOT NULL ,',
+    '\t"Quantity" "smallint" NOT NULL CONSTRAINT "DF_Order_Details_Quantity" DEFAULT (1),',
+    '\tCONSTRAINT "PK_Order_Details" PRIMARY KEY  CLUSTERED ("OrderID"),',
+    '\tCONSTRAINT "CK_Quantity" CHECK (Quantity > 0)',
+    ')',
+    'GO',
+    'create procedure "Sales by Year" ',
+    '\t@Beginning_Date DateTime, @Ending_Date DateTime AS',
+    'SELECT Orders.ShippedDate FROM Orders WHERE Orders.ShippedDate Between @Beginning_Date And @Ending_Date',
+    'GO',
+    'set identity_insert "Categories" on',
+    'go',
+    'INSERT "Categories"("CategoryID") VALUES(1)',
+    'go',
+    'CREATE TABLE [dbo].[Territories] ',
+    '\t([TerritoryID] [nvarchar] (20) NOT NULL ,',
+    '\t[RegionID] [int] NOT NULL',
+    ') ON [PRIMARY]',
+    'GO',
+  ].join('\n');
+
+  assert.deepEqual(outlineSql(script).map(({ kind, name, start, end }) => [kind, name, start, end]), [
+    ['table', 'Order Details', 1, 6],
+    ['procedure', 'Sales by Year', 8, 10],
+    ['table', 'dbo.Territories', 16, 19],
+  ]);
+
+  const [details, territories] = tablesFromDdl(script, 'db/instnwnd.sql');
+
+  assert.equal(details.name, 'Order Details');
+  assert.deepEqual(details.columns.map((c) => [c.name, c.type, c.nullable]), [['OrderID', 'int', false], ['Quantity', 'smallint', false]]);
+  assert.deepEqual(details.primaryKey, ['OrderID']);
+  assert.deepEqual(details.checks, ['Quantity > 0']);
+  assert.deepEqual(territories.columns.map((c) => c.type), ['nvarchar (20)', 'int']);
+  assert.deepEqual(['Order Details', 'Territories', 'tblOrders', 'T_Region'].map(entityName), ['OrderDetail', 'Territory', 'Order', 'Region']);
+});
+
+// The evaluation set (G-22 §6): public samples under a permissive licence, pinned to a commit, with the rules a person
+// listed by reading them. Only the rows are kept here; fetch.mjs downloads a sample, score.mjs scores a reading of it.
+test('the evaluation set names each sample\'s source, commit and licence, and its rules cite lines', () => {
+  const folder = join(dirname(fileURLToPath(import.meta.url)), 'evals', 'modernization');
+  const samples = readdirSync(folder).filter((name) => name.endsWith('.expected.json'));
+
+  assert.deepEqual(samples.sort(), ['eshop.expected.json', 'northwind.expected.json', 'petclinic.expected.json']);
+
+  for (const name of samples) {
+    const expected = JSON.parse(readFileSync(join(folder, name), 'utf8'));
+
+    assert.match(expected.source.repository, /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/, name);
+    assert.match(expected.source.commit, /^[0-9a-f]{40}$/, name);
+    assert.ok(['MIT', 'Apache-2.0', 'BSD-2-Clause', 'BSD-3-Clause'].includes(expected.source.licence), `${name}: ${expected.source.licence}`);
+    assert.ok(expected.rules.length >= 15, `${name}: ${expected.rules.length} rules`);
+
+    for (const rule of expected.rules) {
+      assert.match(rule.cite, /^[^:]+:\d+(-\d+)?$/, `${name} ${rule.id}`);
+      assert.ok(['entity', 'validation', 'calculation', 'decision', 'stateChange', 'step', 'externalCall', 'scheduledJob', 'screenHandler', 'permissionCheck', 'unclear'].includes(rule.kind), `${name} ${rule.id}`);
+    }
+  }
+});
+
+test('a fact finds a rule when it cites the rule\'s lines, not the whole file', () => {
+  assert.equal(finds('a/B.java:43-45', 'a/B.java:43-45'), true);
+  assert.equal(finds('a/B.java:40-55', 'a/B.java:43-45'), true);
+  assert.equal(finds('a/B.java:46-48', 'a/B.java:43-45'), false, 'other lines');
+  assert.equal(finds('a/B.java:1-200', 'a/B.java:43-45'), false, 'too wide');
+  assert.equal(finds('a/B.java', 'a/B.java:43-45'), false, 'the whole file');
+  assert.equal(finds('a/C.java:43-45', 'a/B.java:43-45'), false, 'another file');
+
+  const result = score(
+    { tables: ['Orders', 'Order Details'], rules: [{ id: 'X-1', cite: 'db/a.sql:10-12' }, { id: 'X-2', cite: 'db/a.sql:30' }] },
+    { tables: [{ name: 'orders' }] },
+    [{ facts: [{ id: 'F-01001', kind: 'validation', cite: ['db/a.sql:11'] }, { id: 'F-01002', kind: 'unclear', cite: ['db/a.sql:90'] }] }],
+  );
+
+  assert.deepEqual([result.tables, result.found.map((r) => [r.id, r.by]), result.missed.map((r) => r.id), result.facts, result.unclear],
+    [{ expected: 2, found: 1 }, [['X-1', ['F-01001']]], ['X-2'], 2, 1]);
 });

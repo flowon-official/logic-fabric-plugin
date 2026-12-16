@@ -1,0 +1,30 @@
+{
+  "sample": "eshop",
+  "about": "A .NET Framework ASP.NET MVC catalog application on SQL Server (Entity Framework 6, HiLo sequences): eShopLegacyMVC.",
+  "source": {
+    "repository": "https://github.com/dotnet-architecture/eShopModernizing",
+    "commit": "63bc9ec4414d7e281dc9f9d7bdcf70030950457d",
+    "licence": "MIT"
+  },
+  "inventory": { "areas": ["eShopLegacyMVCSolution/src/eShopLegacyMVC/**"] },
+  "tables": [],
+  "rules": [
+    { "id": "E-01", "kind": "entity", "what": "A catalog item: name, description, price, picture, type, brand, stock, restock and max stock thresholds, on reorder", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Models/CatalogItem.cs:6-63" },
+    { "id": "E-02", "kind": "validation", "what": "A catalog item's name is required", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Models/CatalogItem.cs:16-17" },
+    { "id": "E-03", "kind": "validation", "what": "A price is a positive number with at most two decimals, 0 to 1,000,000", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Models/CatalogItem.cs:22-25" },
+    { "id": "E-04", "kind": "validation", "what": "Stock is between 0 and 10 million", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Models/CatalogItem.cs:45-47" },
+    { "id": "E-05", "kind": "validation", "what": "The restock threshold is between 0 and 10 million", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Models/CatalogItem.cs:50-52" },
+    { "id": "E-06", "kind": "validation", "what": "The max stock threshold is between 0 and 10 million", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Models/CatalogItem.cs:55-57" },
+    { "id": "E-07", "kind": "calculation", "what": "A new item's picture is dummy.png", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Models/CatalogItem.cs:8-13" },
+    { "id": "E-08", "kind": "calculation", "what": "A new item's id comes from the catalog_hilo sequence, ten ids a draw", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Models/CatalogItemHiLoGenerator.cs:16-33" },
+    { "id": "E-09", "kind": "step", "what": "The catalog is listed by id, 10 a page by default, with brand and type", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Services/CatalogService.cs:21-35" },
+    { "id": "E-10", "kind": "screenHandler", "what": "Create: a valid item is saved and the list shown; otherwise the form again with brands and types", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Controllers/CatalogController.cs:60-74" },
+    { "id": "E-11", "kind": "screenHandler", "what": "Edit: a valid item is saved and the list shown", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Controllers/CatalogController.cs:98-111" },
+    { "id": "E-12", "kind": "screenHandler", "what": "Delete, after a confirmation page", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Controllers/CatalogController.cs:132-140" },
+    { "id": "E-13", "kind": "validation", "what": "Details, edit and delete with no id answer Bad Request, with an unknown id Not Found", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Controllers/CatalogController.cs:31-42" },
+    { "id": "E-14", "kind": "decision", "what": "A picture's content type by its extension (png, gif, jpg/jpeg, bmp, tiff, wmf, jp2, svg; else octet-stream)", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Controllers/PicController.cs:52-89" },
+    { "id": "E-15", "kind": "validation", "what": "An item's picture: an id of 0 or less is Bad Request, an unknown item Not Found", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Controllers/PicController.cs:25-50" },
+    { "id": "E-16", "kind": "unclear", "what": "Deleting a brand through the API answers OK but deletes nothing (\"demo only\")", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Controllers/WebApi/BrandsController.cs:40-50" },
+    { "id": "E-17", "kind": "unclear", "what": "The files API answers the brands as a binary-serialized stream", "cite": "eShopLegacyMVCSolution/src/eShopLegacyMVC/Controllers/WebApi/FilesController.cs:21-36" }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "sample": "northwind",
+  "about": "A database-only application: the Northwind T-SQL script (tables, constraints, views, stored procedures).",
+  "source": {
+    "repository": "https://github.com/microsoft/sql-server-samples",
+    "commit": "f0c567a6bd948c94685f3b7fbe6fedbebfe1c883",
+    "path": "samples/databases/northwind-pubs/instnwnd.sql",
+    "as": "db/instnwnd.sql",
+    "licence": "MIT"
+  },
+  "inventory": { "areas": [] },
+  "tables": ["Categories", "CustomerCustomerDemo", "CustomerDemographics", "Customers", "Employees", "EmployeeTerritories", "Order Details", "Orders", "Products", "Region", "Shippers", "Suppliers", "Territories"],
+  "rules": [
+    { "id": "N-01", "kind": "validation", "what": "An employee's birth date is before today", "cite": "db/instnwnd.sql:161" },
+    { "id": "N-02", "kind": "validation", "what": "A product's unit price is 0 or more", "cite": "db/instnwnd.sql:327" },
+    { "id": "N-03", "kind": "validation", "what": "A product's reorder level is 0 or more", "cite": "db/instnwnd.sql:328" },
+    { "id": "N-04", "kind": "validation", "what": "A product's units in stock are 0 or more", "cite": "db/instnwnd.sql:329" },
+    { "id": "N-05", "kind": "validation", "what": "A product's units on order are 0 or more", "cite": "db/instnwnd.sql:330" },
+    { "id": "N-06", "kind": "validation", "what": "An order line's discount is between 0 and 1", "cite": "db/instnwnd.sql:367" },
+    { "id": "N-07", "kind": "validation", "what": "An order line's quantity is more than 0", "cite": "db/instnwnd.sql:368" },
+    { "id": "N-08", "kind": "validation", "what": "An order line's unit price is 0 or more", "cite": "db/instnwnd.sql:369" },
+    { "id": "N-09", "kind": "calculation", "what": "A new order line's unit price is 0, its quantity 1 and its discount 0 unless given", "cite": "db/instnwnd.sql:347-349" },
+    { "id": "N-10", "kind": "calculation", "what": "A new product's price, stock, units on order and reorder level are 0, and it isn't discontinued", "cite": "db/instnwnd.sql:306-310" },
+    { "id": "N-11", "kind": "calculation", "what": "A new order's freight is 0 unless given", "cite": "db/instnwnd.sql:252" },
+    { "id": "N-12", "kind": "calculation", "what": "An order's subtotal is the sum of unit price x quantity x (1 - discount), to the cent", "cite": "db/instnwnd.sql:459-462" },
+    { "id": "N-13", "kind": "calculation", "what": "An order line's extended price is unit price x quantity x (1 - discount), to the cent", "cite": "db/instnwnd.sql:451-455" },
+    { "id": "N-14", "kind": "decision", "what": "The current products are those not discontinued", "cite": "db/instnwnd.sql:396-399" },
+    { "id": "N-15", "kind": "decision", "what": "Products above the average unit price", "cite": "db/instnwnd.sql:411-414" },
+    { "id": "N-16", "kind": "step", "what": "The ten most expensive products, by unit price", "cite": "db/instnwnd.sql:517-521" },
+    { "id": "N-17", "kind": "step", "what": "Employees' sales (order subtotals) shipped between two dates, with their country", "cite": "db/instnwnd.sql:524-530" },
+    { "id": "N-18", "kind": "step", "what": "Sales (order subtotals) shipped between two dates, with their year", "cite": "db/instnwnd.sql:533-537" },
+    { "id": "N-19", "kind": "calculation", "what": "An order's lines: unit price rounded to 2 places, discount as a percentage, extended price", "cite": "db/instnwnd.sql:9054-9062" },
+    { "id": "N-20", "kind": "decision", "what": "Sales by category for a year: a year other than 1996, 1997 or 1998 is taken as 1998; each product's total purchase rounded", "cite": "db/instnwnd.sql:9097-9114" },
+    { "id": "N-21", "kind": "step", "what": "A customer's products and the total quantity of each", "cite": "db/instnwnd.sql:9085-9091" },
+    { "id": "N-22", "kind": "step", "what": "A customer's orders by order id, with their dates", "cite": "db/instnwnd.sql:9070-9078" },
+    { "id": "N-23", "kind": "step", "what": "An invoice: the order, its customer, salesperson, shipper and lines with their extended prices", "cite": "db/instnwnd.sql:431-448" }
+  ]
+}
