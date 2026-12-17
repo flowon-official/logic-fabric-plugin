@@ -294,6 +294,11 @@ pages). `ListModules` says each module's `kind` and `solution`, and `ListSolutio
 Knowledge base topic `15-solutions` has the rules (on a Server without it, `12-changing-artifacts`,
 "Solutions"). What they mean for a change:
 
+- **Pages open in an experience.** An experience module's pages are reached only through its `Experience` (one per
+  module): a change that builds pages and leaves the module with no experience has built a site nobody can open. Its
+  spec says the navigation (menu, start page, sign-in), and its plan ends the experience module's work with the
+  experience task (`shell: "pages"`, its `home`, `navigation`, `signIn`, `phoneNavigation`; knowledge base
+  `19-page-building`, "The order of the work") - or changes the experience that exists so that its menu opens them.
 - **A persona, a journey, a view, an experience or a page is built in the solution's experience module**, never in
   a logic module: the Server refuses it there, and nothing was saved. A call names the module whose tools it uses:
   the page tools are an experience module's, the data, logic and process tools a logic module's. Name the experience module in those calls'
@@ -407,7 +412,10 @@ as `modernization-report.md`. In each stage:
   (`REQ-4 (R-012, R-013)`), and the open questions are asked before it is saved. A row the spec leaves out is named
   there with why. The owner's approval is the conversion's go-ahead.
 - **Plan:** a task per artifact, naming its rows; the logic module's entities and flows before the experience
-  module's pages; a test per converted rule (a validation, a calculation, a decision, a state change), its
+  module's pages, then its `Experience` - the row of the legacy shell: `shell: "pages"`, the menu in the legacy
+  menu's order, the home page, the sign-in page when the legacy application had a login, the phone's tab bar
+  (knowledge base `19-page-building`, "The order of the work" and "the menu, the layout and the phone's tab bar") -,
+  last in the experience module, since it names its pages; a test per converted rule (a validation, a calculation, a decision, a state change), its
   description citing the legacy lines its expected values come from, so the owner checks them against the old
   behaviour. Nothing runs the legacy code.
 - **Build:** as any change. The data model is imported from the design environment's database
