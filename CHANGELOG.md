@@ -9,6 +9,8 @@ Each release is tagged `v<version>`.
   `Modernize <application>` change is taken up rather than a second one opened (a newer report goes in as a request
   version only before the spec is saved, after that as a note), and the authoring skill points to the page tools under
   the `artifacts` skill's "Changing".
+- `accept` goes on when the only open finding is one the review leaves to the owner (a requirement to add, defer or
+  accept as a risk): the acceptance names it first as the owner's decision, which the owner takes in the Console.
 
 ## 0.7.0 (2026-12-16)
 
