@@ -133,7 +133,7 @@ export function draft(inventory, { solution, module, agent = '<agent>', model = 
     `- Skipped: ${t.skipped}${skipped.length ? ` (${skipped.join(', ')})` : ''}.`,
     `- Tables: ${byName.size + live.length}${inventory.tables.length ? ` in DDL scripts` : ''}${live.length ? `${inventory.tables.length ? ', ' : ' '}${live.length} in the design environment's database` : ''}.`,
     `- Screens: ${t.screens}.`,
-    '- Secrets scrubbed: <n>.',
+    '- Secrets scrubbed: <n> (the count scrub.mjs prints in step 6).',
     '',
     '## Mapping',
     '',
