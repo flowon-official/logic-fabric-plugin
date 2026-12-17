@@ -2,7 +2,7 @@
 
 Each release is tagged `v<version>`.
 
-## Unreleased
+## 0.7.0 (2026-12-16)
 
 - `/logic-fabric:modernize <folder>`: a legacy application's folder on your machine - its schema (a live database
   through the design environment, or DDL scripts), its database code (T-SQL, PL/SQL, PL/pgSQL, MySQL), C#, VB.NET and
