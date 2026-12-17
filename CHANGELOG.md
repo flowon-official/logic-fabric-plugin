@@ -2,7 +2,7 @@
 
 Each release is tagged `v<version>`.
 
-## Unreleased
+## 0.7.1 (2026-12-17)
 
 - The modernization's text, from its first run through screens into pages: a legacy-reader returns `screen` facts (now in
   its table of kinds), the report's `Secrets scrubbed` line is filled with the scrubber's count in step 6, an open
