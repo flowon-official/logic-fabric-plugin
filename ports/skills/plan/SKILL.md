@@ -34,7 +34,10 @@ your active change. What the user wants changed, if they said so: (the text the 
    definitions; blocks (what others call first); flows (callees first); processes; logic agents (after what they
    call, before what runs them); then what runs or exposes them
    (jobs, event handlers, API paths, MCP tools, recipes); journeys, with their personas, views and pages, in the
-   solution's experience module (each such task names that module); and a last task that validates the module - the
+   solution's experience module (each such task names that module), then the `Experience` that opens them - its
+   menu, home page, sign-in and phone tab bar (knowledge base `19-page-building`, "The order of the work"): pages
+   with no experience have no site to open in, so a plan that makes pages makes the experience, or changes the one
+   the module has so its menu reaches them; and a last task that validates the module - the
    solution too, when the module is in one with other modules - and runs every suite.
 4. **A task is a line the Server reads**: `- [ ] T-01 <title>`, then two spaces or more before the requirement it
    serves (`REQ-2`). The id is `T-`, digits and at most one small letter (`T-07a`), each id once, every box empty.

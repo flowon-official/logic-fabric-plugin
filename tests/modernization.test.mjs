@@ -488,7 +488,7 @@ test('a reader\'s facts are checked - id, kind, what, citations at real lines - 
 
   assert.deepEqual(checkFacts(wrong, result), [
     'A-02: a fact\'s id is "F-2": F-, the area\'s number, then three digits.',
-    'A-02: F-2\'s kind is "rule": one of entity, validation, calculation, decision, stateChange, step, externalCall, scheduledJob, screenHandler, permissionCheck, screen, unclear.',
+    'A-02: F-2\'s kind is "rule": one of entity, validation, calculation, decision, stateChange, step, externalCall, scheduledJob, screenHandler, navigation, permissionCheck, screen, unclear.',
     'A-02: F-2 says nothing ("what").',
     'A-02: F-2 cites nothing.',
     'A-02: F-02001: it cites lines 20-40 of src/Orders/OrderService.cs, which has 27.',
@@ -507,6 +507,51 @@ test('a reader\'s facts are checked - id, kind, what, citations at real lines - 
 
   assert.deepEqual(files.map((f) => f.name), ['modernization-facts-1.json', 'modernization-facts-2.json', 'modernization-facts-3.json']);
   assert.deepEqual(files.flatMap((f) => JSON.parse(f.json).areas.map((a) => a.area)), ['A-01', 'A-02', 'A-03', 'A-04', 'A-05']);
+});
+
+test('a report with pages proposes the experience that opens them: the legacy shell is one row', () => {
+  const result = inventory(sample());
+  const page = '| R-900 | Screen `Orders` | Page `Orders` at `/orders` | ShopExperience | medium | `screens/orders.png` |';
+  const pages = draft(result, { solution: 'Shop', module: 'Shop' }).replace('\n\n## Needs a person', `\n${page}\n\n## Needs a person`);
+
+  // Pages with no site to open them in: the check names the missing row.
+  assert.deepEqual(check(pages, result), [
+    'Pages are proposed (R-900) but no row proposes the experience that opens them: add a row for the legacy application\'s '
+      + 'shell (its main menu, start screen and sign-in) as "Experience `<Name>`" in the experience module, drawn by its pages '
+      + '(shell "pages", its menu, home page, sign-in page, phone tab bar).',
+  ]);
+
+  // The shell's row, citing the menu screen and the reader's navigation fact, makes it whole.
+  const shell = '| R-901 | The main menu and start screen | Experience `Shop` (shell `pages`: menu Orders, home `Orders`) | ShopExperience | medium | `screens/orders.png`, F-02004 |';
+  const whole = pages.replace(page, `${page}\n${shell}`);
+
+  assert.deepEqual(check(whole, result), []);
+
+  // A report with no page proposes no experience: nothing is asked of it.
+  const noPages = draft(result, { solution: 'Shop', module: 'Shop' })
+    .replace('## Needs a person\n\n| # | What | Why | Cited |\n|---|---|---|---|\n',
+      '## Needs a person\n\n| # | What | Why | Cited |\n|---|---|---|---|\n| N-1 | The orders screen | Out of scope | `screens/orders.png` |\n');
+
+  assert.deepEqual(check(noPages, result), []);
+
+  // A reader records the legacy navigation as a fact of its own kind.
+  const area = { area: 'A-02', facts: [{ id: 'F-02004', kind: 'navigation', what: 'The main menu lists Orders, then Customers; the application opens on Orders.', cite: ['src/Orders/OrderService.cs:1-5'] }] };
+
+  assert.deepEqual(checkFacts(area, result), []);
+});
+
+test('the modernization\'s text carries the legacy shell to the experience, through the reader, the plan and the review', () => {
+  const text = (...parts) => readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', ...parts), 'utf8');
+  const skill = text('skills', 'modernizing', 'SKILL.md');
+  const mapping = skill.split('\n').find((line) => line.startsWith('| `navigation`'));
+
+  assert.ok(mapping, 'the mapping table has a row for the legacy shell (`navigation`)');
+  assert.match(mapping, /`Experience`/);
+  assert.match(mapping, /shell: "pages"/);
+  assert.match(text('agents', 'legacy-reader.md'), /^\| `navigation` \|/m);
+  assert.match(text('skills', 'authoring', 'SKILL.md'), /A modernization change[\s\S]*the experience\s+module's pages, then its `Experience`/);
+  assert.match(text('commands', 'plan.md'), /then the `Experience` that opens them/);
+  assert.match(text('agents', 'reviewer.md'), /pages and no experience that opens them/);
 });
 
 test('a table several dialects\' scripts create is one entity, citing each script', () => {
