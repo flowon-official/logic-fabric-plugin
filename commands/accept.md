@@ -8,6 +8,10 @@ Follow the `logic-fabric:authoring` and `logic-fabric:testing` skills. The accep
 1. Call `GetChange`. Then, by where the change stands:
    - `review`, with its `review` saved and no blocker or major finding open other than those the owner chose to
      accept as risks: go on to step 2. Without that, the review comes first (`/logic-fabric:review`).
+   - `review`, where the only open blocker or major finding is one the review says only the owner can decide (a
+     requirement to add, defer or accept as a risk, not a defect to fix): go on to step 2, and put it first under the
+     acceptance's open items as **the owner's decision**, with the choices the review gives. The owner decides it in
+     the Console: accepting the change accepts it as a risk; sending it back to the build or the spec says which way.
    - `acceptance`: it waits for the owner already. Give the Console address again and stop.
    - Closed, or sent back: step 5.
    - Any earlier stage: say what `next` says and stop.
