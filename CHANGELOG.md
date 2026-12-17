@@ -9,6 +9,12 @@ Each release is tagged `v<version>`.
   `Modernize <application>` change is taken up rather than a second one opened (a newer report goes in as a request
   version only before the spec is saved, after that as a note), and the authoring skill points to the page tools under
   the `artifacts` skill's "Changing".
+- A modernization builds the site its pages open in: the legacy application's shell (its main menu, start screen and
+  sign-in) maps to the experience module's `Experience` drawn by its pages (`shell: "pages"`, its menu in the legacy
+  menu's order, home page, sign-in page, phone tab bar) as one report row, and `report.mjs check` names a report that
+  proposes pages without it. The legacy-reader records the shell as `navigation` facts; the plan ends the experience
+  module's work with the experience (in any change that makes pages, not only a modernization), and the reviewer
+  reports pages with no experience that opens them as a major finding.
 - `accept` goes on when the only open finding is one the review leaves to the owner (a requirement to add, defer or
   accept as a risk): the acceptance names it first as the owner's decision, which the owner takes in the Console.
 

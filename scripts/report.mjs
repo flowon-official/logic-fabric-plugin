@@ -8,7 +8,8 @@
 //       the code's and the screens' rows, what needs a person and the open questions.
 //   node report.mjs check <state>
 //       fails, saying why, when report.md isn't a report: a part missing, a row without its id, confidence or citation,
-//       a citation of a file the inventory doesn't have or of lines past its end, a table or a screen no row names.
+//       a citation of a file the inventory doesn't have or of lines past its end, a table or a screen no row names, or
+//       pages proposed with no row for the experience that opens them (the legacy shell: its menu, start and sign-in).
 //   node report.mjs facts <state>
 //       checks the readers' facts (<state>/facts/A-nn.json: each fact's id, kind and citations, against the inventory)
 //       and writes them, scrubbed first by the skill, as <state>/modernization-facts-<n>.json, each under 7 MB, to attach.
@@ -176,9 +177,12 @@ export function tableRows(text) {
     .filter((cells, k, all) => k > 1 || (k === 1 && !/^-+$/.test(cells[0])) ? !/^:?-+:?$/.test(cells[0]) : false);
 }
 
-/** The kinds of fact a legacy-reader returns (G-22 §4.1, step 4), and `screen`: a screenshot's description. */
+/**
+ * The kinds of fact a legacy-reader returns (G-22 §4.1, step 4), `navigation` (the application's shell: its menu, start
+ * screen and sign-in) and `screen`: a screenshot's description.
+ */
 export const FACT_KINDS = ['entity', 'validation', 'calculation', 'decision', 'stateChange', 'step', 'externalCall', 'scheduledJob', 'screenHandler',
-  'permissionCheck', 'screen', 'unclear'];
+  'navigation', 'permissionCheck', 'screen', 'unclear'];
 
 /** The most bytes a facts file holds: a change's attachment holds 8 MB. */
 export const MAX_FACTS_BYTES = 7 * 1024 * 1024;
@@ -274,6 +278,8 @@ export function check(report, inventory, factIds = null) {
   const ids = new Set();
   const cited = new Set();
   const named = [];
+  const pages = [];
+  let experience = false;
 
   for (const cells of rows) {
     const [id, legacy, proposed, module, confidence, cite] = cells;
@@ -306,6 +312,16 @@ export function check(report, inventory, factIds = null) {
     }
 
     named.push(legacy.toLowerCase());
+
+    // A page is proposed for a screen; the experience that opens the pages is proposed for the legacy shell.
+    if (/^experience\b/i.test(proposed)) experience = true;
+    else if (/^page\b/i.test(proposed) || refs.some((ref) => screens.has(ref))) pages.push(id);
+  }
+
+  if (pages.length > 0 && !experience) {
+    problems.push(`Pages are proposed (${pages.join(', ')}) but no row proposes the experience that opens them: add a row for the legacy application's `
+      + 'shell (its main menu, start screen and sign-in) as "Experience `<Name>`" in the experience module, drawn by its pages '
+      + '(shell "pages", its menu, home page, sign-in page, phone tab bar).');
   }
 
   for (const table of inventory.tables) {

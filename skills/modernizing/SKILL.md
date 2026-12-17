@@ -36,7 +36,7 @@ never from inside the legacy folder.
 | `inventory.mjs <folder> [--areas <globs>] [--screens <folder>]` | Every file with its language, lines and outline (classes, methods, procedures, screen handlers with their line ranges), what was skipped and why (`.gitignore`, binary, generated, vendored, too large), the tables the DDL scripts create, the screenshots, the areas for the readers and an estimate. Writes `inventory.json` to the working state |
 | `report.mjs draft <state> --solution <name> --module <logic module> --agent <agent> --model <model> [--live <tables.json>]` | The report's first draft: its source, its inventory and a row per table and per value list a `CHECK` holds |
 | `report.mjs facts <state>` | Checks the readers' facts (ids, kinds, citations at lines that exist) and bundles them into `modernization-facts-<n>.json` to attach |
-| `report.mjs check <state>` | Checks the report: its five parts, each row's id, confidence and citations, every table and every screen named |
+| `report.mjs check <state>` | Checks the report: its five parts, each row's id, confidence and citations, every table and every screen named, and the experience's row when it proposes pages |
 | `report.mjs split <state>` | `request.md`: the report, or past 256 KB its summary and each row's first line, with `modernization-report.md`, the whole, to attach |
 | `scrub.mjs <file>...` / `scrub.mjs --check <file>...` | Replaces each secret with `«secret:n»` (the same secret, the same `n`); `--check` fails naming the file, line and kind |
 
@@ -110,7 +110,9 @@ the problem, then left out and named under "Needs a person".
 **Screens.** Look at each screenshot yourself (the inventory's `screens`, or `--screens`), one at a time. Describe its
 structure, not its look: the screen's title, its regions, each field (label, type, required, read-only), each grid
 (its columns), each action (button, link, menu) and where it goes. **Drop every value seen** - names, amounts, dates,
-ids in fields and grids - and never describe a person's data. Write the descriptions as facts of kind `screen`,
+ids in fields and grids - and never describe a person's data. The main menu (or the start screen, the navigation
+bar) is described with its entries in their order, each with the screen it opens and the kind of user it shows to:
+the experience's menu is made from it. Write the descriptions as facts of kind `screen`,
 citing the screenshot's path, in `facts/A-nn.json` of an area of their own (the next number). A screenshot that
 shows a secret (a connection string, a key on a settings screen) is described but not attached: name it under
 "Needs a person".
@@ -133,6 +135,7 @@ the schema is live). Add the rest, in the same table, numbering on:
 | `externalCall` | An integration imported from the design environment (`ListImportSources`); one with no API description, an open question |
 | `permissionCheck` | A role and a permission, and the execution policy of what it guards |
 | `screen`, `screenHandler` | A page of the experience module, bound to the matched entities, its actions calling the matched flows; a journey for a sequence of screens; a persona for each kind of user |
+| `navigation`, the main menu's and the start screen's `screen` facts, the sign-in screen | The experience module's `Experience`, drawn by its pages (`shell: "pages"`): its menu (`navigation`) with the legacy menu's entries in their order, each opening its page, and an entry's `personas` where the legacy menu shows it by role; its home page (`home`, `byPersona` where each kind of user starts elsewhere); a sign-in page (the `signIn` block) when the legacy application had a login; the phone's tab bar (`phoneNavigation: "tabs"`). One row, whenever the report proposes pages: without it the pages have no site to open in |
 
 - **Each row is one legacy element and one proposed artifact**: `| R-nnn | legacy element | proposed artifact (kind
   and name) | module | confidence | cited |`. Cite the facts (`F-02003`) and, when it helps the reader, the lines
@@ -140,7 +143,9 @@ the schema is live). Add the rest, in the same table, numbering on:
 - **Confidence:** `high` read from the schema or the DDL; `medium` a fact a reader cited; `low` inferred (a name, a
   pattern, no line that says it).
 - **Modules:** the logic module for data, rules, flows, processes, integrations and security; the experience module
-  for personas, journeys and pages. A solution of several logic modules: what several of them use goes in the module
+  for personas, journeys, pages and the experience that opens them - the legacy application's shell (its main menu or
+  navigation, its start screen, its sign-in) is one row of its own, an `Experience` drawn by its pages, citing the
+  menu's screenshot and the `navigation` facts. A solution of several logic modules: what several of them use goes in the module
   they all depend on (the `authoring` skill, "How a solution is laid out").
 - **Reuse:** what the solution already has (`ListArtifacts` on its modules) is named as reused, not proposed again.
 - **Needs a person**: dynamic SQL, reflection, reports (Crystal, SSRS), external systems with no API description,

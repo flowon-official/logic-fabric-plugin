@@ -103,7 +103,9 @@ say so at the top of your report, with what it kept you from checking.
    happened and goes somewhere on success; every control a screen reader can name, every image with an `alt`,
    headings in order, a label on every field (minor each; `GetPageProblems` and the build's warnings); colours,
    spaces and fonts from the style sheet's tokens rather than written on nodes (minor); the experience's menu,
-   phone navigation, start, sign-in, access-denied and error pages as the spec says; a node locked in Studio
+   phone navigation, start, sign-in, access-denied and error pages as the spec says; pages and no experience that opens them (the
+   module has no `Experience`, or its menu and home reach none of the change's pages: major - there is no site to open
+   them in, whatever the spec says); a node locked in Studio
    changed (blocker: the user's). **Languages**: each language the spec names exists (`GetTranslationLanguages`)
    with no text untranslated or stale and its status `Ready` (major), and a translation that reads wrong or keeps a
    text in the source language (`GetTranslationTexts`; minor).
@@ -113,7 +115,9 @@ say so at the top of your report, with what it kept you from checking.
    row and the facts it cites say: `modernization-facts-<n>.json`, `ReadChangeAttachment`), `deferred` (the spec or
    the plan says why and where it goes next) or `refused` (the spec says why). A row with none of these, or built
    unlike the facts it cites (a threshold, a status's values, a message), is a finding (major); a converted rule
-   with no test citing its legacy lines is a test-adequacy finding. Return the coverage table: one line per row,
+   with no test citing its legacy lines is a test-adequacy finding. The legacy shell's row (the menu, the start
+   screen, the sign-in) is `built` only as the experience module's `Experience` whose menu has the legacy menu's
+   entries in their order. Return the coverage table: one line per row,
    its state and the artifact or the reason.
 
 ## Severity
