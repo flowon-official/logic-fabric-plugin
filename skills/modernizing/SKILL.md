@@ -50,6 +50,11 @@ read, a report) and ask whether to go on from it or start again. Go on from it: 
 `facts/A-nn.json`. If the folder's commit changed since the inventory, the inventory is made again and the areas
 whose files changed are read again.
 
+**A change already open.** When the solution already has an open `Modernize <application>` change (`ListChanges`), take
+it up as `start` does and go on from its stage - never open a second one. Its request is the report it was opened with:
+a newer report goes in as a new request version only while the change is in `spec` and its spec isn't saved yet, and
+after that as a note (`AddChangeNote`) the spec's next version answers. The attachments it holds are not sent again.
+
 ## The steps
 
 ### 1. The Server and the target solution
@@ -150,7 +155,8 @@ Then `report.mjs check`, and fix what it names, until it says the report is whol
 
 1. `scrub.mjs` on `report.md` and every `facts/A-nn.json`, then `report.mjs facts` (the bundles to attach) and
    `report.mjs split`, then `scrub.mjs --check` on `request.md`, `modernization-report.md` (when split) and each
-   `modernization-facts-<n>.json`. Nothing goes to the Server while `--check` fails.
+   `modernization-facts-<n>.json`. Nothing goes to the Server while `--check` fails. Write the total the scrubber
+   printed (a count, never a value) on the report's `Secrets scrubbed` line before `split`.
 2. Tell the user what will be sent: the request's size, the files to attach (facts, screenshots, the whole report when
    split) and the secrets scrubbed (the count the scrubber printed, never a value). Ask before opening the change.
 3. `OpenChange` naming the solution in `solution`, titled `Modernize <application>` (an area: `Modernize <application>:

@@ -2,6 +2,14 @@
 
 Each release is tagged `v<version>`.
 
+## Unreleased
+
+- The modernization's text, from its first run through screens into pages: a legacy-reader returns `screen` facts (now in
+  its table of kinds), the report's `Secrets scrubbed` line is filled with the scrubber's count in step 6, an open
+  `Modernize <application>` change is taken up rather than a second one opened (a newer report goes in as a request
+  version only before the spec is saved, after that as a note), and the authoring skill points to the page tools under
+  the `artifacts` skill's "Changing".
+
 ## 0.7.0 (2026-12-16)
 
 - `/logic-fabric:modernize <folder>`: a legacy application's folder on your machine - its schema (a live database

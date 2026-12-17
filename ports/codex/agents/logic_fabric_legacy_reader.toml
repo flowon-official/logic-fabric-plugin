@@ -36,6 +36,7 @@ lines that do it. Return each of these kinds you find:
 | `scheduledJob` | Runs on a schedule: a timer, a job, a cron entry, an agent job |
 | `screenHandler` | Answers a screen's event: a button's click, a form's load, a grid's selection |
 | `permissionCheck` | Lets only some users through: a role check, an attribute, a menu shown by role |
+| `screen` | Is a screenshot you were given: its title, regions, fields (label, type, required, read-only), grids (columns) and actions, never a value seen |
 | `unclear` | Does what you can't tell from the text: dynamic SQL, reflection, a call into a binary, generated or missing code |
 
 - **One rule, one fact.** A method that checks four things is four facts, each citing its own lines; a table's
