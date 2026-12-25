@@ -28,6 +28,8 @@ read and changed in a call that names that module.
 | `McpTool`, `LogicAgent`, `ExternalRestApi`, `ExternalGraphQLApi`, `FileModel`, `FileType`, `Job`, `EventDefinition`, `EventHandler`, `Configuration`, `Resource` (a text, a file, a document template), `Recipe` | `10-integrations-and-services` |
 | `Persona`, `Journey`, `View`, `Experience`: an experience module's, never a logic module's | `11-journeys` |
 | `Page`, `Component`, `StyleSheet`: an experience module's | `18-pages` |
+| `BusinessMetric`, and the `metrics:recordMetric` step that records it: a logic module's | `10-integrations-and-services` |
+| `Outcome`, `Capability`, `Dashboard`: an analytics module's, never another's | `20-analytics` |
 | `AccessZone`, `CapabilityTag`, `CapabilitySet`, `KnowledgeSource`, `DocumentExtractor`, `SecurityLogicAgent`, `ExternalMcpServer`, `ExternalAgent` | `13-access-and-ai-artifacts` |
 | The tests of a module | `17-tests` (the `testing` skill) |
 
@@ -188,13 +190,15 @@ resources, notifications; event definitions; blocks; flows, each with its steps 
 principal after it; what runs or exposes them (jobs, event handlers, API nodes, MCP tools, recipes); then what a
 zone waited for (a capability set's rule that names a capability, a zone's event flows); then, in the solution's
 experience module (the `authoring` skill, section 5), its dependency on the logic modules, personas, views, style
-sheets and components, pages, journeys, then experiences; last, once their texts are settled, each module's
+sheets and components, pages, journeys, then experiences; then, in the solution's analytics module, its dependency on
+the modules it measures, capabilities (a parent before its parts), outcomes, then dashboards; last, once their texts are settled, each module's
 translations (below). Within a layer, what another artifact of that layer
 references comes first. Two artifacts that need each other: create one without the reference, the other with it,
 then add the missing reference.
 
 **Across a solution's modules**, build the module that is used first - common modules, then the feature modules
-that name their artifacts, then the experience module - and in each the order above (`15-solutions`).
+that name their artifacts, then the experience module, then the analytics module - and in each the order above
+(`15-solutions`). A metric is made before the flow step that records it, and both before the outcome that reads it.
 
 ## Translations
 

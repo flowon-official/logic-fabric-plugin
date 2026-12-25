@@ -210,26 +210,24 @@ function names(line, kind, name, verbs, module, moduleRequired) {
 
 // Whether the words between a create verb and a name say the kind of module, and nothing but it: "a new experience
 // module named". A module with no word before it is a logic module.
-function isModuleKind(between, experience) {
+function isModuleKind(between, kind) {
   let saysModule = false;
-  let saysExperience = false;
-  let saysLogic = false;
+  let says = null;
 
   for (const word of (between.match(/[A-Za-z0-9]+/g) ?? []).map((one) => one.toLowerCase())) {
     if (['a', 'an', 'the', 'new', 'named', 'called'].includes(word)) { continue; }
 
-    if (word === 'experience' && !saysModule) { saysExperience = true; continue; }
-    if (word === 'logic' && !saysModule) { saysLogic = true; continue; }
+    if (['logic', 'experience', 'analytics'].includes(word) && !saysModule && says === null) { says = word; continue; }
     if (word === 'module' && !saysModule) { saysModule = true; continue; }
 
     return false;
   }
 
-  return saysModule && saysExperience === experience && !(saysExperience && saysLogic);
+  return saysModule && (says ?? 'logic') === kind.toLowerCase();
 }
 
 // Whether a line creates the module of that name: a create verb, then the kind and nothing else, then the name.
-function createsModule(line, name, experience) {
+function createsModule(line, name, kind) {
   for (let at = 0; at < line.length; at++) {
     if (at > 0 && isWord(line[at - 1])) { continue; }
 
@@ -242,7 +240,7 @@ function createsModule(line, name, experience) {
 
     for (let found = rest.indexOf(name); found >= 0 && (colon < 0 || found < colon); found = rest.indexOf(name, found + 1)) {
       if ((found === 0 || !isModuleName(rest[found - 1])) && ends(rest.slice(found + name.length), null, false, isModuleName)
-        && isModuleKind(rest.slice(0, found), experience)) { return true; }
+        && isModuleKind(rest.slice(0, found), kind)) { return true; }
     }
   }
 
@@ -292,16 +290,16 @@ export function namesForChange(approved, kind, name, module = null, moduleRequir
 
 /**
  * Whether a line of the approved text names a module to be created: `Create module <name>: <why>`, and `Create
- * experience module <name>: ...` for an experience module. Nothing but the kind stands between the verb and the name
+ * experience module <name>: ...` or `Create analytics module <name>: ...` for one of those kinds. Nothing but the kind stands between the verb and the name
  * (an article, `new`, `logic`, `named` and `called` apart): "Create flow Quote in module sales" creates no module. A
- * line that says `experience module` names no logic module, and the other way round.
+ * line that says one `kind` of module (`Logic`, `Experience`, `Analytics`) names none of another.
  */
-export function namesModule(approved, name, experience) {
+export function namesModule(approved, name, kind) {
   const whole = (name ?? '').trim();
 
   if (!whole) { return false; }
 
-  return normalize(approved).split('\n').some((line) => line.length <= MAX_DELETE_LINE && line.includes(whole) && createsModule(line, whole, experience));
+  return normalize(approved).split('\n').some((line) => line.length <= MAX_DELETE_LINE && line.includes(whole) && createsModule(line, whole, kind));
 }
 
 /** Whether a text says `name` somewhere, whatever the spaces around a slash in it: how a note or a review names a failing test. */

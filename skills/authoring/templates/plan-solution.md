@@ -1,7 +1,7 @@
 # Build plan: <title>
 
 **Spec:** version <n> (the approved one) · **Solution:** <solution> · **Design environment:** <name>
-**Modules:** <each module the plan edits or creates, the one that is used first: `<common>`, `<feature>`, `<experience>`>
+**Modules:** <each module the plan edits or creates, the one that is used first: `<common>`, `<feature>`, `<experience>`, `<analytics>`>
 **Test suite:** `<Suite>` (this change's tests, in each module it edits)
 
 ## Summary for approval
@@ -21,6 +21,7 @@ between the verb and its name. The Server refuses to create a module no line nam
 
 Create module <name>: <reason>
 Create experience module <name>: <reason>
+Create analytics module <name>: <reason>
 
 ## Deletions and rewritten tests
 <"None.", or one line for each artifact, test or dependency the change removes, and for each test of an earlier
@@ -127,9 +128,21 @@ goes in a module that depends on everything it fronts.>
 - [ ] T-17 Translate the texts of `<experience>` into `<language>`                       REQ-5
       Done when: `GetTranslationLanguages` on `<experience>` shows `<language>` with no text untranslated or stale, status `Ready`
 
+<When the change says how results are judged: a metric nothing records yet is made in the logic module above, with the
+flow step that records it; leave both groups out otherwise.>
+### <analytics>: Dependencies and security
+- [ ] T-18 Add dependency on module `<feature>` to `<analytics>`                     REQ-6
+      Done when: `GetModuleDependencies` on `<analytics>` lists it
+
+### <analytics>: Outcomes
+- [ ] T-19 Create capability `<Name>`, outcome `<Name>` and dashboard `<Name>` in `<analytics>`   REQ-6
+      Measures: <`<feature>:<Metric>`, its sum, average or records; or the runs, times or shares of an artifact; or one total over another>
+      Better: <higher or lower> · Suggested target: <value, currency and, for a total, the period it is for>
+      Done when: created, `ValidateModule` on `<analytics>` reports nothing
+
 ### Finish
 - [ ] T-20 Validate the solution and run every suite of each module edited
-      Done when: `ValidateModule` reports nothing for `<common>`, `<feature>` and `<experience>`, `ValidateSolution`
+      Done when: `ValidateModule` reports nothing for `<common>`, `<feature>`, `<experience>` and `<analytics>`, `ValidateSolution`
       answers `valid` with no module left unvalidated, and a run of every suite passes in each of them
 
 ## Tests

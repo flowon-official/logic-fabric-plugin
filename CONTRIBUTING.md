@@ -67,7 +67,7 @@ change can break. The workflow is specified in the platform's `docs/module-chang
   change's test is rewritten by `Change test <suite> / <test>: <reason>`; and a failing test is named, in a note
   or the review, as the run names it. In a solution's change a line names the module its thing is of, after the
   name and before the colon (`Delete <kind> <name> in <module>: <reason>`; `in`, `from` or `of`, the module's whole
-  name), and a module is created by `Create module <name>: <reason>` (`Create experience module ...`), nothing but
+  name), and a module is created by `Create module <name>: <reason>` (`Create experience module ...`, `Create analytics module ...`), nothing but
   the kind of module between the verb and the name. `tests/change-text.mjs` is a copy of that reading, with the
   Server's own test cases, and `tests/templates.test.mjs` holds the plan, solution plan and spec templates to it.
   When `ChangeText` changes, change the copy, its cases and the templates together.
@@ -90,10 +90,10 @@ change can break. The workflow is specified in the platform's `docs/module-chang
 
 - **Solutions** (`ModuleListing` in the same project, the platform's `docs/solution-specs` and
   `docs/experience-module-specs`): `ListSolutions` (each solution's `name`, how many `members` it has and its
-  `modules` the user can view, with their `kind`: `Logic` or `Experience`) and `ValidateSolution` (the solution's
+  `modules` the user can view, with their `kind`: `Logic`, `Experience` or `Analytics`) and `ValidateSolution` (the solution's
   name; `valid`, each module's `issues` or why it was `notValidated`, and a `note` of the modules the user can't
   view); that a persona, a journey, a view, an experience or a page is an experience module's and is refused in a
-  logic module; and knowledge base topic `15-solutions`, which the `authoring` skill cites.
+  logic module, as an outcome, a capability or a dashboard is outside an analytics module (`docs/analytics-module-specs`); and knowledge base topic `15-solutions`, which the `authoring` skill cites.
 - **A change's home** (the platform's `docs/solution-changes-specs`): a change is a module's or a solution's. On
   the tenant endpoint the thirteen change tools take `solution` in place of `module` for a solution's change; a
   module's change edits its module only; an edit to a module belongs to the caller's active change on that module,

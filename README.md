@@ -75,7 +75,9 @@ solution names it instead:
 **A module is in a solution.** A solution's modules are built, run and released together, and are laid out in
 layers: **common** modules that hold what the others share (roles and permissions, value sets, data types, the
 entities several modules use, shared flows), **feature** modules on top of them, and an **experience** module in
-front, which holds the personas, journeys, views, experiences and pages.
+front, which holds the personas, journeys, views, experiences and pages. An **analytics** module, on a Server that has
+them, says how the solution is judged: its outcomes, capabilities and dashboards. Claude defines them and never sees a
+figure; your operators see them in Operations.
 
 A change has a home, chosen when it is opened:
 

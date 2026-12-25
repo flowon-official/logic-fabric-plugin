@@ -208,19 +208,22 @@ test('the copy reads the module a line names its thing of, as the Server does', 
 });
 
 test('the copy reads a line that creates a module, as the Server does', () => {
-  for (const [approved, name, experience] of [
-    ['Create module billing: invoices are their own', 'billing', false],
-    ['- Create a new module `billing`: invoices', 'billing', false],
-    ['Create logic module named billing', 'billing', false],
-    ['Creates the module **claims-core**: shared', 'claims-core', false],
-    ['Create experience module portal: the customers\' site', 'portal', true],
-    ['CREATE AN EXPERIENCE MODULE called portal.eu: the European site', 'portal.eu', true],
-    ['First\r\nCreate module billing: second line\r\nThird', 'billing', false],
+  for (const [approved, name, kind] of [
+    ['Create module billing: invoices are their own', 'billing', 'Logic'],
+    ['- Create a new module `billing`: invoices', 'billing', 'Logic'],
+    ['Create logic module named billing', 'billing', 'Logic'],
+    ['Creates the module **claims-core**: shared', 'claims-core', 'Logic'],
+    ['Create experience module portal: the customers\' site', 'portal', 'Experience'],
+    ['CREATE AN EXPERIENCE MODULE called portal.eu: the European site', 'portal.eu', 'Experience'],
+    ['Create analytics module insight: how the business does', 'insight', 'Analytics'],
+    ['First\r\nCreate module billing: second line\r\nThird', 'billing', 'Logic'],
   ]) {
-    assert.equal(namesModule(approved, name, experience), true, approved);
+    assert.equal(namesModule(approved, name, kind), true, approved);
 
     // It says the kind of module: no module of the other kind is made by it.
-    assert.equal(namesModule(approved, name, !experience), false, approved);
+    for (const other of ['Logic', 'Experience', 'Analytics'].filter((one) => one !== kind)) {
+      assert.equal(namesModule(approved, name, other), false, approved);
+    }
   }
 
   for (const [approved, name] of [
@@ -238,8 +241,9 @@ test('the copy reads a line that creates a module, as the Server does', () => {
     ['', 'billing'],
     ['Create module billing: invoices', ''],
   ]) {
-    assert.equal(namesModule(approved, name, false), false, `${approved} creates no logic module "${name}"`);
-    assert.equal(namesModule(approved, name, true), false, `${approved} creates no experience module "${name}"`);
+    assert.equal(namesModule(approved, name, 'Logic'), false, `${approved} creates no logic module "${name}"`);
+    assert.equal(namesModule(approved, name, 'Experience'), false, `${approved} creates no experience module "${name}"`);
+    assert.equal(namesModule(approved, name, 'Analytics'), false, `${approved} creates no analytics module "${name}"`);
   }
 });
 
@@ -321,16 +325,17 @@ test('a solution\'s plan template groups its tasks by module, and its lines name
     assert.ok(task.section, `${task.id} stands under a group's heading`);
   }
 
-  // A group is a module and a layer, the module that is used first: the common one, the feature, the experience.
+  // A group is a module and a layer, the module that is used first: the common one, the feature, the experience, the
+  // analytics module that measures them.
   const groups = [...new Set(read.map((task) => task.section))];
   const modules = [...new Set(groups.filter((group) => group !== 'Finish').map((group) => group.match(/^(<[a-z]+>): \S/)?.[1]))];
 
-  assert.deepEqual(modules, ['<common>', '<feature>', '<experience>']);
+  assert.deepEqual(modules, ['<common>', '<feature>', '<experience>', '<analytics>']);
   assert.equal(groups.at(-1), 'Finish');
 
   // Every task but the last says which module it works in.
   for (const task of read.filter((one) => one.section !== 'Finish')) {
-    assert.match(task.title, /`<(common|feature|experience)>`|access zone `<Zone>`/, `${task.id} names its module`);
+    assert.match(task.title, /`<(common|feature|experience|analytics)>`|access zone `<Zone>`/, `${task.id} names its module`);
   }
 
   assert.match(plan, /^\*\*Spec:\*\* version <n>/m);
@@ -348,6 +353,7 @@ test('a solution\'s plan template groups its tasks by module, and its lines name
   assert.deepEqual(forms, [
     'Create module <name>: <reason>',
     'Create experience module <name>: <reason>',
+    'Create analytics module <name>: <reason>',
     'Delete <kind> <name> in <module>: <reason>',
     'Delete test <suite> / <test> in <module>: <reason>',
     'Change test <suite> / <test> in <module>: <reason>',
@@ -358,16 +364,18 @@ test('a solution\'s plan template groups its tasks by module, and its lines name
   const filled = [
     fill(forms[0], { name: 'common', reason: 'what sales and billing share' }),
     fill(forms[1], { name: 'portal', reason: 'the customers\' site' }),
-    fill(forms[2], { kind: 'Entity', name: 'OrderLine', module: 'sales', reason: 'merged into Order' }),
-    fill(forms[3], { suite: 'Fees', test: 'AC-3.1 fee of a Gold customer', module: 'billing', reason: 'the fee is gone' }),
-    fill(forms[4], { suite: 'Fees', test: 'AC-3.2 fee of a Silver customer', module: 'billing', reason: 'the fee is a rate now' }),
-    fill(forms[5], { dependency: 'pricing', module: 'sales', reason: 'nothing of sales uses it' }),
+    fill(forms[2], { name: 'insight', reason: 'how the shop does' }),
+    fill(forms[3], { kind: 'Entity', name: 'OrderLine', module: 'sales', reason: 'merged into Order' }),
+    fill(forms[4], { suite: 'Fees', test: 'AC-3.1 fee of a Gold customer', module: 'billing', reason: 'the fee is gone' }),
+    fill(forms[5], { suite: 'Fees', test: 'AC-3.2 fee of a Silver customer', module: 'billing', reason: 'the fee is a rate now' }),
+    fill(forms[6], { dependency: 'pricing', module: 'sales', reason: 'nothing of sales uses it' }),
   ].join('\n');
 
-  assert.equal(namesModule(filled, 'common', false), true);
-  assert.equal(namesModule(filled, 'common', true), false, 'a logic module isn\'t an experience module');
-  assert.equal(namesModule(filled, 'portal', true), true);
-  assert.equal(namesModule(filled, 'sales', false), false, 'a module a line only mentions isn\'t created');
+  assert.equal(namesModule(filled, 'common', 'Logic'), true);
+  assert.equal(namesModule(filled, 'common', 'Experience'), false, 'a logic module isn\'t an experience module');
+  assert.equal(namesModule(filled, 'portal', 'Experience'), true);
+  assert.equal(namesModule(filled, 'insight', 'Analytics'), true);
+  assert.equal(namesModule(filled, 'sales', 'Logic'), false, 'a module a line only mentions isn\'t created');
 
   assert.equal(namesForDelete(filled, 'Entity', 'OrderLine', false, 'sales', true), true);
   assert.equal(namesForDelete(filled, 'Entity', 'OrderLine', false, 'billing', true), false, 'the line is for sales');
@@ -378,7 +386,7 @@ test('a solution\'s plan template groups its tasks by module, and its lines name
   assert.equal(namesForDelete(filled, 'dependency', 'pricing', true, 'billing', true), false);
 
   // The task that creates a module is not its line: the line stands alone, the name before the colon.
-  assert.equal(namesModule('- [ ] T-01 Create module `common` (a logic module of `retail`)    REQ-1', 'common', false), false);
+  assert.equal(namesModule('- [ ] T-01 Create module `common` (a logic module of `retail`)    REQ-1', 'common', 'Logic'), false);
 });
 
 test('the review template names a failing test as a run names it, where the Server reads it for the acceptance', () => {

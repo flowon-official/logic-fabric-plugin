@@ -71,14 +71,15 @@ your active change. What the user wants changed, if they said so: (the text the 
      under the task.
 4a. **A solution's plan** (the `plan-solution` template) differs in these, and only these:
    - Its header names the solution and **the modules it edits or creates, the one that is used first**: common
-     modules, then the feature modules that name their artifacts, then the experience module (knowledge base
-     `15-solutions`).
+     modules, then the feature modules that name their artifacts, then the experience module, then the analytics
+     module (knowledge base `15-solutions`, `20-analytics`).
    - **Every task says its module**, in its title, and the tasks are grouped `### <module>: <layer>`, module by
      module in that order, the layers of step 3 inside each. Ids run across the whole plan (`T-01` ... once each).
      A task that uses another module's artifact names it with that module (`common:Approve`) and depends on the
      task that makes it; the using module's `AddModuleDependency` task comes before it.
    - **A new module** gets a line of its own under `## Modules to create`, as the Server reads it -
-     `Create module <name>: <reason>`, `Create experience module <name>: <reason>` - and a first task that creates
+     `Create module <name>: <reason>`, `Create experience module <name>: <reason>`,
+     `Create analytics module <name>: <reason>` (one in a solution at most) - and a first task that creates
      it (`CreateModule`). The Server refuses to create a module no line names.
    - **Every delete, rewrite and removed dependency names its module**, after the name and before the colon:
      `Delete <kind> <name> in <module>: <reason>`, `Change test <suite> / <test> in <module>: <reason>`,
