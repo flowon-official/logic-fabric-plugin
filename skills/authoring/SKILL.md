@@ -199,8 +199,8 @@ what would let the call through.
   that names no module lets nothing go there, and a line for `sales` lets nothing of `billing` go.
 - **A new module is named or it is refused.** `CreateModule` makes a module in a solution only in the build of a
   change of that solution whose approved plan (a quick change's spec) has `Create module <name>: <reason>` -
-  `Create experience module <name>: <reason>` for an experience module - and only for someone who may create modules
-  in the Console. The line names nothing but the module: "Create flow Quote in module sales" creates none.
+  `Create experience module <name>: <reason>` for an experience module, `Create analytics module <name>: <reason>` for an
+  analytics one - and only for someone who may create modules in the Console. The line names nothing but the module: "Create flow Quote in module sales" creates none.
 - **An earlier test is rewritten by name.** `UpdateTest`, and a `SaveTestSuite` that says a test otherwise, on a
   test this change didn't write are refused unless the approved plan has
   `Change test <suite> / <test>: <reason>` (or its delete line). Tests generated again for an artifact
@@ -236,7 +236,7 @@ what would let the call through.
 | `ChangeTaskUnknown` | The plan has no such task | Use an id the refusal lists |
 | `DeleteNotListed` | The approved plan doesn't name what you delete, and the change didn't create it | Add the line to the plan (the spec, for a quick change), save it, ask for its approval again |
 | `RewriteNotListed` | The approved plan doesn't name the earlier test you rewrite | Add its `Change test <suite> / <test>: <reason>` line the same way; or write a new test and leave that one |
-| `ModuleNotListed` | The approved plan of the solution's change doesn't say the module is created | Add `Create module <name>: <reason>` (`Create experience module ...`) to the plan, save it, ask for its approval again |
+| `ModuleNotListed` | The approved plan of the solution's change doesn't say the module is created | Add `Create module <name>: <reason>` (`Create experience module ...`, `Create analytics module ...`) to the plan, save it, ask for its approval again |
 | `ChangeTestsNotRun` | No run of every suite since the module last changed (a solution's change: in a module it edited, which the refusal names) | `RunTestSuites` with no names - in each module named -, then the move again |
 | `ChangeTestsFailing` | Tests fail in the latest run and aren't named where the owner reads why | Fix them in the build; or, if the owner chooses to leave one, name it as the refusal does: in the move's note (review), in the `review` document (acceptance) |
 | `ChangeClosed` | The change is accepted or cancelled | New work is a new change |
@@ -289,8 +289,8 @@ module**: a name that says another module (`common:Customer`, read or patched in
 make the call on the module that holds it.
 
 **A module is in a solution.** A solution's modules are built, run and released together: logic modules (the data,
-the flows, the processes and the rest) and experience modules (personas, journeys, views, experiences and their
-pages). `ListModules` says each module's `kind` and `solution`, and `ListSolutions` each solution's modules.
+the flows, the processes and the rest), experience modules (personas, journeys, views, experiences and their
+pages) and at most one analytics module (outcomes, capabilities and the dashboards that show them). `ListModules` says each module's `kind` and `solution`, and `ListSolutions` each solution's modules.
 Knowledge base topic `15-solutions` has the rules (on a Server without it, `12-changing-artifacts`,
 "Solutions"). What they mean for a change:
 
@@ -305,6 +305,14 @@ Knowledge base topic `15-solutions` has the rules (on a Server without it, `12-c
   `module` argument, and the logic module in the others'. If the solution has no experience module, a solution's
   change creates it (`Create experience module <name>: <reason>` in its plan, then `CreateModule`); otherwise the
   user adds one on the solution's page in the Console (Add Module) and says when it's there.
+- **How the solution is judged is built in its analytics module** (knowledge base `20-analytics`; a Server without
+  that topic has no such modules: say so, and leave it out). A request for a KPI, a target, a report of results or a
+  dashboard of figures is an `Outcome` (what is measured, which way is better, a suggested target), the `Capability`
+  it belongs to and a `Dashboard`. What nothing records yet comes first: a `BusinessMetric` in the logic module, and
+  the `metrics:recordMetric` step in the flow that makes the fact true, keyed by the business record's own id. The
+  analytics module depends on what it measures, and no module depends on it. **You define what is measured; you never
+  see a figure**: no tool reads one, and nothing in a review or an acceptance may claim one. The environment's own
+  targets, who sees the figures and the alerts are set by its operators in Operations: say so to the user.
 - **A module's change edits its module only.** Work that edits more than one module of a solution is the
   solution's change (section 2). A module's change may still *use* another module: it adds the dependency
   (`AddModuleDependency`) and names what that module holds.
@@ -319,7 +327,8 @@ A Server that lists no `ListSolutions` keeps no solutions: there a module is wor
 ### How a solution is laid out
 
 A solution is built the way its modules depend on each other, one way and with no cycle: **common** modules at the
-bottom, **feature** modules on them, an **experience** module in front. Knowledge base topic `15-solutions` says
+bottom, **feature** modules on them, an **experience** module in front, and an **analytics** module that measures
+them all when results are asked for. Knowledge base topic `15-solutions` says
 what each kind of artifact may use of another module, and in which form; these are the rules to place a thing by.
 
 - **Reuse before you create.** Before the spec declares anything new, look for it in every module of the solution
@@ -340,8 +349,9 @@ what each kind of artifact may use of another module, and in which form; these a
   join belong together in a common module's model. Another module's record is otherwise kept by its key in a plain
   property and read with a flow.
 - **A dependency points down.** A feature module depends on the common modules it names things of; the experience
-  module depends on the logic modules its pages and journeys call; a logic module never depends on an experience
-  module, and two modules never depend on each other. A change that would need a cycle moves the shared thing
+  module depends on the logic modules its pages and journeys call; the analytics module depends on those it measures,
+  and nothing depends on it; a logic module never depends on an experience module, and two modules never depend on
+  each other. A change that would need a cycle moves the shared thing
   down instead.
 - **A new module is a decision for the owner**: a separate module pays off when its content is released, owned or
   reused apart (a second feature area, a common base several areas share, the experience). The plan names it
@@ -437,7 +447,8 @@ authoring server, never copied here.
 - **Expressions**: `02-expressions`. **Blocks**: `03-blocks`. **Flows**: `04-flows`. **Processes**: `05-bpm-process`.
   **Data**: `06-data-model`. **Security, notifications, APIs**: `07-security-notifications-api`. **Integrations,
   jobs, events, MCP tools, agents**: `10-integrations-and-services`. **Journeys** (an experience module's):
-  `11-journeys`. **Pages, components, style sheets** (an experience module's): `18-pages`. **A module's
+  `11-journeys`. **Pages, components, style sheets** (an experience module's): `18-pages`. **Outcomes, capabilities,
+  dashboards** (an analytics module's): `20-analytics`. **A module's
   translations**: `01-app-structure`. **Changing what exists**: `12-changing-artifacts`. **Solutions**: `15-solutions`. **Access zones and AI artifacts**:
   `13-access-and-ai-artifacts`. **Tests**: `17-tests`. Read `08-gotchas-and-unknowns` before trusting an edge case; `SearchKnowledgeBase` finds a section.
 - **What exists**: `ListArtifacts` and `ReadArtifact`, in the module and - in a solution - in the modules it

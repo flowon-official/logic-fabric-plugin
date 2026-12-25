@@ -67,6 +67,9 @@ as a model's translation the translators confirm, or the translators); or none>
 ## 8. Non-functional requirements
 - Time budgets, audit, error messages, safe to run twice, what agents and API clients may call.
 
+**How it is judged**: <each result the business watches: what it is, what is measured and when it is recorded, which way
+is better, a suggested target with its period, and by what it is broken down; or none>
+
 ## 9. Assumptions and open questions
 
 ## 10. Where it goes
@@ -78,7 +81,7 @@ solution is named there, never built a second time.>
 |---|---|---|---|---|---|
 | <Status> | <ValueSet> | <common> | <existing: reused> | <sales, billing> | <both read it: the module they both depend on> |
 
-New modules: <each new module, its kind (logic or experience), what it depends on, and why it is a module of its own;
+New modules: <each new module, its kind (logic, experience or analytics), what it depends on, and why it is a module of its own;
 or none>
 Dependencies: <each dependency the change adds between modules, always from the module that uses to the one that is
 used; or none>

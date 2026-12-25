@@ -13,7 +13,7 @@ reads one module: never name another module's artifact in a call (`common:Custom
 
 - The solution's modules and their kind (`ListSolutions`), and what each depends on (`GetModuleDependencies` on
   each): which are **common** (others depend on them, they depend on none of the solution's), which are **feature**
-  modules, which is the **experience** module.
+  modules, which is the **experience** module, which is the **analytics** module (it measures the others).
 - What each common module holds that others can name: its value sets, data types and input types, its permissions,
   roles, groups and services, its data models and entities, its shared flows and blocks, its event definitions,
   configurations and resources, its access zones and capability sets (`ListArtifacts` on it, by kind).
@@ -33,7 +33,8 @@ matters:
    and their values, queries.
 4. Note who can run what: execution policies, the permissions they name and the roles that hold them.
 5. Note the module's solution and its other modules, with their kind (`ListSolutions`): the solution's experience
-   module holds the personas, journeys, views and pages, and a request about those is built there. Read in another
+   module holds the personas, journeys, views and pages, its analytics module the outcomes, capabilities and
+   dashboards, and a request about those is built there. Read in another
    module of the solution what the question needs, passing that module's name. Note the access zones and capability
    sets, and the module each is in.
 6. Note what the module depends on (`GetModuleDependencies`), what references the artifacts the request would change

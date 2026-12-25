@@ -149,6 +149,8 @@ note, the review's `## Failing tests`) with the run made as the persona that pas
 | Knowledge source | a search that finds what was put in, and one that finds nothing |
 | Document extractor | a sample document gives the fields expected (stubbed: the model's answer), and an unreadable one fails as declared |
 | Page, experience | the flows, queries and blocks behind them by their own tests; the page itself by the review and a run in the design environment, said as not run |
+| Business metric | the flow that records it runs through its record step (a test's run records nothing, but is refused what any run is: a missing currency, a value outside its list) |
+| Outcome, capability, dashboard | `ValidateModule` and the review: they run nothing and hold no figure a test could read |
 | Something moved to a common module | its tests moved with it to that module's suite; every module that used it still passes its own suites |
 | Removal (a delete in the plan) | what referenced it still works; its tests are removed by plan lines, not left failing |
 

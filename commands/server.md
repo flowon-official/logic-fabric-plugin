@@ -35,7 +35,7 @@ folder remembers its module - or its solution, when it works on a solution's mod
    `ListSolutions`'); otherwise show the modules grouped by their solution (name, description, kind), the folder's
    current choice marked, and let the user pick, as a choice in your question tool:
    - **a solution**, when the work is on its modules together - the usual choice for a solution with more than one
-     module: common modules, feature modules, the experience. Changes that span modules are opened on the solution,
+     module: common modules, feature modules, the experience, the analytics. Changes that span modules are opened on the solution,
      and each call names the module it works on;
    - **a module**, when the work stays inside it: a module alone in its solution, or one module of a larger one that
      this folder is for. A change of that module edits that module only.
