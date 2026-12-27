@@ -2,11 +2,11 @@
 
 Each release is tagged `v<version>`.
 
-## Unreleased
+## 0.8.0 (2026-12-26)
 
 - How a solution is judged is planned, built, reviewed and documented in its analytics module: outcomes, capabilities and
   dashboards over the business metrics its flows record (knowledge base `20-analytics`). A plan creates the module by
-  `Create analytics module <name>: <reason>`. Release this only once a released Server has analytics modules.
+  `Create analytics module <name>: <reason>`.
 
 ## 0.7.1 (2026-12-17)
 
