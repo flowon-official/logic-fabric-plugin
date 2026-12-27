@@ -82,7 +82,7 @@ say so at the top of your report, with what it kept you from checking.
    drift apart); something only one feature needs put in a common module, or something several modules use kept in
    one feature module and reached from the others (minor, or major when it forces a dependency between features);
    a module that names another module's artifact with no dependency on it; a dependency that points up (a common
-   module on a feature module, a logic module on the experience) or closes a cycle; relational entities that look
+   module on a feature module, a logic module on the experience, any module on the analytics module) or closes a cycle; relational entities that look
    each other up split across modules; an access zone or capability set placed where it can't select what it is
    meant to front; a new module the plan doesn't justify. Say for each where it belongs.
 7. **Test adequacy**: every acceptance criterion has a test whose name starts with its key and whose assertions
@@ -109,6 +109,12 @@ say so at the top of your report, with what it kept you from checking.
    changed (blocker: the user's). **Languages**: each language the spec names exists (`GetTranslationLanguages`)
    with no text untranslated or stale and its status `Ready` (major), and a translation that reads wrong or keeps a
    text in the source language (`GetTranslationTexts`; minor).
+   **The outcomes**, for an analytics module (knowledge base `20-analytics`): every result the spec says is judged has an
+   outcome that measures that and nothing near it, with the right way as better and the spec's suggested target
+   (major); a total's target says its period; each metric is recorded by a step after the one that makes the fact true,
+   keyed by the business record's own id, never a new id, the time or the run (major: a retry would count twice); two
+   amounts divided share their currencies; a module that depends on the analytics module (major). The figures
+   themselves are an operator's to see: say they weren't checked.
 10. **Coverage**, for a modernization change - its request is a conversion report with rows `R-nnn`
    (`/logic-fabric:modernize`; the whole report is the attached `modernization-report.md` when the request holds
    only each row's first line): each row is `built` (name the artifact, with its module, and check it does what the

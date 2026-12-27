@@ -49,6 +49,9 @@ none was) with these sections, skipping any the module has nothing for:
     lets them reach.
 12. **Journeys**: the personas, what each sets out to do, and the steps of each journey; the experiences (the apps
     people use), their pages and what each page lets someone do.
+13. **Outcomes**, for a solution's analytics module, whose document this is: each capability, what delivers it, and its
+    outcomes - what is measured, in business words, from what, which way is better, the suggested target; and what each
+    dashboard shows. Never a figure: you have none.
 
 Add an **Access** subsection wherever an execution policy decides who may do something: who, under which condition,
 and what a refused caller is told.

@@ -2,6 +2,12 @@
 
 Each release is tagged `v<version>`.
 
+## 0.8.0 (2026-12-26)
+
+- How a solution is judged is planned, built, reviewed and documented in its analytics module: outcomes, capabilities and
+  dashboards over the business metrics its flows record (knowledge base `20-analytics`). A plan creates the module by
+  `Create analytics module <name>: <reason>`.
+
 ## 0.7.1 (2026-12-17)
 
 - The modernization's text, from its first run through screens into pages: a legacy-reader returns `screen` facts (now in

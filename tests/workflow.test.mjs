@@ -117,7 +117,7 @@ test('a solution tool named anywhere is one the Server has, and the build and th
 // whose plan names it, and nothing else creates, renames or removes a module.
 test('a change of a solution is taught where a change is: its home, its lines, its new modules and its runs', () => {
   for (const { file, text } of WITH_README) {
-    for (const [word] of text.matchAll(/\b(?:Create|Add|New|Make|Delete|Remove|Rename|Move)(?:Logic|Experience)?Modules?\b/g)) {
+    for (const [word] of text.matchAll(/\b(?:Create|Add|New|Make|Delete|Remove|Rename|Move)(?:Logic|Experience|Analytics)?Modules?\b/g)) {
       assert.equal(word, 'CreateModule', `${file} names ${word}, which the Server doesn't have`);
     }
 
@@ -132,6 +132,8 @@ test('a change of a solution is taught where a change is: its home, its lines, i
   assert.match(authoring, /`Delete <kind> <name> in <module>: <reason>`/);
   assert.match(authoring, /`Create module <name>: <reason>`/);
   assert.match(authoring, /`Create experience module <name>: <reason>`/);
+  assert.match(authoring, /`Create analytics module <name>: <reason>`/);
+  assert.match(authoring, /never\s+see a figure/);
   assert.match(authoring, /`CreateModule`/);
   assert.match(authoring, /in each module\s+it edited/);
   assert.match(authoring, /`toRun`/);
@@ -357,12 +359,13 @@ test('nothing of a change is kept in the folder: no command, skill or agent name
   // A modernization's working state before its change exists (G-22 D13) is the one folder a command keeps, named
   // only by the modernization's command and skill.
   const MODERNIZATION = ['commands/modernize.md', 'skills/modernizing/SKILL.md'];
+  // A `Dashboard` is an analytics module's artifact; `dashboard.html` was a change's file.
   const STATE = /\.logic-fabric\/(?:modernization\/)?/g;
 
   for (const { file, text } of TEXT) {
     const rest = MODERNIZATION.includes(file) ? text.replace(STATE, '') : text;
 
-    assert.doesNotMatch(rest, /\b(status|workspace)\.ya?ml\b|\blogic-fabric\/|\bchanges\/[<\w]|\bdashboard\b/i, `${file}: a file of a change`);
+    assert.doesNotMatch(rest, /\b(status|workspace)\.ya?ml\b|\blogic-fabric\/|\bchanges\/[<\w]|\bdashboard\.\w|\/logic-fabric:dashboard\b/i, `${file}: a file of a change`);
   }
 
   assert.match(read('skills', 'modernizing', 'SKILL.md'), /once\s+the change is open, the change is the record/);
