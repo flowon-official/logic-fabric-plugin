@@ -1,7 +1,7 @@
 # Maintaining the Logic Fabric plugin
 
 The plugin is written once, for Claude Code: its skills, commands and agents. Flowon's
-[plugin-tools](https://github.com/flowon-official/plugin-tools) build what Codex and GitHub Copilot need from that
+[ai-plugin-tools](https://github.com/flowon-official/ai-plugin-tools) build what Codex and GitHub Copilot need from that
 source, check it, and release it to the `flowon` marketplace,
 [flowon-official/ai-plugins](https://github.com/flowon-official/ai-plugins). The repository is the plugin: everything in
 it is installed.
@@ -18,7 +18,7 @@ that way: a rule the plugin should hold is a rule for the Server to hold, for ev
 .claude-plugin/icon.png       listing icon (1024 px), also Codex's
 .codex-plugin/plugin.json     Codex's manifest (generated)
 .github/plugin/plugin.json    Copilot's manifest (generated)
-.github/workflows/            CI on pull requests; release on main (plugin-tools' workflows)
+.github/workflows/            CI on pull requests; release on main (ai-plugin-tools' workflows)
 .mcp.json                     the logicfabric server for Claude Code: the Server's /mcp/authoring, over HTTP
 README.md                     the plugin's documentation, for its users
 CHANGELOG.md                  one entry per release: the release notes
@@ -129,7 +129,7 @@ When one of these changes, change the skills, the commands and the tests with it
 ## Changing the plugin
 
 - After changing a command, an agent or the manifest, write the Codex and Copilot packages and commit them with the
-  change: `node <plugin-tools>/bin/build-ports.mjs .`. CI fails while they're out of date. What the Claude manifest
+  change: `node <ai-plugin-tools>/bin/build-ports.mjs .`. CI fails while they're out of date. What the Claude manifest
   doesn't say about them is in `ports/config.json`. Never edit a generated file under `ports/` by hand.
 - Write skills, commands and agents so they read right in all three clients: name the authoring server's tools by
   their short names (`ReadArtifact`, `GetChange`), and mark what only Claude Code has (`AskUserQuestion`, `/mcp`,
@@ -148,7 +148,7 @@ When one of these changes, change the skills, the commands and the tests with it
 - No command, skill or agent takes a decision for the owner, or tells the user to type one: a decision is made on
   the change's page in the Console.
 - Check a change as CI does: `claude plugin validate --strict .`, `node --test tests/*.test.mjs` (Node 20 or later),
-  and `PLUGIN_DIR=. node --test <plugin-tools>/checks/plugin.test.mjs`.
+  and `PLUGIN_DIR=. node --test <ai-plugin-tools>/checks/plugin.test.mjs`.
 
 ## Checks to make by hand before a release
 
@@ -182,7 +182,7 @@ release, in a folder bound to a module with a design environment, against a Serv
 ## Releasing
 
 1. In a pull request, raise the version and add its changelog entry:
-   `node <plugin-tools>/bin/bump-version.mjs . minor --note "What changed."` (it rewrites the packages too).
+   `node <ai-plugin-tools>/bin/bump-version.mjs . minor --note "What changed."` (it rewrites the packages too).
    Installed copies update only when the version changes.
 2. Merging it to `main` tags the commit `v<version>`, publishes a GitHub release with the changelog entry, and opens a
    pull request in the catalog that points the plugin at the new tag and commit.
