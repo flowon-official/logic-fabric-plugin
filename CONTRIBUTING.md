@@ -64,13 +64,17 @@ change can break. The workflow is specified in the platform's `docs/module-chang
   two spaces set the requirement apart, under a `###` heading that names its group; a delete is allowed by a line
   `Delete <kind> <name>: <reason>` (`Remove dependency <module>: <reason>` for a dependency too), the kind right
   before the name, the name whole and before the colon, a test with its suite (`<suite> / <test>`); an earlier
-  change's test is rewritten by `Change test <suite> / <test>: <reason>`; and a failing test is named, in a note
-  or the review, as the run names it. In a solution's change a line names the module its thing is of, after the
-  name and before the colon (`Delete <kind> <name> in <module>: <reason>`; `in`, `from` or `of`, the module's whole
-  name), and a module is created by `Create module <name>: <reason>` (`Create experience module ...`, `Create analytics module ...`), nothing but
-  the kind of module between the verb and the name. `tests/change-text.mjs` is a copy of that reading, with the
-  Server's own test cases, and `tests/templates.test.mjs` holds the plan, solution plan and spec templates to it.
-  When `ChangeText` changes, change the copy, its cases and the templates together.
+  change's suite is deleted whole by `Delete test suite <suite>: <reason>`, and its
+  test is rewritten by `Change test <suite> / <test>: <reason>`; a line over 2,000 characters isn't read; and a
+  failing test is named, in the move's note or the review, as the run names it (a suite that didn't run by `<suite>`
+  alone). An earlier suite's user is changed by `Change test suite <suite>: runs as <user>, <reason>`: the Server
+  reads the suite there, and leaves the user to the review. In a solution's change a line names the module its thing
+  is of, after the name and before the colon (`Delete <kind> <name> in <module>: <reason>`; `in`, `from` or `of`, the
+  module's whole name), and a module is created by `Create module <name>: <reason>` (`Create experience module ...`,
+  `Create analytics module ...`), nothing but the kind of module between the verb and the name.
+  `tests/change-text.mjs` is a copy of that reading, with the Server's own test cases, and `tests/templates.test.mjs`
+  holds the plan, solution plan and spec templates to it. When `ChangeText` changes, change the copy, its cases and
+  the templates together.
 - **The authoring server's tool names** (`Flowon.LogicFabric.Server.Assistant`, `AuthoringToolCatalog`): the generic
   surface's tools, the imports, dependencies and tests toolsets, and the generation tools, as the `artifacts` and
   `testing` skills and the agents' `tools` name them.

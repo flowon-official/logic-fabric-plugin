@@ -31,8 +31,10 @@ run, so a test can't name a flow that isn't there yet.
   name) starts with the artifact: `ApprovalLevel boundary at 1000`. Names are unique in the suite.
 - Earlier changes' suites are the module's regression set. They stay, and they keep passing: a change edits or
   removes one of their tests only when its approved plan says so (`Delete test <suite> / <test>: <reason>`,
-  `Change test <suite> / <test>: <reason>`): the Server holds `DeleteTest`, `UpdateTest` and a `SaveTestSuite`
-  that leaves a test out or says it otherwise to that. Tests generated again for an artifact follow the artifact.
+  `Change test <suite> / <test>: <reason>`), and deletes one of their suites only by
+  `Delete test suite <suite>: <reason>`: the Server holds `DeleteTest`, `DeleteTestSuite`, `UpdateTest` and a
+  `SaveTestSuite` that leaves a test out or says it otherwise to that. Tests generated again for an artifact follow
+  the artifact.
 
 ## A test
 
@@ -84,9 +86,19 @@ Knowledge base topic `17-tests` has the exact shape; `04-flows` the steps and `0
 ## Writing and running
 
 - `AddTest(suiteName, testJson)` adds a test (and creates the suite); `UpdateTest` replaces one; `SaveTestSuite`
-  saves a whole suite at the version read (`baseVersion` 0 for a new one). They are changes to the module: in a
-  change, the Server takes them in the build stage, and lists the suites and tests the change wrote on it.
-- `RunTestSuites(suiteNames?, testNames?, runAs?)` runs them in the design environment (starting it when needed) and
+  saves a whole suite at the version read (`baseVersion` 0 for a new one): write back everything `GetTestSuite`
+  answered beside the tests (in the metadata `stubs`, `beforeEach`, `cleanUpCreated`; as arguments `displayName` and
+  `description`), or the suite loses it. Only `runAs` stays when it is left out; `"runAs": null` clears it.
+  `SetTestSuiteRunAs(suiteName, runAs?)` sets the user a suite runs as, or clears it, and leaves its tests alone.
+  `DeleteTest` takes one test out and leaves its suite, even empty. `DeleteTestSuite(suiteName)` deletes a suite with
+  every test in it: only when the user asks for it - in a change, by its line in the approved plan -, after saying
+  which tests go with it (`GetTestSuite`), never because its tests fail. If the Server has no `DeleteTestSuite`, a
+  person deletes the suite in the Test Center: the change doesn't record that, so add a note of it (`AddChangeNote`),
+  list it under "Deleted" in the acceptance document, and run every suite again. All of these are changes to the
+  module: in a change, the Server takes them in the build stage, and lists the suites and tests the change wrote on
+  it.
+- `RunTestSuites(suiteNames?, testNames?, runAs?)` runs them in the design environment (starting it when needed),
+  each suite as its own user unless `runAs` names one for the whole run ("Access tests and personas" below), and
   returns each test's outcome and failing assertions; `GetTestRuns` the latest runs. In a change, the Server takes a
   run in build, review and acceptance, and keeps its totals on the change: the latest run's, so a run of a few tests
   is followed by a run of everything before the review and before the acceptance.
@@ -117,22 +129,64 @@ An entry point's execution policy has two parts, and each is tested:
 - **The authorization** (who may run it): an allowed caller succeeds, and a refused caller gets the authorization
   error and nothing changes. The refused caller is a **persona** the spec names (its Security section: the
   principal of the design environment that stands for it). Put these tests in a suite of their own per persona,
-  `<Suite>_As<Persona>`. If `RunTestSuites` lists a `runAs` argument, run the suite as the persona's user:
-  `runAs` takes the user's name or email as the design environment lists them, or their id, and needs the module's
-  Run As right, which a person grants in the Console. If it lists none, or the run is refused for that right, don't
-  run the suite as yourself and don't pretend: say which tests weren't run and why in a note (`AddChangeNote`) and
-  under "Not run" in the acceptance document, and tell the owner the suite is ready to run in Test Center as that
-  persona. The review reports an access rule no test has exercised.
+  `<Suite>_As<Persona>`, and give that suite the persona's user (below). The review reports an access rule no test
+  has exercised.
 
-**A run that names no user is made as no one**, whoever started it: an entry point that demands a permission, a role
-or a signed-in caller refuses the test's call (`AuthorizationDenied`), and `value:actingPrincipal` is null. Only what
-asks for no one's rights (a rule block, an open flow) passes that way. So a module with access rules needs, in its
-design environment, a user who holds its roles (Console work: say so in the spec's Security section and ask the owner
-for that user with the personas'), and its suites are run with `runAs` that user. Each of these users is made in an
+**Each suite has its own user**, the suite's `runAs`: set it with `SetTestSuiteRunAs` as soon as the suite exists, and
+every run that names no one, in the Test Center or here, runs the suite as them. So one run of everything
+(`RunTestSuites` with no names and no `runAs`) runs each persona's suite as its persona. The plan says who each suite
+runs as (the "Runs as" column of its "Tests" table), so the owner approves it.
+
+- **Name the user exactly**: their whole name, email or id, as the design environment lists them. A part of a name
+  isn't enough. Prefer the email: two users may share a name, and a user removed and made again has a new id.
+- **Read the answer.** `SetTestSuiteRunAs` and `SaveTestSuite` save the user you name even when there is no such active
+  user, and say so in a `Warning:`. A user still to be made (a `Console:` task) may be named already; correct any other
+  name it warns of. "Wasn't checked" means the environment wasn't running or didn't answer: the next run checks it.
+- **A person may change it** in the Test Center (the suite's Details, Run As). Read what it is before you change a
+  suite (`GetTestSuite`: `suite.runAs`), and don't put back the one you remember.
+- **The user of an earlier change's suite is the owner's to change**: another user proves another access rule. Set,
+  replace or clear it only when the approved plan has a line for it under `## Deletions and rewritten tests`,
+  `Change test suite <suite>: runs as <user>, <reason>`, and only to the user that line gives. The Server refuses it
+  without the line (`RewriteNotListed`), but doesn't compare the user; an older Server refuses neither, so hold to it
+  yourself.
+- **`runAs` on a run replaces every suite's own user** for that run. Give it only to try one suite as someone else,
+  never on a run of everything: the other personas' suites would run as the wrong user and fail.
+- **Running as a user needs the module's Run As right**, which a person grants in the Console.
+- **A suite whose user can't be used doesn't run**, and its result says why; the others still run. Never clear `runAs`
+  or name another user on your own to get past it, and don't pretend. By what the result says:
+  - *The environment couldn't be asked who the user is*: run the suite again; nothing is wrong with the user.
+  - *Several users have the name*: ask the owner which one, and name them by email.
+  - *You don't have the Run As right*: ask the owner to have it granted in the Console.
+  - *Deactivated, or gone*: ask the owner to reactivate the user, or to make them again with the same groups, roles and
+    access zone (a suite that names the old id then needs the new user's email).
+  - *Gone for good*: the owner names a replacement who holds the same groups and roles, in the same access zone. The
+    owner sets them in the Test Center (the suite's Details, Run As), or you do with `SetTestSuiteRunAs` - for an
+    earlier change's suite, once its line is approved (above). Clearing `runAs` is no replacement: the suite would run
+    as no one.
+
+  After any of these, run every suite again. The suites of earlier changes need it too: a user who left stops
+  their suite in every later change's run.
+- **A suite that didn't run counts as failing, by its name alone.** It has no tests in the result, so the Server names
+  it `<suite>`, not `<suite> / <test>`, and refuses the review and the acceptance (`ChangeTestsFailing`) until it is
+  named. If the owner chooses to go on without it, name `<suite>` with why in the note of `SetChangeStage review` and
+  under the review's `## Failing tests`; an `AddChangeNote` alone doesn't count. List its tests (`GetTestSuite`) under
+  "Not run" in the acceptance document.
+- **The totals leave it out**: it counts as 0 of 0 tests, so "40/40 passed" may hide a suite that didn't run. Read each
+  suite's result, and wherever you give the totals, say how many suites didn't run and which.
+- **A release needs these users too**: its test gate runs each published suite as its own user, so one deactivated after
+  the acceptance can fail the release.
+- **A Server without `SetTestSuiteRunAs`** has no user per suite: run each persona's suite on its own with `runAs`, and
+  in the run of everything name the tests that fail for running as no one where the owner reads why (the move's note,
+  the review's `## Failing tests`), with the run made as the persona that passed.
+
+**A suite with no user, in a run that names none, runs as no one**, whoever started it: an entry point that demands
+a permission, a role or a signed-in caller refuses the test's call (`AuthorizationDenied`), and
+`value:actingPrincipal` is null. Only what asks for no one's rights (a rule block, an open flow) passes that way. So
+a module with access rules needs, in its design environment, a user who holds its roles (Console work: say so in the
+spec's Security section and ask the owner for that user with the personas'), and each of its suites,
+`Generated_Flows` among them, names that user or a persona's as its `runAs`. Each of these users is made in an
 access zone, the one its persona comes through - of the module, or of the module of its solution that holds the
-zones: the plan creates the zone before the `Console:` task that makes the users, or no user can be made. A run of everything is one run as
-one user: a suite written for another persona fails in it, so name those tests where the owner reads why (the move's
-note, the review's `## Failing tests`) with the run made as the persona that passed.
+zones: the plan creates the zone before the `Console:` task that makes the users, or no user can be made.
 
 ## Designing the cases
 

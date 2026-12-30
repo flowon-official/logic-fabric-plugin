@@ -29,7 +29,7 @@ Access zones (whenever users are needed: a user exists only in an access zone, a
 |---|---|---|---|---|---|
 
 Personas (who the access statements talk about, for tests that run as someone else):
-| Persona | Principal of the design environment | Access zone | Roles |
+| Persona | User of the design environment (the email its suite runs as) | Access zone | Roles |
 |---|---|---|---|
 
 ## 5. Requirements
@@ -99,8 +99,8 @@ writes them. Leave them, and this note, out of every other spec.>
 None.
 
 ## Tests
-| Test | Proves | Makes | Calls | Expects | Stubs |
-|---|---|---|---|---|---|
+| Test | Runs as | Proves | Makes | Calls | Expects | Stubs |
+|---|---|---|---|---|---|---|
 
 ## Checked by hand
 | Criterion | Why no test reaches it | Steps | Expect | Who |

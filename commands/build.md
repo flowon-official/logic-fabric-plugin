@@ -39,7 +39,8 @@ active change.
       without steps.
    3. `ValidateArtifact`. Fix every error it reports and validate again, at most three times; then set the task
       blocked with the last error as its note (`UpdateChangeTask`) and stop.
-   4. Write the task's tests into the change's suite (`AddTest`) and, for a block or a flow, `GenerateTests`; run
+   4. Write the task's tests into the change's suite (`AddTest`) and, for a block or a flow, `GenerateTests`; give each
+      suite this makes the user the plan's "Runs as" column names (`SetTestSuiteRunAs`), and read its warning; run
       them (`RunTestSuites` with the suite and the tests' names). A failing test is fixed in the artifact, never in
       the assertion. Fix and run again, at most three times, then block the task as above. A test of an earlier
       change is rewritten (`UpdateTest`, a `SaveTestSuite` that says it otherwise) only when the plan has its
@@ -73,9 +74,10 @@ active change.
    tests last changed (`ChangeTestsNotRun`). **A solution's change needs that run in each module it edited**
    (`RunTestSuites` naming the module, with no suite names; a module with no suite yet still gets its run, which
    runs nothing): `GetChange` lists the modules (`tests.modules`), with `toRun` on each that still needs it, and the
-   refusal names them. Add a note of what wasn't run and why. A failure is fixed here, in the
-   build. A task still blocked is the owner's call: ask whether to wait for it or to go on to the review without
-   it.
+   refusal names them. Read each suite's result, not only the totals: a suite whose user can't be used didn't run, and
+   counts as no test (the testing skill says what to ask for). Add a note of what wasn't run and why. A failure is
+   fixed here, in the build. A task still blocked is the owner's call: ask whether to wait for it or to go on to the
+   review without it.
 6. Before the review, read the open comment threads on what the change made (`ListComments` with the change's
    number and `status` open, then on each artifact it changed; `GetChange` counts them and its `next` names those that
    mention you). Answer each that asks you or the build (`ReplyToComment`: what you did, or why not). What a thread
@@ -86,5 +88,6 @@ active change.
    review (`/logic-fabric:review`), or not now ("Offer the next step" in the authoring skill says how). A test
    that still fails and can't be fixed in this change (it waits for Console work, an instance, a decision) is the
    owner's call too: ask, and if they go on without it, name each in the move's note as the run names it
-   (`<suite> / <test>`) with why it is left. The Server refuses the move while a failing test isn't named there
-   (`ChangeTestsFailing`); a run with more than 50 failing tests can only be fixed.
+   (`<suite> / <test>`, or `<suite>` alone for a suite that didn't run) with why it is left. The Server refuses the
+   move while a failing test isn't named there (`ChangeTestsFailing`); a run with more than 50 failing tests can only
+   be fixed.

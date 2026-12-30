@@ -53,10 +53,13 @@ your active change. What the user wants changed, if they said so: (the text the 
      `## Deletions and rewritten tests`, as the Server reads it: `Delete <kind> <name>: <reason>` for an artifact,
      with the kind as `ListArtifacts` names it right before the name (`Delete Flow Order` lets no entity named
      `Order` go); `Delete test <suite> / <test>: <reason>` for a test that is removed;
-     `Change test <suite> / <test>: <reason>` for one whose steps or assertions change, or that is renamed;
-     `Remove dependency <module>: <reason>` for a dependency. The name whole, before the colon. And a task that
-     first checks nothing references what goes. The Server refuses a delete or a rewrite no line names, unless the
-     change created what it touches.
+     `Delete test suite <suite>: <reason>` for a whole suite, which takes every test in it (list them in the task
+     that deletes it, not in the line: the Server doesn't read a line over 2,000 characters);
+     `Change test suite <suite>: runs as <user>, <reason>` for an earlier change's suite that gets another user, or
+     its first (`Generated_Flows`, when a flow now asks for rights); `Change test <suite> / <test>: <reason>` for one
+     whose steps or assertions change, or that is renamed; `Remove dependency <module>: <reason>` for a dependency.
+     The name whole, before the colon. And a task that first checks nothing references what goes. The Server refuses a
+     delete or a rewrite no line names, unless the change created what it touches.
    - **Users need an access zone.** Whenever the change needs users (a persona, a user task's assignee, a person or
      an application calling an entry point), the plan creates the access zones they come through, each with the
      capability sets that say what it exposes, unless the module has them already (a zone that fronts experiences
@@ -85,7 +88,9 @@ your active change. What the user wants changed, if they said so: (the text the 
      then, and a solution's change needs an approver of every module. Leave it out only when the user who builds is also
      who approves; say in the summary who that is.
    - **Every delete, rewrite and removed dependency names its module**, after the name and before the colon:
-     `Delete <kind> <name> in <module>: <reason>`, `Change test <suite> / <test> in <module>: <reason>`,
+     `Delete <kind> <name> in <module>: <reason>`, `Delete test suite <suite> in <module>: <reason>`,
+     `Change test <suite> / <test> in <module>: <reason>`,
+     `Change test suite <suite> in <module>: runs as <user>, <reason>`,
      `Remove dependency <dependency> from <module>: <reason>`. A line without a module lets nothing go in a
      solution's change.
    - What moves to a common module is three tasks, in order: create it there, point each user at it, delete the old
@@ -95,13 +100,14 @@ your active change. What the user wants changed, if they said so: (the text the 
    - The last task validates each module edited and the solution (`ValidateSolution`), and runs every suite **in
      each module edited**: the Server takes the review only then.
 5. Add the plan's `## Tests` table: one row per test of the change's suite, named by the acceptance criteria it
-   proves, with the data it makes, what it calls, what it expects and its stubs; every case the testing skill's
-   table asks for per kind; and for each entry point an allowed and a refused caller (the refused one as a persona
-   the spec names). A criterion no test step can reach (a page, a journey, a user task completed) goes in the plan's
-   `## Checked by hand` table instead, with the task that has a person check it before the last run ("Checked by hand"
-   in the testing skill). A modernization change (its request is a conversion report): each task names the report's rows
-   it builds (`R-012`), and each converted rule has a test whose description cites the legacy lines its expected
-   values come from ("A modernization change" in the authoring skill).
+   proves, with the user its suite runs as (a persona's suite, `<Suite>_As<Persona>`, runs as the persona's user; "no
+   one" only for what asks for no one's rights), the data it makes, what it calls, what it expects and its stubs;
+   every case the testing skill's table asks for per kind; and for each entry point an allowed and a refused caller
+   (the refused one as a persona the spec names). A criterion no test step can reach (a page, a journey, a user task
+   completed) goes in the plan's `## Checked by hand` table instead, with the task that has a person check it before
+   the last run ("Checked by hand" in the testing skill). A modernization change (its request is a conversion report):
+   each task names the report's rows it builds (`R-012`), and each converted rule has a test whose description cites
+   the legacy lines its expected values come from ("A modernization change" in the authoring skill).
 6. `SaveChangeDocument plan`, then `RequestApproval plan`. Tell the user in a few lines what the plan does (what
    will exist, what changes, what runs on its own once built, the deletions, the Console work, the risks), give
    them the Console address from the answer, where they read it and approve it or send it back, and say that its

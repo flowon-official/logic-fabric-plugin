@@ -292,6 +292,50 @@ test('a page or translation tool named anywhere is one the Server has, and the a
   assert.ok(tools('reviewer').includes(`${SERVER_TOOL}GetPageProblems`) && tools('reviewer').includes(`${SERVER_TOOL}GetTranslationTexts`));
 });
 
+// A suite's user, and what is done when they are gone: what the Server answers and holds, and what only the text holds.
+test('a suite runs as its own user, and one whose user is gone is asked about, named and never worked around', () => {
+  const flat = (...parts) => read(...parts).replace(/\s+/g, ' ');
+  const testing = flat('skills', 'testing', 'SKILL.md');
+
+  for (const tool of ['DeleteTestSuite', 'SetTestSuiteRunAs']) {
+    assert.ok(testing.includes(`\`${tool}(suiteName`), `the testing skill teaches ${tool}`);
+    assert.ok(read('skills', 'authoring', 'SKILL.md').includes(`\`${tool}\``), `the authoring skill lists ${tool}`);
+  }
+
+  // SaveTestSuite keeps the user it isn't given, and only that.
+  assert.match(testing, /Only `runAs` stays when it is left out; `"runAs": null` clears it/);
+
+  // Each reason a suite's user can't be used has its own remedy.
+  for (const reason of ['The environment couldn\'t be asked', 'Several users have the name', 'You don\'t have the Run As right', 'Deactivated, or gone', 'Gone for good']) {
+    assert.ok(testing.includes(`- *${reason}`), reason);
+  }
+
+  assert.match(testing, /Never clear `runAs` or name another user on your own/);
+
+  // The Server refuses the review and the acceptance until such a suite is named, alone; its totals leave it out.
+  for (const file of [['skills', 'authoring', 'SKILL.md'], ['commands', 'build.md'], ['commands', 'review.md'], ['commands', 'accept.md']]) {
+    assert.match(flat(...file), /`<suite> \/ <test>`, or `<suite>` alone for a suite that didn't run/, file.join('/'));
+  }
+
+  for (const file of [['skills', 'testing', 'SKILL.md'], ['commands', 'accept.md'], ['commands', 'test.md'], ['agents', 'reviewer.md']]) {
+    assert.match(flat(...file), /totals,? (which )?leave (it|those) out/, file.join('/'));
+  }
+
+  // The Server holds an earlier suite's user to its line; which user the line gives, the skills and the review do.
+  for (const file of [['skills', 'testing', 'SKILL.md'], ['skills', 'authoring', 'SKILL.md'], ['commands', 'plan.md']]) {
+    assert.ok(flat(...file).includes('`Change test suite <suite>: runs as <user>, <reason>`'), file.join('/'));
+  }
+
+  assert.match(flat('agents', 'reviewer.md'), /earlier change's suite whose user this change replaced or cleared has its line in the plan/);
+
+  // A quick change's spec holds its lines too, and the status doesn't pass over a suite that didn't run.
+  assert.ok(flat('commands', 'spec.md').includes('`Change test suite <suite>: runs as <user>, <reason>`'));
+  assert.match(flat('commands', 'status.md'), /totals leave out a suite that didn't run: `GetTestRuns` names it/);
+
+  // The build gives each suite the user the plan names.
+  assert.match(flat('commands', 'build.md'), /"Runs as" column names \(`SetTestSuiteRunAs`\)/);
+});
+
 test('the agents that review and explore can only read: the authoring server\'s reading tools, and no file', () => {
   for (const agent of ['explorer', 'reviewer', 'security-reviewer']) {
     const granted = tools(agent);

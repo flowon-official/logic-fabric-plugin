@@ -62,6 +62,7 @@ so: $ARGUMENTS
 
 A **quick change** has no plan. Its spec ends with what a plan would hold, written as the plan template writes
 it: the task list (`- [ ] T-01 ...`), the `**Test suite:**` line, the deletions and rewritten tests
-(`Delete <kind> <name>: <reason>`, `Change test <suite> / <test>: <reason>`; in a solution's change each with its
-module, `Delete <kind> <name> in <module>: <reason>`), the tests table and what is checked by hand. One approval
-covers it all.
+(`Delete <kind> <name>: <reason>`, `Delete test suite <suite>: <reason>`, `Change test <suite> / <test>: <reason>`,
+`Change test suite <suite>: runs as <user>, <reason>`; in a solution's change each with its module,
+`Delete <kind> <name> in <module>: <reason>`), the tests table with who each test runs as, and what is checked by
+hand. One approval covers it all.

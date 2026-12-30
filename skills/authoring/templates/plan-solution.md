@@ -27,11 +27,14 @@ Create analytics module <name>: <reason>
 <"None.", or one line for each artifact, test or dependency the change removes, and for each test of an earlier
 change it rewrites, that it didn't create itself. Each on a line of its own: the kind right before the name, as
 `ListArtifacts` names it (Entity, Flow, BusinessProcess...), the name whole, then the module it is of, before the
-colon; a test with its suite. In a solution's change a line that names no module lets nothing go.>
+colon; a test with its suite; a suite that goes whole is of the kind "test suite", one line for it and all its
+tests. A line is 2,000 characters at most. In a solution's change a line that names no module lets nothing go.>
 
 Delete <kind> <name> in <module>: <reason>
 Delete test <suite> / <test> in <module>: <reason>
+Delete test suite <suite> in <module>: <reason>
 Change test <suite> / <test> in <module>: <reason>
+Change test suite <suite> in <module>: runs as <user>, <reason>
 Remove dependency <dependency> from <module>: <reason>
 
 ## Tasks
@@ -156,11 +159,12 @@ flow step that records it; leave both groups out otherwise.>
       answers `valid` with no module left unvalidated, and a run of every suite passes in each of them
 
 ## Tests
-<One row for each test, in the suite of the module that holds what it calls.>
+<One row for each test, in the suite of the module that holds what it calls. Runs as: the user of the test's suite, a
+persona's for `<Suite>_As<Persona>`; "no one" only for what asks for no one's rights.>
 
-| Module | Test | Proves | Makes | Calls | Expects | Stubs |
-|---|---|---|---|---|---|---|
-| <feature> | AC-3.1 <what it shows> | AC-3.1 | <the data it makes> | <the artifact it calls> | <the result it asserts> | <what it stubs, or none> |
+| Module | Test | Runs as | Proves | Makes | Calls | Expects | Stubs |
+|---|---|---|---|---|---|---|---|
+| <feature> | AC-3.1 <what it shows> | <the user's email, or no one> | AC-3.1 | <the data it makes> | <the artifact it calls> | <the result it asserts> | <what it stubs, or none> |
 
 ## Checked by hand
 <"None.", or one row for each acceptance criterion no test step can reach (a page, a journey, a user task completed, an

@@ -284,16 +284,20 @@ test('the plan template\'s delete and change lines, filled in, let exactly what 
   assert.deepEqual(forms, [
     'Delete <kind> <name>: <reason>',
     'Delete test <suite> / <test>: <reason>',
+    'Delete test suite <suite>: <reason>',
     'Change test <suite> / <test>: <reason>',
+    'Change test suite <suite>: runs as <user>, <reason>',
     'Remove dependency <module>: <reason>',
   ]);
 
   const fill = (line, values) => line.replace(/<([^>]+)>/g, (whole, key) => values[key] ?? whole);
   const artifact = fill(forms[0], { kind: 'Entity', name: 'OrderLine', reason: 'merged into Order' });
   const removed = fill(forms[1], { suite: 'Fees', test: 'AC-3.1 fee of a Gold customer', reason: 'the fee is gone' });
-  const rewritten = fill(forms[2], { suite: 'Fees', test: 'AC-3.2 fee of a Silver customer', reason: 'the fee is a rate now' });
-  const dependency = fill(forms[3], { module: 'Billing', reason: 'nothing uses Billing or Pricing' });
-  const plan = ['## Deletions and rewritten tests', artifact, removed, rewritten, dependency].join('\n');
+  const suite = fill(forms[2], { suite: 'Discounts', reason: 'discounts are gone, Rates stays' });
+  const rewritten = fill(forms[3], { suite: 'Fees', test: 'AC-3.2 fee of a Silver customer', reason: 'the fee is a rate now' });
+  const user = fill(forms[4], { suite: 'Fees_AsClerk', user: 'clerk@example.test', reason: 'the clerk before left' });
+  const dependency = fill(forms[5], { module: 'Billing', reason: 'nothing uses Billing or Pricing' });
+  const plan = ['## Deletions and rewritten tests', artifact, removed, suite, rewritten, user, dependency].join('\n');
 
   assert.equal(namesForDelete(plan, 'Entity', 'OrderLine'), true);
   assert.equal(namesForDelete(plan, 'Flow', 'OrderLine'), false, 'the line names an entity, not a flow of that name');
@@ -304,6 +308,14 @@ test('the plan template\'s delete and change lines, filled in, let exactly what 
   assert.equal(namesForChange(plan, 'test', 'Fees / AC-3.2 fee of a Silver customer'), true);
   assert.equal(namesForDelete(plan, 'test', 'Fees / AC-3.2 fee of a Silver customer'), false, 'a test to change isn\'t one to delete');
   assert.equal(namesForChange(plan, 'test', 'Fees / AC-3.1 fee of a Gold customer'), true, 'what the plan gives up it lets be changed');
+  assert.equal(namesForDelete(plan, 'test suite', 'Discounts'), true);
+  assert.equal(namesForDelete(plan, 'test suite', 'Rates'), false, 'the reason names no suite');
+  assert.equal(namesForDelete(plan, 'test suite', 'Fees'), false, 'a line for one of its tests lets no suite go');
+  assert.equal(namesForDelete(plan, 'test', 'Discounts / AC-1.1 a discount'), false, 'a suite\'s line lets it go whole, not a test of it alone');
+  assert.equal(namesForChange(plan, 'test suite', 'Fees_AsClerk'), true, 'the line lets the suite get another user');
+  assert.equal(namesForChange(plan, 'test suite', 'Fees'), false, 'and no other suite: a line for one of its tests isn\'t the suite\'s');
+  assert.equal(namesForDelete(plan, 'test suite', 'Fees_AsClerk'), false, 'a suite that gets another user isn\'t one to delete');
+  assert.equal(namesForChange(plan, 'test', 'Fees_AsClerk / AC-4.2 a clerk is refused'), false, 'nor are its tests to be rewritten');
   assert.equal(namesForDelete(plan, 'dependency', 'Billing', true), true);
   assert.equal(namesForDelete(plan, 'dependency', 'Pricing', true), false);
   assert.equal(namesForDelete(plan, 'dependency', 'Billing'), false, 'a dependency is removed, and only its removal reads "Remove"');
@@ -356,7 +368,9 @@ test('a solution\'s plan template groups its tasks by module, and its lines name
     'Create analytics module <name>: <reason>',
     'Delete <kind> <name> in <module>: <reason>',
     'Delete test <suite> / <test> in <module>: <reason>',
+    'Delete test suite <suite> in <module>: <reason>',
     'Change test <suite> / <test> in <module>: <reason>',
+    'Change test suite <suite> in <module>: runs as <user>, <reason>',
     'Remove dependency <dependency> from <module>: <reason>',
   ]);
 
@@ -367,8 +381,10 @@ test('a solution\'s plan template groups its tasks by module, and its lines name
     fill(forms[2], { name: 'insight', reason: 'how the shop does' }),
     fill(forms[3], { kind: 'Entity', name: 'OrderLine', module: 'sales', reason: 'merged into Order' }),
     fill(forms[4], { suite: 'Fees', test: 'AC-3.1 fee of a Gold customer', module: 'billing', reason: 'the fee is gone' }),
-    fill(forms[5], { suite: 'Fees', test: 'AC-3.2 fee of a Silver customer', module: 'billing', reason: 'the fee is a rate now' }),
-    fill(forms[6], { dependency: 'pricing', module: 'sales', reason: 'nothing of sales uses it' }),
+    fill(forms[5], { suite: 'Discounts', module: 'billing', reason: 'discounts are gone' }),
+    fill(forms[6], { suite: 'Fees', test: 'AC-3.2 fee of a Silver customer', module: 'billing', reason: 'the fee is a rate now' }),
+    fill(forms[7], { suite: 'Fees_AsClerk', module: 'billing', user: 'clerk@example.test', reason: 'the clerk before left' }),
+    fill(forms[8], { dependency: 'pricing', module: 'sales', reason: 'nothing of sales uses it' }),
   ].join('\n');
 
   assert.equal(namesModule(filled, 'common', 'Logic'), true);
@@ -382,6 +398,10 @@ test('a solution\'s plan template groups its tasks by module, and its lines name
   assert.equal(namesForDelete(filled, 'test', 'Fees / AC-3.1 fee of a Gold customer', false, 'billing', true), true);
   assert.equal(namesForDelete(filled, 'test', 'Fees / AC-3.1 fee of a Gold customer', false, 'sales', true), false);
   assert.equal(namesForChange(filled, 'test', 'Fees / AC-3.2 fee of a Silver customer', 'billing', true), true);
+  assert.equal(namesForDelete(filled, 'test suite', 'Discounts', false, 'billing', true), true);
+  assert.equal(namesForChange(filled, 'test suite', 'Fees_AsClerk', 'billing', true), true);
+  assert.equal(namesForChange(filled, 'test suite', 'Fees_AsClerk', 'sales', true), false, 'the suite of billing, not of sales');
+  assert.equal(namesForDelete(filled, 'test suite', 'Discounts', false, 'sales', true), false, 'the suite of billing, not of sales');
   assert.equal(namesForDelete(filled, 'dependency', 'pricing', true, 'sales', true), true);
   assert.equal(namesForDelete(filled, 'dependency', 'pricing', true, 'billing', true), false);
 
@@ -394,6 +414,35 @@ test('the review template names a failing test as a run names it, where the Serv
 
   assert.ok(review.includes('\n## Failing tests\n'));
   assert.equal(mentions(review.replace('<suite> / <test>', 'Fees / AC-3.1 fee of a Gold customer'), 'Fees / AC-3.1 fee of a Gold customer'), true);
+});
+
+test('a delete line over 2,000 characters isn\'t read, so the plan lists a suite\'s tests outside it', () => {
+  const line = (length) => 'Delete test suite Fees: '.padEnd(length, 'x');
+
+  assert.equal(namesForDelete(line(2000), 'test suite', 'Fees'), true);
+  assert.equal(namesForDelete(line(2001), 'test suite', 'Fees'), false);
+
+  for (const name of ['plan', 'plan-solution']) {
+    assert.match(template(name), /2,000\s+characters at most/, name);
+  }
+});
+
+test('a suite that didn\'t run is named alone, and the templates say so beside the totals', () => {
+  assert.equal(mentions('Fees_AsClerk: its user is deactivated', 'Fees_AsClerk'), true);
+  assert.equal(mentions('AC-4.2 a clerk is refused: its user is deactivated', 'Fees_AsClerk'), false, 'its tests\' names don\'t name it');
+
+  assert.match(template('review'), /didn't run[^>]*named alone, `<suite>`/);
+  assert.match(template('acceptance'), /^\*\*Acceptance run:.*\*\*Suites not run:\*\*/m);
+});
+
+test('a plan\'s table of tests says who each test runs as, so the owner approves it, and each row fills its columns', () => {
+  for (const name of ['plan', 'plan-solution', 'spec']) {
+    const plan = template(name);
+    const rows = plan.split('\n## Tests\n')[1].split('\n## ')[0].split('\n').filter((line) => line.startsWith('|')).map((line) => line.split('|').length);
+
+    assert.match(plan, /^\|.* Test \| Runs as \|/m, name);
+    assert.equal(new Set(rows).size, 1, `${name}: every row has the header's columns`);
+  }
 });
 
 test('the spec template ends with a quick change\'s tasks and deletions, which the Server reads from the spec', () => {
