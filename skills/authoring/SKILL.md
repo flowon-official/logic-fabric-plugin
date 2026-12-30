@@ -199,7 +199,8 @@ wanted), you don't cancel it: an approver does, on the change's page. Cancelling
    created itself with no line in the plan, but only in its `build`; from `review`, `SetChangeStage build` first;
    at `acceptance`, the owner sends it back first. One put back to `spec` or `plan` after it built can't delete until
    it is approved again: leave what it made to a new change, whose plan names each delete. Take out what uses a thing before the thing (`GetArtifactDependants`),
-   its tests too, then `ValidateModule`. A module it created is removed in the Console.
+   its tests too (`DeleteTestSuite` for a suite it created), then `ValidateModule`. A module it created is removed in
+   the Console.
 3. What it **changed** or **deleted** of what was there before isn't put back by cancelling: list each one. The user
    chooses: put it back in this change before it is cancelled (a plan amendment), or in a new change.
 4. `AddChangeNote` with what stays in the module and why the change is given up; then give the Console address: an
@@ -222,10 +223,12 @@ what would let the call through.
 - **A delete is named or it is refused.** Deleting an artifact, a test or a dependency is refused unless the
   approved plan (the spec, for a quick change) has a line that names it, or this change created it:
   `Delete <kind> <name>: <reason>` for an artifact, `Delete test <suite> / <test>: <reason>` for a test (also when
-  a `SaveTestSuite` leaves an earlier test out), `Remove dependency <module>: <reason>` for a dependency. One line
-  for each. The kind stands right before the name, as `ListArtifacts` names it (`BusinessProcess` or
-  `business process`): `Delete Flow Order` lets no entity named `Order` go. The name is whole and before the
-  colon: a line for `OrderLine` doesn't name `Order`. A test is named with its suite.
+  a `SaveTestSuite` leaves an earlier test out), `Delete test suite <suite>: <reason>` for a whole suite, its tests
+  with it (`DeleteTestSuite`), `Remove dependency <module>: <reason>` for a dependency. One line for each, of 2,000
+  characters at most: the Server doesn't read a longer one. The kind stands right before the name, as
+  `ListArtifacts` names it (`BusinessProcess` or `business process`): `Delete Flow Order` lets no entity named `Order`
+  go. The name is whole and before the colon: a line for `OrderLine` doesn't name `Order`. A test is named with its
+  suite.
 - **In a solution's change, a line names its module.** Two modules may each have an `Order`: the line says whose,
   after the name and before the colon - `Delete Entity OrderLine in sales: <reason>`,
   `Change test Fees / AC-3.1 fee of a Gold customer in billing: <reason>`,
@@ -239,14 +242,19 @@ what would let the call through.
   test this change didn't write are refused unless the approved plan has
   `Change test <suite> / <test>: <reason>` (or its delete line). Tests generated again for an artifact
   (`GenerateTests`) follow their artifact and aren't held. Never rewrite an earlier test to make it pass.
+- **An earlier suite's user is changed by name too.** Setting, replacing or clearing the `runAs` of a suite this
+  change didn't create is refused unless the approved plan has `Change test suite <suite>: runs as <user>, <reason>`.
+  The Server doesn't compare the user with the line's, and an older Server refuses neither: give the suite the user the
+  owner approved (the `testing` skill, "Access tests and personas").
 - **The build ends when its tasks do, with its tests run.** `SetChangeStage review` is refused while a task is
   neither done nor blocked, and until the change's latest run is one of every suite (`RunTestSuites` with no
   names) made since the module and its tests last changed. A solution's change needs that run **in each module
   it edited**, made since that module last changed: run each (`RunTestSuites` naming the module, with no suite
   names; a module with no suite yet still gets its run, which runs nothing); `GetChange` says which still have
   theirs to run (`toRun`). A test that fails in it is fixed, or - the
-  owner's call - named in the move's note as the run names it (`<suite> / <test>`) with why it is left. From
-  `review`, `SetChangeStage build` goes back to fix what the review found. Every other move is the owner's.
+  owner's call - named in the move's note as the run names it (`<suite> / <test>`, or `<suite>` alone for a suite that
+  didn't run) with why it is left. From `review`, `SetChangeStage build` goes back to fix what the review found. Every
+  other move is the owner's.
 - **The acceptance needs its evidence.** `RequestApproval acceptance` needs the `review` and the `acceptance`
   documents, and the same run of everything; a test that fails in it is named in the `review` (its
   `## Failing tests`). While the change waits for acceptance, nothing of it changes.
@@ -270,10 +278,10 @@ what would let the call through.
 | `ChangeTasksOpen` | Tasks are still open | Finish each, or set it blocked with what blocks it |
 | `ChangeTaskUnknown` | The plan has no such task | Use an id the refusal lists |
 | `DeleteNotListed` | The approved plan doesn't name what you delete, and the change didn't create it | Add the line to the plan (the spec, for a quick change), save it, ask for its approval again |
-| `RewriteNotListed` | The approved plan doesn't name the earlier test you rewrite | Add its `Change test <suite> / <test>: <reason>` line the same way; or write a new test and leave that one |
+| `RewriteNotListed` | The approved plan doesn't name the earlier test you rewrite, or the earlier suite whose user you change | Add its `Change test <suite> / <test>: <reason>` or `Change test suite <suite>: runs as <user>, <reason>` line the same way; or write a new test, or a suite of your own, and leave that one |
 | `ModuleNotListed` | The approved plan of the solution's change doesn't say the module is created | Add `Create module <name>: <reason>` (`Create experience module ...`, `Create analytics module ...`) to the plan, save it, ask for its approval again |
 | `ChangeTestsNotRun` | No run of every suite since the module last changed (a solution's change: in a module it edited, which the refusal names) | `RunTestSuites` with no names - in each module named -, then the move again |
-| `ChangeTestsFailing` | Tests fail in the latest run and aren't named where the owner reads why | Fix them in the build; or, if the owner chooses to leave one, name it as the refusal does: in the move's note (review), in the `review` document (acceptance) |
+| `ChangeTestsFailing` | Tests fail in the latest run, or a suite didn't run, and aren't named where the owner reads why | Fix them in the build; or, if the owner chooses to leave one, name it as the refusal does: in the move's note (review), in the `review` document (acceptance) |
 | `ChangeClosed` | The change is accepted or cancelled | New work is a new change |
 | `ChangeConflict` | Someone else wrote the change meanwhile | `GetChange`, then do it again on what is there |
 | `ChangeNotFound` | No change of that number, or you have no active one | `ListChanges` - in a solution's folder, with each of its modules too: your change may be one module's -, then `ResumeChange` or `OpenChange` |
@@ -308,7 +316,7 @@ The server offers a small set of tools over every kind of artifact (the `artifac
 | `GetPageCatalogue`, `GetPageOutline`, `GetPageProblems`, `CreatePage`, `AddPageDataSource`, `AddPageElement`, `AddPageBlock`, `AddPageSection`, `UpdatePageNodeText`, `UpdatePageNodeProperty`, `UpdatePageNodeStyle`, `UpdatePageNodeClasses`, `UpdatePageNodeBinding`, `UpdatePageNodeKey`, `AddPageNodeAction`, `MovePageNode`, `DeletePageNode`, `UpdatePageSetting`, `RemovePageSetting` | An experience module's pages, components and style sheets, a part at a time (the `artifacts` skill, "Changing": pages, components and style sheets) |
 | `GetTranslationLanguages`, `GetTranslationTexts`, `AddTranslationLanguage`, `SaveTranslations`, `UpdateTranslationStatus`, `DeleteTranslationLanguage` | A module's translations into other languages (the `artifacts` skill, "Translations") |
 | `UploadResourceFile` | The file of a `File` Resource (a logo, an image, a font), before the Resource is created with the metadata it answers (the `artifacts` skill, "Creating") |
-| `ListTestSuites`, `GetTestSuite`, `SaveTestSuite`, `AddTest`, `UpdateTest`, `DeleteTest`, `RunTestSuites`, `GetTestRuns`, `GenerateTests`, `CreateTestFromRun` | The module's tests (the `testing` skill) |
+| `ListTestSuites`, `GetTestSuite`, `SaveTestSuite`, `AddTest`, `UpdateTest`, `DeleteTest`, `DeleteTestSuite`, `SetTestSuiteRunAs`, `RunTestSuites`, `GetTestRuns`, `GenerateTests`, `CreateTestFromRun` | The module's tests (the `testing` skill) |
 | `StartGeneration`, `GetGeneration`, `UpdateGenerationBlueprint`, `ApproveGeneration`, `CancelGeneration` | The Server's own generation from a blueprint (see below) |
 
 **Every module tool names its module.** The server is the Server's, not one module's: each tool above takes the

@@ -91,9 +91,12 @@ say so at the top of your report, with what it kept you from checking.
    a note on the change with who checked it and what they saw. A row there that a test could prove is a finding (major:
    it needs its test); the testing skill's cases per kind exist; tests are strict
    about what they stub and clean up what they make; each access rule has an allowed and a refused caller, and a
-   persona test that wasn't run is listed as not run; tests of earlier changes still exist and pass, or their removal
-   is a line in the plan. In a solution's change, each module it edited has its tests in its own suite: what a
-   common module gained is tested there, not only through a feature module that uses it.
+   persona test that wasn't run is listed as not run; each suite runs as the user the plan names (`runAs` in
+   `ListTestSuites`), and an earlier change's suite whose user this change replaced or cleared has its line in the plan
+   and runs as the user that line gives (major otherwise: the Server doesn't compare the two); a suite that didn't run
+   is named, as the totals leave it out; tests of earlier changes still exist and pass, or their removal is a line in
+   the plan. In a solution's change, each module it edited has its tests in its own suite: what a common module gained
+   is tested there, not only through a feature module that uses it.
 8. **Agent readiness** for MCP tools and logic agents: a description an agent can choose from, every input
    documented, limits set, and nothing reachable that the access zone or capability set shouldn't allow.
 9. **The experience**, for an experience module's pages, components, style sheets and experiences (knowledge base

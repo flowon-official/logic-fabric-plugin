@@ -19,7 +19,8 @@ another server that reaches the same Logic Fabric Server.
    - the documents saved and their versions;
    - the tasks done, open and blocked (`taskStates`), and each blocked one with its note (`unfinishedTasks`);
    - the latest test run (passed of total, and when); for a solution's change, each module it edited with its
-     latest run, and which still have every suite to run (`tests.modules`, `toRun`);
+     latest run, and which still have every suite to run (`tests.modules`, `toRun`). The totals leave out a suite that
+     didn't run: `GetTestRuns` names it, with why;
    - what it created, changed and deleted, by kind (`artifactsByKind`);
    - **what is next** (`next`).
    If it answers that you have no active change: in a solution's folder, your change may be on one of its modules.

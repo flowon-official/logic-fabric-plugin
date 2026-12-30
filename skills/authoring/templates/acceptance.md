@@ -1,6 +1,6 @@
 # Acceptance: <title>
 
-**Acceptance run:** <timestamp> · **Tests:** <passed>/<total> (a run of every suite) · **Review:** <verdict>
+**Acceptance run:** <timestamp> · **Tests:** <passed>/<total> (a run of every suite) · **Suites not run:** <none, or each by name: the totals leave them out> · **Review:** <verdict>
 **Module validation:** <ValidateModule: nothing reported; a solution's change: for each module it edited>
 **Solution validation:** <ValidateSolution: valid; "not in a solution with other modules" for a module alone>
 
@@ -21,10 +21,12 @@
 ## Tests by module
 <A solution's change only: the latest run of every suite in each module it edited.>
 
-| Module | Passed / total | Run |
-|---|---|---|
+| Module | Passed / total | Suites not run | Run |
+|---|---|---|---|
 
 ## Not run
+<Each test that wasn't run; for a suite that didn't run, every test of it, with what its result says.>
+
 | Test, or check by hand | Why |
 |---|---|
 

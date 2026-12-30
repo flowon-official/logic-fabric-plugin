@@ -20,15 +20,16 @@ Follow the `logic-fabric:authoring` and `logic-fabric:testing` skills. The accep
    `ValidateSolution`; for a module's change in a solution with other modules, `ValidateSolution` too.
    A failure goes back to the build: `SetChangeStage build`, fix it, and review what the fix changed
    (`/logic-fabric:review`) before coming back here. A failing test the owner chose to leave is named under
-   `## Failing tests` of the `review`, as the run names it (`<suite> / <test>`): save the review again if it isn't.
-   The Server refuses the request without a run of every suite made since the module last changed
-   (`ChangeTestsNotRun`), and while a failing test isn't named in the review (`ChangeTestsFailing`).
+   `## Failing tests` of the `review`, as the run names it (`<suite> / <test>`, or `<suite>` alone for a suite that
+   didn't run): save the review again if it isn't. The Server refuses the request without a run of every suite made
+   since the module last changed (`ChangeTestsNotRun`), and while a failing test isn't named in the review
+   (`ChangeTestsFailing`).
 3. Write the `acceptance` document from the template: what was built (from `artifacts` in `GetChange`, in the
    owner's words), each acceptance criterion with its evidence (the test, its outputs, the records it made; for one
-   checked by hand, who checked it, when and what they saw, from the build's notes), the test totals, what wasn't run
-   and why, the review's verdict, and what is left open (risks the owner accepted, blocked tasks, Console work still
-   to do, and the other open changes that already built in the same modules: step 5 says how to find them). Save it:
-   `SaveChangeDocument acceptance`.
+   checked by hand, who checked it, when and what they saw, from the build's notes), the test totals with the suites
+   that didn't run beside them (the totals leave those out), what wasn't run and why, the review's verdict, and what
+   is left open (risks the owner accepted, blocked tasks, Console work still to do, and the other open changes that
+   already built in the same modules: step 5 says how to find them). Save it: `SaveChangeDocument acceptance`.
 4. `RequestApproval acceptance`. The change is now at `acceptance`: nothing of it changes until the owner decides.
    Walk the user through the summary in a few lines and give them the Console address from the answer: there they
    accept the change, or send it back to the build or to the spec with what should change. A solution's change is
@@ -44,13 +45,13 @@ Follow the `logic-fabric:authoring` and `logic-fabric:testing` skills. The accep
      another open change has work there the Server refuses it (`OpenChangeInDraft`, in the publish's log); an older
      Server publishes that work too, and says nothing. `ListChanges` with each module the version or the release
      holds, and with the solution (for a solution's release: every one of its modules, not only those this change
-     edited);
-     `GetChange` with its number and `summary` says whether an open one has built anything (`artifactsByKind`). Name
-     each that has, with its stage: it is accepted, or given up ("Giving a change up" in the authoring skill), before
-     the publish. With none, say so.
-     Offer to bring the requirements document up to date (`/logic-fabric:document`) and, when this was one phase of a
-     modernization, to start the next (`/logic-fabric:modernize`; the request's `Phases` line lists them). Work after
-     that, undoing it included, is a new change.
+     edited); `GetChange` with its number and `summary` says whether an open one has built anything
+     (`artifactsByKind`). Name each that has, with its stage: it is accepted, or given up ("Giving a change up" in the
+     authoring skill), before the publish. With none, say so. When suites run as users, say that the release's test
+     gate runs them as those users too: they stay active in the design environment. Offer to bring the requirements
+     document up to date (`/logic-fabric:document`) and, when this was one phase of a modernization, to start the next
+     (`/logic-fabric:modernize`; the request's `Phases` line lists them). Work after that, undoing it included, is a
+     new change.
    - **Sent back to the build**: the owner's comment in `decisions` says what to fix. Offer the build
      (`/logic-fabric:build`); the review and the acceptance follow again.
    - **Sent back to the spec**: revise the spec from the owner's comment (`/logic-fabric:spec`). The spec and the

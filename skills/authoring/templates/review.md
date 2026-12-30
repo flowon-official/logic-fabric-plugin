@@ -12,7 +12,8 @@ in the Fix column).
 
 ## Failing tests
 <"None: every suite passes.", or one row for each test that fails in the latest run of every suite, named as the run
-names it. The Server asks for the acceptance only when each is named here.>
+names it; a suite that didn't run (its user is gone or deactivated, or the Run As right is missing) has no tests in the
+run and is named alone, `<suite>`. The Server asks for the acceptance only when each is named here.>
 
 | Test | Why it fails | What it means for the change |
 |---|---|---|

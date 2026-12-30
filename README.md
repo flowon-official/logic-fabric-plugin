@@ -258,9 +258,10 @@ the risks. Claude saves it, asks for your approval and stops, as for the spec.
 
 `build` works through the tasks in order. For each one, Claude reads how the kind is written from the Server's
 knowledge base, creates or changes the artifact through the authoring server, has the Server validate it and fixes
-what it reports, writes the task's tests into the change's test suite, and runs them in the design environment.
-It marks each task done on the Server as it goes, and notes what is worth knowing later; the Server records what
-the change created, changed and deleted, and each test run.
+what it reports, writes the task's tests into the change's test suite, and runs them in the design environment. Each
+suite keeps the user it runs as, as the plan you approved names them, so one run of everything tests each persona's
+access as that persona. It marks each task done on the Server as it goes, and notes what is worth knowing later; the
+Server records what the change created, changed and deleted, and each test run.
 
 When every task is done, Claude validates the whole module and runs every test suite, including those of earlier
 changes, then hands the change to the review.
@@ -307,7 +308,8 @@ Cancelling undoes nothing by itself. To put a change aside instead, just leave i
 An accepted change is closed. To change or remove what it built, start a new change. When a plan deletes an
 artifact, it names it on a line of its own (`Delete Block HandlingFee: <reason>`) and a task first checks that
 nothing references it. A test of an earlier change is removed the same way
-(`Delete test <suite> / <test>: <reason>`), never because it fails, and rewritten only by a line of its own
+(`Delete test <suite> / <test>: <reason>`, or `Delete test suite <suite>: <reason>` for a whole suite), never because
+it fails, and rewritten only by a line of its own
 (`Change test <suite> / <test>: <reason>`).
 
 ### Approvals
@@ -469,9 +471,9 @@ your version.
 | `[ChangeStage]` | The step doesn't fit the change's stage, for example a plan before the spec is approved. `/logic-fabric:status` shows the stage and the next step. |
 | `[ChangeTasksOpen]` | The build isn't over: a task is still open. Claude finishes it, or marks it blocked with what blocks it. |
 | `[DeleteNotListed]` | The approved plan doesn't name that delete. Claude adds its line to the plan and asks you to approve the plan again. |
-| `[RewriteNotListed]` | The approved plan doesn't name the earlier test that would be rewritten. Claude adds its line to the plan and asks you to approve the plan again, or writes a new test instead. |
+| `[RewriteNotListed]` | The approved plan doesn't name the earlier test that would be rewritten, or the earlier suite that would run as another user. Claude adds its line to the plan and asks you to approve the plan again, or writes a new test instead. |
 | `[ChangeTestsNotRun]` | The change's tests haven't all run since the module last changed. Claude runs every suite and repeats the step. |
-| `[ChangeTestsFailing]` | Tests fail in the latest run. Claude fixes them in the build, or asks you whether to go on with them named and explained. |
+| `[ChangeTestsFailing]` | Tests fail in the latest run, or a suite couldn't run as its user. Claude fixes them in the build, or asks you whether to go on with them named and explained. |
 | `[ChangeClosed]` | The change is accepted or cancelled. Further work on what it built is a new change: `/logic-fabric:start`. |
 | `[ChangeConflict]` | Someone else wrote the change at the same moment. Claude reads it again and repeats the step. |
 | `[DocumentHoldsSecret]` | A request, document, note or text file holds what looks like a secret, at the line the message names. Claude puts `«secret:1»` in its place and sends it again; nothing secret is kept with a change. |
@@ -485,7 +487,7 @@ your version.
 | "references an entity of another module" | A lookup can't cross a module: entities that look each other up live in one data model of one module. Claude keeps the other record's key instead, or moves the entities together - a change to the spec. |
 | A solution's change can't be decided by its module's approver | It takes an approver of every module of the solution. If the change created a module, add the approver to that module's Approvers team too (its page, Teams): until then only its creator, or a Tenant Administrator, can decide on it. |
 | A long tool call (a run of the tests that first starts the design environment) ends with no answer, or "response completed without a reply" | Something between you and the Server ended a response that took too long, or the client's own limit on a tool call did (Codex: `tool_timeout_sec` in `.codex/config.toml`, which `setup` writes). Tell Claude to run it again: the environment is usually up by then. A Server from 2026-12-05 on says that a call still runs while it does. |
-| Tests that run as someone else are listed as "Not run" | The authoring server can't run a test as another principal yet. Run that suite in Test Center as the persona. |
+| Tests that run as someone else are listed as "Not run" | The suite's user is missing or deactivated in the design environment, or you don't have the module's Run As right: the suite's result says which. Make or reactivate the user in the design environment's Users, or have the right granted in the Console. If the user is gone for good, choose another with the same groups, roles and access zone in the Test Center (the suite's Details, Run As). Then tell Claude to run the tests again. Until then the suite counts as failing, though the test totals leave it out. |
 | "Access denied" | Claude acts as you. Ask the module's owner or your administrator for the permission you need. |
 
 ## Privacy and license
