@@ -20,7 +20,10 @@ You need:
 
 - **The address of your Logic Fabric Server** (your tenant's host, where you open the Console), and a user who may
   edit the module.
-- **A solution** with its design environment, or a module of one. Solutions are created in the Console; the plugin
+- **Someone who may approve**, you or a colleague: a member of the module's Approvers or Administrators team, or a Tenant
+  Administrator. Being able to edit the module isn't enough (see [Approvals](#approvals)).
+- **A solution** with its design environment, or a module of one. You create a solution in the Console, or let Claude
+  create it when `start` or `modernize` offers to; its design environment is always created in the Console. The plugin
   builds in the modules a solution has, and creates a new module of it when a change's approved plan says so.
 - **Claude Code**, and **Node.js 18 or later** for the Word and PDF documents. Nothing else: the plugin connects to
   your Server's authoring endpoint over HTTP, and you sign in to it in your browser.
@@ -87,7 +90,7 @@ A change has a home, chosen when it is opened:
 | Builds in | That module only | Any module of the solution you may edit |
 | Its plan | The tasks of one module | The tasks grouped by module, the module that is used first |
 | Tests before the review | A run of every suite of the module | A run of every suite of each module it edited |
-| You approve it | As an approver of the module | As someone who may approve changes on every module of the solution |
+| You approve it | As an approver of the module | As an approver of every module of the solution, new ones included |
 | In the Console | The module's page, Changes | The solution's page, Changes |
 
 `start` reads the solution first - its modules, what each depends on, what the common modules already hold - and
@@ -101,7 +104,8 @@ that module; what several use goes in the module they all depend on; entities th
 data model of one module; and a new module is yours to approve, by its own line in the plan
 (`Create module <name>: <reason>`).
 
-A solution, and a module outside such a change, are created in the Console (Solutions).
+A solution is created in the Console (Solutions), or by Claude when you say yes to its offer. A module outside a change of
+its solution is created in the Console.
 
 The plugin reaches one Logic Fabric Server at a time: the one its setting names. To work on another (staging, then
 production), change the setting (`/plugin`, Logic Fabric, its options) and sign in to that Server in `/mcp`. A folder
@@ -204,7 +208,8 @@ Console, and the next step.
 ```
 
 Claude first looks at the module's changes: if the request belongs to one that is already open, it takes that one
-up instead of opening another. Run `start` with no request to take up where you left off.
+up instead of opening another. Run `start` with no request to take up where you left off. In a folder that works on a
+solution, `start` and `status` show the solution's changes and those of its modules.
 
 For new work, Claude reads what already exists: the artifacts the request touches and what references them, the
 data involved, the permissions and roles, what the design environment offers to import. It then opens the change on
@@ -243,6 +248,8 @@ something there names the module it is in (`Delete Entity OrderLine in sales: ..
 The plan also designs the tests: every acceptance criterion, the boundaries (10,000 and 10,001), the failures, and
 for every access rule a caller who may run it and one who may not. And it names what only people can do in the
 Console (an instance to add to the design environment, a role to assign), so you see that work before you approve.
+What no test can reach (a page, a journey, a task a person completes) is listed as checked by hand, with the steps and
+the expected result: someone tries it in the design environment, and what they saw is kept with the change.
 
 The plan's summary tells you what will exist, what changes, what runs on its own once built, what is deleted, and
 the risks. Claude saves it, asks for your approval and stops, as for the spec.
@@ -278,7 +285,8 @@ its evidence, the test totals and the review's verdict. It then asks you to acce
 of the change can be altered until you decide, on the change's page in the Console:
 
 - **Accept** closes the change. Its tests stay in the module as its regression tests, and the module is ready for
-  you to publish a version and release it, in the Console.
+  you to publish a version and release it, in the Console. A version takes the module's whole draft, so the Server refuses
+  it while another open change has work there (an older Server publishes it): Claude tells you which changes those are.
 - **Request Changes** sends it back, to the build or to the spec, with what should change. Back to the spec, the
   spec and the plan are approved again before anything is built.
 
@@ -286,7 +294,13 @@ of the change can be altered until you decide, on the change's page in the Conso
 
 A change of at most two artifacts with no data model change is a quick change: it has no plan. The tasks go at the
 end of the spec, and the spec's approval opens the build. A change is opened as quick, or not; it doesn't become one
-later.
+later, and one that outgrows it is given up and opened again as a full change.
+
+### Giving a change up
+
+To stop a change for good, tell Claude. It lists what the change has built, takes out what the change created if you want
+that, notes what stays, and gives you the change's page: an approver chooses **Cancel Change** there, with a reason.
+Cancelling undoes nothing by itself. To put a change aside instead, just leave it: `start` takes it up again.
 
 ### Changing or removing what a change built
 
@@ -313,8 +327,12 @@ Server also puts a notification in your Console feed. On the page:
 Then tell Claude to go on. It reads your decision from the Server: after an approval it starts the next stage, and
 after a comment it revises the document from what you wrote and asks again.
 
-A decision is a person's. The Server takes one only from someone signed in to the Console in a browser, who may
-edit the module. It refuses one from the sign-in Claude works with, from a personal access token and from an
+A decision is a person's. The Server takes one only from someone signed in to the Console in a browser who is an
+**approver of the module**: a member of its Approvers or Administrators team (the module's page, Teams), or a Tenant
+Administrator. Someone who may only edit the module can't decide. A solution's change takes an approver of every module of
+the solution. **A module Claude creates for you has one approver at first, the user Claude is signed in as**: if someone
+else approves, add them to its Approvers team straight away, or they can't decide the change, or cancel it, from then on.
+The Server refuses one from the sign-in Claude works with, from a personal access token and from an
 automation client, so Claude can't approve its own plan, whatever it is asked and whichever client it runs in.
 Saying "approved" in the chat approves nothing: Claude gives you the address again.
 
@@ -344,7 +362,7 @@ doesn't allow.
 - While a change waits for your acceptance, nothing of it changes. An accepted or cancelled change takes nothing
   more.
 - Every decision is yours, made in the Console (see [Approvals](#approvals)). You can also cancel an open change
-  there, with a reason; what it built so far stays in the module.
+  there, with a reason; what it built so far stays in the module ([Giving a change up](#giving-a-change-up)).
 
 **Making the workflow mandatory.** The rules above apply to edits made in a change. Whether an agent may also edit
 a module *outside* any change is the module's own setting, off by default. To require a change for every edit an
@@ -411,7 +429,9 @@ acceptance.
   receives only the report, the facts it cites and the screenshots, with every connection string's password, key,
   token and other secret replaced by `«secret:n»` first; the Server checks again and refuses a change's text that
   still holds one (`DocumentHoldsSecret`).
-- **Large applications** (over 300,000 lines) are modernized a part at a time (`--areas`), one change per part.
+- **Large applications** (over 300,000 lines) are modernized in phases (`--areas`), one change per phase, one after the
+  other. You agree the phases first; each has its own notes and report, and what one defers is carried to the next, until
+  the last leaves nothing open.
 - Its working notes are kept in the application's folder, in `.logic-fabric/modernization/` (git-ignored), so a new
   session, or a colleague with the folder, takes up where it stopped. Once the change is open, the change is the record.
 
@@ -442,9 +462,9 @@ your version.
 | "You may only read module '...'" | You may read the module but not edit it. Ask its owner or your administrator for the permission, or sign in again with write access. |
 | The module tools are listed, but none for changes (`ListChanges`, `OpenChange`) | Your Logic Fabric Server doesn't keep changes: the workflow needs a version that does. Ask your administrator. |
 | Claude says the change still waits, but you decided | Tell it to go on, or run `/logic-fabric:status`: it reads your decision from the Server. |
-| The change's page shows nothing to approve | Nothing waits for a decision (its Overview says what the change waits for), or you may not edit the module. |
+| The change's page shows nothing to approve | Nothing waits for a decision (its Overview says what the change waits for), or you aren't an approver of the module: a module administrator adds you on its page (Teams, Approvers, Add Members). |
 | `[ChangeRequired]` | The module takes agents' edits only in a change (its owner switched that on). Run `/logic-fabric:start` to open a change or take one up. |
-| `[ChangeNotInBuild]` | The module changes only while a change is being built. `/logic-fabric:status` shows what the change waits for: usually your approval, in the Console. |
+| `[ChangeNotInBuild]` | The module changes only while a change is being built. `/logic-fabric:status` shows what the change waits for: usually your approval, in the Console. To run the tests there already are meanwhile, `/logic-fabric:test` offers to leave the change for the run and take it up again. |
 | `[ChangeAwaitingAcceptance]` | The change waits for your acceptance, and nothing of it changes until then. Accept it or send it back, in the Console. |
 | `[ChangeStage]` | The step doesn't fit the change's stage, for example a plan before the spec is approved. `/logic-fabric:status` shows the stage and the next step. |
 | `[ChangeTasksOpen]` | The build isn't over: a task is still open. Claude finishes it, or marks it blocked with what blocks it. |
@@ -458,12 +478,12 @@ your version.
 | `[ChangeDecisionNeedsPerson]` | A decision was tried with a sign-in that isn't a person's in a browser. Decide on the change's page in the Console, signed in yourself. |
 | A change is refused with `StaleRevision` | Someone changed the artifact, in Studio perhaps. Claude reads it again and redoes its change on what is there. |
 | A test can't run: the design environment isn't running, or an import finds no source | That is Console work: start the design environment, or add the instance to it, then tell Claude to go on. |
-| "The module has no design environment" | Its tests run there, and a change leaves its build only with a run of every suite. Create one on the module's page in the Console (Create Design Environment), or on its solution's page when the solution has several modules, then tell Claude to go on. |
+| "The module has no design environment" | Its tests run there, and a change leaves its build only with a run of every suite. Create one in the Console, on the solution's page when it has several modules, or on the module's page (Create Design Environment) when it is alone in its solution, then tell Claude to go on. |
 | "A logic module holds no personas, journeys, views, experiences or pages" | Those are built in the solution's experience module. Claude builds them there; if the solution has none, a solution's change creates it when its plan says so, or add one on the solution's page in the Console (Add Module), then tell Claude to go on. |
 | `[ModuleNotListed]` | A new module isn't in the approved plan. Claude adds its line (`Create module <name>: <reason>`) and asks for your approval again. |
 | "names an artifact of the module ..." | A call named another module's artifact. Claude makes the call on that module. |
 | "references an entity of another module" | A lookup can't cross a module: entities that look each other up live in one data model of one module. Claude keeps the other record's key instead, or moves the entities together - a change to the spec. |
-| A solution's change can't be decided by its module's approver | It takes someone who may approve changes on every module of the solution. |
+| A solution's change can't be decided by its module's approver | It takes an approver of every module of the solution. If the change created a module, add the approver to that module's Approvers team too (its page, Teams): until then only its creator, or a Tenant Administrator, can decide on it. |
 | A long tool call (a run of the tests that first starts the design environment) ends with no answer, or "response completed without a reply" | Something between you and the Server ended a response that took too long, or the client's own limit on a tool call did (Codex: `tool_timeout_sec` in `.codex/config.toml`, which `setup` writes). Tell Claude to run it again: the environment is usually up by then. A Server from 2026-12-05 on says that a call still runs while it does. |
 | Tests that run as someone else are listed as "Not run" | The authoring server can't run a test as another principal yet. Run that suite in Test Center as the persona. |
 | "Access denied" | Claude acts as you. Ask the module's owner or your administrator for the permission you need. |

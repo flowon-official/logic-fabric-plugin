@@ -18,8 +18,18 @@ active change.
    (`GetChange`, `UpdateChangeTask`, `AddChangeNote`, `SetChangeStage`) name the solution in `solution`. A task
    that creates a module calls `CreateModule` with the solution, the name and the kind its plan line says
    (`Create module <name>: ...`); without that line the Server refuses (`ModuleNotListed`), and it is a plan
-   amendment (step 4). A task that adds a dependency on a module of the same solution gives no version. For each
-   task, in order:
+   amendment (step 4). **Right after it, ask for the module's approver**: only the user who created it can decide on
+   it so far, so if someone else approves this change they can't any more, until they are in its Approvers team (the
+   new module's page, Teams, Approvers, Add Members). It is the plan's `Console:` task; without one, ask anyway. A
+   task that adds a dependency on a module of the same solution gives no version.
+
+   **In a solution's change, before the first edit or test run in each module**: `ListChanges` with that module. If it
+   names an active change of yours (`active`), your edits there would go to that change and not to this one. Say so
+   and ask, as a choice: leave it (`LeaveChange` with the module; it stays open, and `ResumeChange` takes it up again)
+   and go on, or finish it first. Never build on past it. With no `active`, don't call `LeaveChange`: it would leave
+   this change. If the module has someone else's change in its build, say that both build in the same draft.
+
+   For each task, in order:
    1. Read what it depends on (`ReadArtifact`, in the module that holds it) and, for the first artifact of a kind,
       `GetArtifactSchema` and the knowledge base sections it names. What another module holds is named with that
       module's name and never copied (`BuildArtifactReference` with `ofModule`; `ValidateReference` checks it
@@ -44,11 +54,18 @@ active change.
 3. A task marked `Console:` is the user's or an administrator's: say exactly what is needed, ask once whether it is
    done, set the task blocked with what is needed if not, and go on with tasks that don't depend on it ("Work the
    authoring server can't do" in the authoring skill).
+   A task that **checks by hand** what no test can reach (the plan's `## Checked by hand`) is a person's too, once what
+   it checks is built: give them the steps and what to expect, and add what they report as a note (`AddChangeNote`: the
+   criterion, who checked, when, what they saw). As expected, the task is done; not as expected is a defect to fix
+   here; not made, the task is blocked, saying so. Never report a check you were not told the result of.
 4. Something the plan doesn't have (a new artifact, a changed signature, a data model change, a delete, a rewrite
    of an earlier change's test) is a **plan amendment**: add it to the plan, keeping the ids of the tasks already there, save the new version
    (`SaveChangeDocument plan`; a quick change: its `spec`) and ask for its approval (`RequestApproval`), as
    `/logic-fabric:plan` does. The Server puts the change back to that stage and takes no change to the module until
-   the owner approves; the tasks keep their states. Corrections inside a task's signature need none.
+   the owner approves; the tasks keep their states. Corrections inside a task's signature need none. A **quick
+   change** that comes to need more than two artifacts or a data model change isn't quick any more, and can't become a
+   full one: say so, and offer to give it up and open a full change in its place ("Giving a change up" in the
+   authoring skill), or to stay with what it can hold.
 5. When no task is open: `ValidateModule` (nothing reported) for each module the change edited - and, when the
    module is in a solution with others, `ValidateSolution` (`valid`, with no module left unvalidated) -, then
    a run of every suite (`RunTestSuites` with no names), which the Server records on the change as its latest run, with the tests that failed in it. Run it

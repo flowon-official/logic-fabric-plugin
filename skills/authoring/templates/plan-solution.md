@@ -45,39 +45,45 @@ first, and in each module the layers in the build order. Every task says in its 
 - [ ] T-01 Create module `<common>` (a logic module of `<solution>`)                 REQ-1
       Done when: `ListModules` lists it in `<solution>`
 
-- [ ] T-02 Create permission `<Name>` and add it to role `<Role>` in `<common>`       REQ-4
-      Used by: `<feature>` (T-08), `<experience>` (T-12)
+- [ ] T-02 Console: the approver of `<common>`                                       REQ-1
+      Who and where: <the user who builds this>, on the new module's page, Teams, Approvers, Add Members: <who approves
+      this change>. Only the module's creator can approve on it until then, and the change needs an approver of every module
+      Depends on: T-01
+      Done when: <who approves this change> is in the Approvers team <drop the task when they create the module themselves>
+
+- [ ] T-03 Create permission `<Name>` and add it to role `<Role>` in `<common>`       REQ-4
+      Used by: `<feature>` (T-09), `<experience>` (T-13)
       Done when: created, `ValidateArtifact` reports nothing
 
 ### <common>: Data
-- [ ] T-03 Create value set `<Name>` in `<common>`                                   REQ-1
+- [ ] T-04 Create value set `<Name>` in `<common>`                                   REQ-1
       Values: <value = label, ...>
-      Used by: `<feature>` (T-06)
+      Used by: `<feature>` (T-07)
 
-- [ ] T-04 Create entity `<Name>` in data model `<Model>` (<Relational, Documents or Graph>) of `<common>`   REQ-1
+- [ ] T-05 Create entity `<Name>` in data model `<Model>` (<Relational, Documents or Graph>) of `<common>`   REQ-1
       Properties: <name (Type, required), ...>; keys: <...>; lookups: <only to entities of `<Model>`>
-      Depends on: T-03
+      Depends on: T-04
       Done when: created, `ValidateArtifact` reports nothing
 
 ### <feature>: Dependencies and security
-- [ ] T-05 Add dependency on module `<common>` to `<feature>`                        REQ-2
+- [ ] T-06 Add dependency on module `<common>` to `<feature>`                        REQ-2
       Done when: `GetModuleDependencies` on `<feature>` lists it
 
 ### <feature>: Data
-- [ ] T-06 Create entity `<Name>` in data model `<Model>` (<Relational, Documents or Graph>) of `<feature>`   REQ-2
+- [ ] T-07 Create entity `<Name>` in data model `<Model>` (<Relational, Documents or Graph>) of `<feature>`   REQ-2
       Properties: <name (Type, required), ...; a value set of another module as `ValueSet:<common>:<Name>`>
       Keeps: <the key of a `<common>` record in a plain property: a lookup never leaves its model>
-      Depends on: T-03, T-05
+      Depends on: T-04, T-06
 
 ### <feature>: Logic
-- [ ] T-07 Create block `<Name>` (<Formula, DecisionTable, DecisionTree, Validation or ValidationSet>) in `<feature>`   REQ-3
+- [ ] T-08 Create block `<Name>` (<Formula, DecisionTable, DecisionTree, Validation or ValidationSet>) in `<feature>`   REQ-3
       Inputs:  <name (Type, required)>, ...
       Outputs: <name (Type)>, ...
-      Access: none, internal (called only by T-08 <flow>)
+      Access: none, internal (called only by T-09 <flow>)
       Tests: AC-3.1, AC-3.2; generated tests (`GenerateTests`)
       Done when: created, validates, its tests pass
 
-- [ ] T-08 Create flow `<Name>` in `<feature>`                                       REQ-4
+- [ ] T-09 Create flow `<Name>` in `<feature>`                                       REQ-4
       Inputs:  <name (Type, required)>, ... · Outputs: <...> · Errors: <CODE: message, ...>
       Uses: `<common>:<Flow>`, `Relational:<common>:<Model>:<common>:<Entity>`
       Access: entry point (<what calls it: API path, MCP tool, job, event handler, process, agent, page>)
@@ -87,61 +93,65 @@ first, and in each module the layers in the build order. Every task says in its 
       Done when: created with its steps, validates, its tests pass
 
 ### <feature>: Entry points
-- [ ] T-09 Create API path `<path>` with operation `<name>` (runs T-08) in `<feature>`   REQ-4
+- [ ] T-10 Create API path `<path>` with operation `<name>` (runs T-09) in `<feature>`   REQ-4
       Done when: created, `ValidateArtifact` reports nothing
 
 ### <experience>: Dependencies and security
-- [ ] T-10 Add dependency on module `<feature>` to `<experience>`                    REQ-5
+- [ ] T-11 Add dependency on module `<feature>` to `<experience>`                    REQ-5
       Done when: `GetModuleDependencies` on `<experience>` lists it
 
 <Access zones whenever the change needs users: a user exists only in an access zone, and signs in through it. A zone
 goes in a module that depends on everything it fronts.>
-- [ ] T-11 Create capability set `<Name>` and access zone `<Zone>` in `<experience>`   REQ-5
+- [ ] T-12 Create capability set `<Name>` and access zone `<Zone>` in `<experience>`   REQ-5
       Selects: <rules by module, kind (api, tool, agent, experience) and tags>
       Sign-in: <required, optional or none>, <standard or strong> · Callers: <people, applications>
       Done when: created, `ValidateArtifact` reports nothing
 
 ### <experience>: Experience
-- [ ] T-12 Create persona `<Name>`, view `<Name>` and journey `<Name>` in `<experience>`   REQ-5
-      Calls: `<feature>:<Flow>` (T-08)
+- [ ] T-13 Create persona `<Name>`, view `<Name>` and journey `<Name>` in `<experience>`   REQ-5
+      Calls: `<feature>:<Flow>` (T-09)
       Done when: created, `ValidateArtifact` reports nothing
 
-- [ ] T-13 Console: the personas' test users in access zone `<Zone>`, and the Run As right   REQ-5
+- [ ] T-14 Console: the personas' test users in access zone `<Zone>`, and the Run As right   REQ-5
       Who and where: <the owner or an administrator>, in the design environment's Users (workbench users: a name, the
       module's groups and roles; they never sign in, so no sign-in provider is needed): <persona: user, groups and roles>
-      Depends on: T-11, T-02
+      Depends on: T-12, T-03
       Done when: each persona's user exists in `<Zone>`, and the Run As right is granted
 
 ### <experience>: Pages
-- [ ] T-14 Create style sheet `<Theme>` and component `<Card>` in `<experience>`          REQ-5
+- [ ] T-15 Create style sheet `<Theme>` and component `<Card>` in `<experience>`          REQ-5
       Holds: <the tokens, breakpoints and classes; the component's properties and slots>
       Done when: created, `ValidateArtifact` reports nothing
 
-- [ ] T-15 Create page `<Orders>` at `</orders>` for persona `<Name>` in `<experience>`   REQ-5
+- [ ] T-16 Create page `<Orders>` at `</orders>` for persona `<Name>` in `<experience>`   REQ-5
       Shows: <its data sources, from `<feature>:<Query>` or `<feature>:<Flow>`> · Does: <its actions, running `<feature>:<Flow>`>
       Done when: built with the page tools, `GetPageProblems` reports nothing and no change left a warning
 
-- [ ] T-16 Create experience `<Portal>` in `<experience>`: its menu, start, sign-in and error pages   REQ-5
+- [ ] T-17 Create experience `<Portal>` in `<experience>`: its menu, start, sign-in and error pages   REQ-5
       Done when: created, `ValidateArtifact` reports nothing
 
 ### <experience>: Languages
-- [ ] T-17 Translate the texts of `<experience>` into `<language>`                       REQ-5
+- [ ] T-18 Translate the texts of `<experience>` into `<language>`                       REQ-5
       Done when: `GetTranslationLanguages` on `<experience>` shows `<language>` with no text untranslated or stale, status `Ready`
 
 <When the change says how results are judged: a metric nothing records yet is made in the logic module above, with the
 flow step that records it; leave both groups out otherwise.>
 ### <analytics>: Dependencies and security
-- [ ] T-18 Add dependency on module `<feature>` to `<analytics>`                     REQ-6
+- [ ] T-19 Add dependency on module `<feature>` to `<analytics>`                     REQ-6
       Done when: `GetModuleDependencies` on `<analytics>` lists it
 
 ### <analytics>: Outcomes
-- [ ] T-19 Create capability `<Name>`, outcome `<Name>` and dashboard `<Name>` in `<analytics>`   REQ-6
+- [ ] T-20 Create capability `<Name>`, outcome `<Name>` and dashboard `<Name>` in `<analytics>`   REQ-6
       Measures: <`<feature>:<Metric>`, its sum, average or records; or the runs, times or shares of an artifact; or one total over another>
       Better: <higher or lower> · Suggested target: <value, currency and, for a total, the period it is for>
       Done when: created, `ValidateModule` on `<analytics>` reports nothing
 
 ### Finish
-- [ ] T-20 Validate the solution and run every suite of each module edited
+- [ ] T-21 Check by hand what no test reaches (the table below)                         REQ-5
+      Who: <a person, in the design environment> · Depends on: T-17
+      Done when: each row of "Checked by hand" has its result in a note
+
+- [ ] T-22 Validate the solution and run every suite of each module edited
       Done when: `ValidateModule` reports nothing for `<common>`, `<feature>`, `<experience>` and `<analytics>`, `ValidateSolution`
       answers `valid` with no module left unvalidated, and a run of every suite passes in each of them
 
@@ -151,3 +161,11 @@ flow step that records it; leave both groups out otherwise.>
 | Module | Test | Proves | Makes | Calls | Expects | Stubs |
 |---|---|---|---|---|---|---|
 | <feature> | AC-3.1 <what it shows> | AC-3.1 | <the data it makes> | <the artifact it calls> | <the result it asserts> | <what it stubs, or none> |
+
+## Checked by hand
+<"None.", or one row for each acceptance criterion no test step can reach (a page, a journey, a user task completed, an
+outside call). A person checks it in the design environment and says what they saw.>
+
+| Module | Criterion | Why no test reaches it | Steps | Expect | Who |
+|---|---|---|---|---|---|
+| <experience> | AC-5.1 | <a page: a test step can't open one> | <what to open, as whom, and what to do> | <the concrete result> | <the owner, or a named person> |

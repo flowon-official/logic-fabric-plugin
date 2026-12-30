@@ -16,6 +16,7 @@
 | Requirement | Acceptance criterion | Evidence (suite / test, outputs, records) | Result |
 |---|---|---|---|
 | REQ-3 | AC-3.1 | <Suite> / AC-3.1 Gold order is approved: status Approved | passed |
+| REQ-5 | AC-5.1 | Checked by hand: <who, when, what they saw> | passed |
 
 ## Tests by module
 <A solution's change only: the latest run of every suite in each module it edited.>
@@ -24,9 +25,9 @@
 |---|---|---|
 
 ## Not run
-| Test | Why |
+| Test, or check by hand | Why |
 |---|---|
 
 ## Left open
 - <a review finding the owner accepted as a risk, Console work still to do, anything the owner should know before
-  publishing; or none>
+  publishing: another open change that already built in the same modules, by number and stage; or none>

@@ -463,6 +463,21 @@ test('the inventory writes its state into the folder\'s .logic-fabric/modernizat
   assert.equal(inventory(root).files.length, 7, 'its own state isn\'t inventoried');
 });
 
+test('a phase keeps its state apart from the others\', out of git, and none of it is inventoried', async () => {
+  const { save } = await import('../scripts/inventory.mjs');
+  const root = sample();
+  const phases = join(root, '.logic-fabric', 'modernization');
+
+  save(inventory(root, { areas: ['src'] }), join(phases, 'orders'));
+  save(inventory(root), join(phases, 'billing'));
+
+  const read = (phase) => JSON.parse(readFileSync(join(phases, phase, 'inventory.json'), 'utf8'));
+
+  assert.notEqual(read('orders').files.length, read('billing').files.length, 'one phase didn\'t write over the other');
+  assert.match(readFileSync(join(phases, '.gitignore'), 'utf8'), /^\*$/m);
+  assert.equal(inventory(root).files.length, 7, 'a phase\'s state isn\'t inventoried');
+});
+
 test('a reader\'s facts are checked - id, kind, what, citations at real lines - and bundled into files a change keeps', () => {
   const result = inventory(sample());
   const area = {

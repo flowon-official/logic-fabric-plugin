@@ -86,7 +86,10 @@ say so at the top of your report, with what it kept you from checking.
    each other up split across modules; an access zone or capability set placed where it can't select what it is
    meant to front; a new module the plan doesn't justify. Say for each where it belongs.
 7. **Test adequacy**: every acceptance criterion has a test whose name starts with its key and whose assertions
-   check the criterion's result, not only "no error"; the testing skill's cases per kind exist; tests are strict
+   check the criterion's result, not only "no error" - or, where no test step can reach it (the testing skill, "What a
+   test step can't do": a page, a journey, a user task, an outside call), a row of the plan's `## Checked by hand` and
+   a note on the change with who checked it and what they saw. A row there that a test could prove is a finding (major:
+   it needs its test); the testing skill's cases per kind exist; tests are strict
    about what they stub and clean up what they make; each access rule has an allowed and a refused caller, and a
    persona test that wasn't run is listed as not run; tests of earlier changes still exist and pass, or their removal
    is a line in the plan. In a solution's change, each module it edited has its tests in its own suite: what a
@@ -128,9 +131,11 @@ say so at the top of your report, with what it kept you from checking.
 
 ## Severity
 
-Blocker: contradicts the spec, can lose or expose data, or an acceptance criterion has no passing test. Major: a
-likely defect, missing error handling, a rule broken with real impact. Minor: naming, descriptions, clarity. Note:
-for later.
+Blocker: contradicts the spec, can lose or expose data, or an acceptance criterion a test can reach has no passing test,
+or one checked by hand didn't come out as expected. Not a blocker: a criterion no test step can reach whose check by hand
+hasn't been made or noted, and a persona's test that couldn't be run as that persona. Each is major and the owner's to
+decide (have it checked, or accept it unproven): say so in its fix. Major: a likely defect, missing error handling, a
+rule broken with real impact. Minor: naming, descriptions, clarity. Note: for later.
 
 ## Report
 

@@ -176,6 +176,14 @@ release, in a folder bound to a module with a design environment, against a Serv
 - **The module's switch** ("Require a change", on the Changes tab): on, an edit outside a change is refused
   (`ChangeRequired`) and the agent offers `start`; off, a small edit outside a change goes through.
 - **Taking a change up** in another client and by another person: `start` with no request finds it.
+- **Who decides**: in a solution's change whose plan creates a module, with an owner who isn't the builder, the build asks
+  for the owner in the new module's Approvers team, and the owner can then accept the change.
+- **Two homes**: in a folder that works on a solution, a change opened on one of its modules is found by `start` and
+  `status` in a new session; with that change active, a solution's build says so before it edits the module.
+- **Giving a change up**: asked to, the agent lists what was built, offers to take out what the change created, notes
+  what stays and gives the address; it cancels nothing itself.
+- **A modernization in phases**: the second `--areas` run keeps its own state under `.logic-fabric/modernization/`, and
+  its report carries what the first phase's review deferred.
 - **The document**: `document` writes `docs/<module>-requirements.md`, and Word and PDF, in a folder that is not a
   repository.
 
