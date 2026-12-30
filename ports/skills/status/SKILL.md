@@ -26,7 +26,9 @@ another server that reaches the same Logic Fabric Server.
      latest run, and which still have every suite to run (`tests.modules`, `toRun`);
    - what it created, changed and deleted, by kind (`artifactsByKind`);
    - **what is next** (`next`).
-   If it answers that you have no active change, say so and go on to step 2. The whole lists - every task, every
+   If it answers that you have no active change: in a solution's folder, your change may be on one of its modules.
+   `ListChanges` with each of them (step 2 shows them too), and when one names an active change, show that one, with its
+   module. With none anywhere, say so and go on to step 2. The whole lists - every task, every
    artifact by name, the latest notes - are `GetChange` without `summary`, `only` naming the one the user asks
    for. A Server that answers `tasks` and `artifacts` instead of their counts doesn't take `summary` yet: count
    them yourself.
@@ -35,10 +37,11 @@ another server that reaches the same Logic Fabric Server.
    for a decision, `GetChange` with its number gives its Console address. Closed changes are listed only when the
    user asks (`includeClosed`). A module's list also names your active change on its solution (`solutionChange`):
    say that your edits to the module belong to it. For a folder that works on a solution, its modules' own changes
-   are each module's (`ListChanges` with that module): list them when the user asks.
+   aren't in its list: `ListChanges` with each module, and show those open, each with its module.
 3. Offer to take the next step as a choice in your question tool, not a question in your reply ("Offer the next
-   step" in the authoring skill says how): the stage's command, taking another change up (`ResumeChange`), or, when
-   a decision waits, nothing but the address. Another Server or module is `/logic-fabric:server`.
+   step" in the authoring skill says how): the stage's command, taking another change up (`ResumeChange`), or, when a
+   decision waits, nothing but the address. To stop a change for good, "Giving a change up" in the authoring skill.
+   Another Server or module is `/logic-fabric:server`.
 
 The Changes tab of the module's page in the Console - of the solution's page, for a solution's changes - shows the
 same for every change, to everyone who may read the module.

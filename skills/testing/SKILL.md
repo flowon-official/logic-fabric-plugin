@@ -71,9 +71,15 @@ Knowledge base topic `17-tests` has the exact shape; `04-flows` the steps and `0
   id: a process is tested by starting it and reading back what it wrote (a `control:delay` first), its tasks by
   the flows behind them, and a process a test starts stays in the design environment. It can't make a File value,
   and nothing stubs a document extraction or counts a published event (assert the handler's effect). It can't
-  call an API path, an MCP tool, a job's schedule or a journey. Design no test the grammar can't write: say in the
-  plan's Tests section what is proved another way (the flow's own tests, the review, a run in the debugger or the
-  Console), and list it under "Not run" in the acceptance document.
+  call an API path, an MCP tool, a job's schedule or a journey. Design no test the grammar can't write: check it by
+  hand, as below.
+- **Checked by hand.** An acceptance criterion no test step can reach (a page, a journey, a user task completed, an API
+  path called from outside, a document extracted) is still proved: by a person, in the design environment (Studio's
+  preview, the Workbench, the debugger). The plan lists each under `## Checked by hand` - the criterion, why no test
+  reaches it, the steps, what to expect, who does it -, so the owner approves it with the plan, and a task checks them
+  before the last run. What **is** testable behind it (the page's flows and queries, the process's flows) is still
+  tested. The result is a note on the change, and the evidence in the acceptance; one not made goes under "Not run"
+  there. A criterion a test could prove is never put here.
 
 ## Writing and running
 
@@ -137,18 +143,18 @@ note, the review's `## Failing tests`) with the run made as the persona that pas
 | Decision tree | every leaf |
 | Validation, validation set | each message triggered once, plus one all-valid case |
 | Flow | the happy path, each condition and switch branch, each raised error, what it writes read back, each external call's failure (stubbed) |
-| Business process | a start that runs to its first wait or its end, read back from what it wrote; the flow behind each service task and each user task's outcome, by that flow's tests; the paths through its gateways, its timers and its tasks completed: by the review and a run in the Console, said as not run (a test step can't complete a task) |
+| Business process | a start that runs to its first wait or its end, read back from what it wrote; the flow behind each service task and each user task's outcome, by that flow's tests; the paths through its gateways, its timers and its tasks completed: checked by hand (a test step can't complete a task) |
 | Query, search query | rows that match and rows that don't, its precondition |
 | Event definition and handler | publishing produces the handler's effect |
 | Job | its flow run twice does the work once |
-| API operation, MCP tool | the flow or query behind it by its own tests; one call through the operation where a test step can make it |
+| API operation, MCP tool | the flow or query behind it by its own tests; one call through the operation where a test step can make it, else checked by hand |
 | External API, MCP server, agent | each operation used, stubbed: a success, an error answer, unreachable |
 | Logic agent | evaluation scenarios: a task per capability, each "never" rule tempted, limits on and over |
 | Execution policy | the condition true and false; an allowed and a refused caller (above) |
-| Access zone, capability set | a caller of the zone reaches what its sets expose and is refused what they don't: a persona suite run as a user of the zone; what a test step can't reach, by the review, said as not run |
+| Access zone, capability set | a caller of the zone reaches what its sets expose and is refused what they don't: a persona suite run as a user of the zone; what a test step can't reach, checked by hand |
 | Knowledge source | a search that finds what was put in, and one that finds nothing |
 | Document extractor | a sample document gives the fields expected (stubbed: the model's answer), and an unreadable one fails as declared |
-| Page, experience | the flows, queries and blocks behind them by their own tests; the page itself by the review and a run in the design environment, said as not run |
+| Page, experience | the flows, queries and blocks behind them by their own tests; the page itself checked by hand in the design environment, and by the review |
 | Business metric | the flow that records it runs through its record step (a test's run records nothing, but is refused what any run is: a missing currency, a value outside its list) |
 | Outcome, capability, dashboard | `ValidateModule` and the review: they run nothing and hold no figure a test could read |
 | Something moved to a common module | its tests moved with it to that module's suite; every module that used it still passes its own suites |

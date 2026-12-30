@@ -35,7 +35,8 @@ Follow the `logic-fabric:authoring` skill. The review of your active change, or 
 5. Every blocker or major finding is fixed, unless the owner chooses to accept it as a risk (ask them; it stays in
    the review as `accepted as a risk`, with their reason). To fix:
    1. `SetChangeStage build`, with a note that names the findings to fix. The module changes only in the build.
-   2. Fix each in its artifact, validate it and run its tests, as the build does, and add a note of the fix
+   2. Fix each in its artifact, validate it and run its tests, as the build does - in a solution's change,
+      with no active change of your own on that module (`/logic-fabric:build`, step 2) -, and add a note of the fix
       (`AddChangeNote`). A fix that needs what the plan doesn't have (a new artifact, a changed signature, a delete)
       is a plan amendment, approved like any other (`/logic-fabric:build`, step 4).
    3. Run every suite again (`RunTestSuites` with no names; in a solution's change, in each module a fix

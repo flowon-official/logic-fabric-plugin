@@ -20,3 +20,9 @@ module it edited.
 A run executes the module's logic in its design environment, on its real stores, and keeps what a test's cleanup
 doesn't remove. In a change, the Server takes a run in the build, review and acceptance stages
 (`[ChangeNotInBuild]` before that: there is nothing built to test yet). With no active change it runs at any time.
+
+**Your change is still at its spec or plan**, and the user wants the tests there already are run now: the run is
+possible outside the change. Say so and, on their yes: note the change's number and home; `LeaveChange` naming that home;
+run; then `ResumeChange` with the number and the same home, at once and also when the run fails. If the run is refused
+again, the module's edits now belong to your change on its solution: leave and resume that one the same way. Change
+nothing in between, and say that this run isn't recorded on the change.

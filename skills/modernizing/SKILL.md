@@ -33,7 +33,7 @@ never from inside the legacy folder.
 
 | Script | Does |
 |---|---|
-| `inventory.mjs <folder> [--areas <globs>] [--screens <folder>]` | Every file with its language, lines and outline (classes, methods, procedures, screen handlers with their line ranges), what was skipped and why (`.gitignore`, binary, generated, vendored, too large), the tables the DDL scripts create, the screenshots, the areas for the readers and an estimate. Writes `inventory.json` to the working state |
+| `inventory.mjs <folder> [--areas <globs>] [--screens <folder>] [--state <state>]` | Every file with its language, lines and outline (classes, methods, procedures, screen handlers with their line ranges), what was skipped and why (`.gitignore`, binary, generated, vendored, too large), the tables the DDL scripts create, the screenshots, the areas for the readers and an estimate. Writes `inventory.json` to the working state (`--state`: a phase's own) |
 | `report.mjs draft <state> --solution <name> --module <logic module> --agent <agent> --model <model> [--live <tables.json>]` | The report's first draft: its source, its inventory and a row per table and per value list a `CHECK` holds |
 | `report.mjs facts <state>` | Checks the readers' facts (ids, kinds, citations at lines that exist) and bundles them into `modernization-facts-<n>.json` to attach |
 | `report.mjs check <state>` | Checks the report: its five parts, each row's id, confidence and citations, every table and every screen named, and the experience's row when it proposes pages |
@@ -45,15 +45,22 @@ keeps `.logic-fabric/` out of git): `inventory.json`, `facts/A-nn.json` per area
 `live-tables.json`, `report.md`, `request.md`. It is the modernization's own notes before the change exists; once
 the change is open, the change is the record, and nothing of the change is kept in the folder.
 
-**Resuming.** When the working state is there already, say what it holds (the inventory's date and commit, the areas
-read, a report) and ask whether to go on from it or start again. Go on from it: read only the areas with no
+**A phase has a working state of its own**, `.logic-fabric/modernization/<phase>/` (the phase's name in lower case with
+dashes: `orders`): pass it, as an absolute path, to `inventory.mjs` as `--state` and to every `report.mjs` call as
+`<state>`. Area, fact and row ids start again at 1 in each (`A-01`, `F-01001`, `R-001`), so two phases in one state would
+mix one's facts into the other's report.
+
+**Resuming.** When a working state is there already - the whole application's, or a phase's -, say what each holds (the
+inventory's date and commit, its `--areas`, the areas read, a report) and ask whether to go on from it, start it again
+or start another phase. Never start another phase over one that is there. Go on from it: read only the areas with no
 `facts/A-nn.json`. If the folder's commit changed since the inventory, the inventory is made again and the areas
 whose files changed are read again.
 
-**A change already open.** When the solution already has an open `Modernize <application>` change (`ListChanges`), take
-it up as `start` does and go on from its stage - never open a second one. Its request is the report it was opened with:
-a newer report goes in as a new request version only while the change is in `spec` and its spec isn't saved yet, and
+**A change already open.** When the solution already has an open change of the same title - `Modernize <application>`, or
+`Modernize <application>: <phase>` for the same phase - (`ListChanges`), take it up as `start` does and go on from its
+stage: never open a second one for the same work. Its request is the report it was opened with: a newer report goes in as a new request version only while the change is in `spec` and its spec isn't saved yet, and
 after that as a note (`AddChangeNote`) the spec's next version answers. The attachments it holds are not sent again.
+An open change of **another** phase isn't this one: say it is there, and suggest finishing it first ("In phases").
 
 ## The steps
 
@@ -75,12 +82,35 @@ solution, normally with a logic module and an experience module.
 
 Run `inventory.mjs` on the folder (`--areas` and `--screens` as the user gave them). Show its summary: files read and
 skipped by reason, lines by language, tables, screens, the areas and the estimate. Then ask the user to confirm, as a
-choice: go on, or narrow it with `--areas` (folders or globs). **Above 300,000 lines** the summary says so: ask which
-part to modernize first. A large application is modernized **one area per change** (orders, then billing), each
-change with its own report, in the same solution.
+choice: go on, or narrow it with `--areas` (folders or globs). **Above 300,000 lines** the summary says so: the
+application is modernized in phases, and the user says which part comes first ("In phases", below).
 
 A file the inventory skipped is not read. A skip that hides something the application needs (a generated file the
 developer edits by hand, a vendored library of their own) is named under "Needs a person".
+
+#### In phases
+
+A large application, or one the user wants to move a part at a time, is modernized **one phase per change** (orders, then
+billing), each with its own folders (`--areas`), working state, report and change, in the same solution.
+
+1. **Before the first phase, agree the phases**: a name and the folders of each, from the inventory's areas, what the
+   others need first (the shared tables, the sign-in, the reference data) in the first. Every folder that was read is
+   in a phase, or named as left out with why. Ask the user to confirm the list. It goes in every phase's report, in its
+   `## Source` table: `| Phases | orders (this change), billing, reports; left out: archive |`.
+2. **Make the phase's own inventory**: `--areas` with its folders, `--state` with its own state and, when the
+   screenshots are in a folder of their own, `--screens` with only those of its screens. The whole application's
+   inventory stays where it was made, as the overview the phases were chosen from.
+3. **From the second phase on, read what the earlier ones left** before the mapping: `ListChanges` on the solution with
+   `includeClosed`; of each `Modernize <application>: ...` change that was accepted, its `request` (the phases) and its
+   `review` (`ReadChangeDocument` with its number): the `## Coverage` rows marked `deferred`. Leave out those a later
+   phase built. Each that remains is named with its change, as ids start again in each: `change 12, R-014`.
+   - One this phase's folders cover is a row of this report's mapping, naming where it comes from.
+   - The others go under `## Needs a person` as `Still deferred: change 12, R-014 <what>`, so the list is carried on.
+   What earlier phases built is in the solution already: a table they made an entity of is a row that **reuses** it.
+4. **One phase at a time.** Take the next one once the one before is accepted: phases build in the same modules, whose
+   draft they share, and the next reuses what the last built. If the user wants two at once, say what that costs.
+5. **The last phase leaves nothing deferred**: its spec settles every row still on the list, built or refused with why.
+   Say so when the last one is accepted, or name what is still open.
 
 ### 3. The schema
 
@@ -164,8 +194,8 @@ Then `report.mjs check`, and fix what it names, until it says the report is whol
    printed (a count, never a value) on the report's `Secrets scrubbed` line before `split`.
 2. Tell the user what will be sent: the request's size, the files to attach (facts, screenshots, the whole report when
    split) and the secrets scrubbed (the count the scrubber printed, never a value). Ask before opening the change.
-3. `OpenChange` naming the solution in `solution`, titled `Modernize <application>` (an area: `Modernize <application>:
-   <area>`), with `request.md` as its request.
+3. `OpenChange` naming the solution in `solution`, titled `Modernize <application>` (a phase: `Modernize <application>:
+   <phase>`), with `request.md` as its request.
 4. Attach each file with `AddChangeAttachment` and its upload command ("Files" in the `authoring` skill): the
    `modernization-facts-<n>.json`, each screenshot (not one that shows a secret), and `modernization-report.md` when
    the report was split. A file over 8 MB or of a type a change doesn't keep is named in the report instead.
@@ -178,4 +208,5 @@ Then `report.mjs check`, and fix what it names, until it says the report is whol
 The change goes on as any solution's change; the `authoring` skill, "A modernization change", says what each stage
 does with the report's rows: the spec names them, the plan has a task per row (and a test per converted rule, citing
 its legacy lines), the build makes the modules the plan names with `CreateModule`, and the review's coverage says of
-every row whether it was built, deferred with a reason, or refused.
+every row whether it was built, deferred with a reason, or refused. A row is deferred to a named phase or change,
+never to "later". When a phase is accepted, offer the next.

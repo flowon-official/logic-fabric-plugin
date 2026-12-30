@@ -77,7 +77,10 @@ your active change. What the user wants changed, if they said so: $ARGUMENTS
    - **A new module** gets a line of its own under `## Modules to create`, as the Server reads it -
      `Create module <name>: <reason>`, `Create experience module <name>: <reason>`,
      `Create analytics module <name>: <reason>` (one in a solution at most) - and a first task that creates
-     it (`CreateModule`). The Server refuses to create a module no line names.
+     it (`CreateModule`). The Server refuses to create a module no line names. Right after it comes a `Console:` task
+     that puts who approves this change into the new module's Approvers team: only its creator can decide on it until
+     then, and a solution's change needs an approver of every module. Leave it out only when the user who builds is also
+     who approves; say in the summary who that is.
    - **Every delete, rewrite and removed dependency names its module**, after the name and before the colon:
      `Delete <kind> <name> in <module>: <reason>`, `Change test <suite> / <test> in <module>: <reason>`,
      `Remove dependency <dependency> from <module>: <reason>`. A line without a module lets nothing go in a
@@ -91,7 +94,9 @@ your active change. What the user wants changed, if they said so: $ARGUMENTS
 5. Add the plan's `## Tests` table: one row per test of the change's suite, named by the acceptance criteria it
    proves, with the data it makes, what it calls, what it expects and its stubs; every case the testing skill's
    table asks for per kind; and for each entry point an allowed and a refused caller (the refused one as a persona
-   the spec names). A modernization change (its request is a conversion report): each task names the report's rows
+   the spec names). A criterion no test step can reach (a page, a journey, a user task completed) goes in the plan's
+   `## Checked by hand` table instead, with the task that has a person check it before the last run ("Checked by hand"
+   in the testing skill). A modernization change (its request is a conversion report): each task names the report's rows
    it builds (`R-012`), and each converted rule has a test whose description cites the legacy lines its expected
    values come from ("A modernization change" in the authoring skill).
 6. `SaveChangeDocument plan`, then `RequestApproval plan`. Tell the user in a few lines what the plan does (what

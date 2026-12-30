@@ -105,6 +105,10 @@ it.>
       Done when: `GetTranslationLanguages` shows `<language>` with no text untranslated or stale, status `Ready`
 
 ### Finish
+- [ ] T-19 Check by hand what no test reaches (the table below)                         REQ-5
+      Who: <a person, in the design environment> · Depends on: T-17
+      Done when: each row of "Checked by hand" has its result in a note
+
 - [ ] T-20 Validate the module and run every suite
       Done when: `ValidateModule` reports nothing (and `ValidateSolution` answers `valid`, for a module of a solution
       with other modules), and a run of every suite passes
@@ -113,3 +117,11 @@ it.>
 | Test | Proves | Makes | Calls | Expects | Stubs |
 |---|---|---|---|---|---|
 | AC-3.1 <what it shows> | AC-3.1 | <the data it makes> | <the artifact it calls> | <the result it asserts> | <what it stubs, or none> |
+
+## Checked by hand
+<"None.", or one row for each acceptance criterion no test step can reach (a page, a journey, a user task completed, an
+outside call). A person checks it in the design environment and says what they saw.>
+
+| Criterion | Why no test reaches it | Steps | Expect | Who |
+|---|---|---|---|---|
+| AC-5.1 | <a page: a test step can't open one> | <what to open, as whom, and what to do> | <the concrete result> | <the owner, or a named person> |

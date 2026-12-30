@@ -66,4 +66,5 @@ so: (the text the user gave after the skill's name)
 A **quick change** has no plan. Its spec ends with what a plan would hold, written as the plan template writes
 it: the task list (`- [ ] T-01 ...`), the `**Test suite:**` line, the deletions and rewritten tests
 (`Delete <kind> <name>: <reason>`, `Change test <suite> / <test>: <reason>`; in a solution's change each with its
-module, `Delete <kind> <name> in <module>: <reason>`) and the tests table. One approval covers it all.
+module, `Delete <kind> <name> in <module>: <reason>`), the tests table and what is checked by hand. One approval
+covers it all.

@@ -86,7 +86,7 @@ or none>
 Dependencies: <each dependency the change adds between modules, always from the module that uses to the one that is
 used; or none>
 
-<A quick change only (it has no plan): end the spec with the three sections below, written as the plan template
+<A quick change only (it has no plan): end the spec with the four sections below, written as the plan template
 writes them. Leave them, and this note, out of every other spec.>
 
 ## Tasks
@@ -101,3 +101,7 @@ None.
 ## Tests
 | Test | Proves | Makes | Calls | Expects | Stubs |
 |---|---|---|---|---|---|
+
+## Checked by hand
+| Criterion | Why no test reaches it | Steps | Expect | Who |
+|---|---|---|---|---|

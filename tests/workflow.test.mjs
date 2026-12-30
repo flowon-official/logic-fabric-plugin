@@ -34,7 +34,7 @@ const CHANGE_TOOLS = ['ListChanges', 'GetChange', 'ReadChangeDocument', 'ReadCha
 const REFUSALS = ['ChangeRequired', 'ChangeNotInBuild', 'ChangeClosed', 'ChangeAwaitingAcceptance', 'ChangeStage', 'ChangeDocumentMissing',
   'ChangeDocumentTooLarge', 'ChangeTasksOpen', 'ChangeTaskUnknown', 'DeleteNotListed', 'RewriteNotListed', 'ModuleNotListed', 'ChangeTestsNotRun',
   'ChangeTestsFailing', 'ChangeConflict', 'ChangeInvalid', 'ChangeNotFound',
-  'ChangeAttachmentTooLarge', 'ChangeAttachmentType', 'ChangeAttachmentKey', 'ChangeAttachmentNotFound', 'DocumentHoldsSecret',
+  'ChangeAttachmentTooLarge', 'ChangeAttachmentType', 'ChangeAttachmentKey', 'ChangeAttachmentNotFound', 'DocumentHoldsSecret', 'OpenChangeInDraft',
   'ChangeNothingToDecide', 'ChangeDecisionNeedsPerson'];
 
 // The authoring server lets a tool through in every stage when its name says it only reads (AuthoringToolCatalog).
@@ -387,4 +387,69 @@ test('the plugin starts nothing on the machine: its only scripts are the documen
 
     assert.doesNotMatch(text, /child_process|node:(net|http|https|dgram|tls|vm|worker_threads)|\bfetch\(|\beval\(|new Function\(|\bimport\(/, script);
   }
+});
+
+// The process around a change, where the text sent a user into a dead end: who can decide, a change of a module opened
+// in a solution's folder, an edit that goes to another change, one that is given up, and what a version takes along.
+test('the text names who can decide a change, and gives a new module its approver', () => {
+  const authoring = read('skills', 'authoring', 'SKILL.md');
+
+  // The Server takes a decision from who holds ApproveLogicModuleChanges, not from who may edit the module.
+  for (const { file, text } of WITH_README) {
+    assert.doesNotMatch(text, /in a browser,\s+who\s+may\s+edit\s+the\s+module|or\s+you\s+may\s+not\s+edit\s+the\s+module/, file);
+  }
+
+  assert.match(authoring, /Approvers\s+or Administrators team \(its page, Teams\), or a Tenant Administrator/);
+  assert.match(authoring, /\*\*A module just created has one approver, whoever created it\*\*/);
+  assert.match(read('commands', 'start.md'), /\*\*Say who will decide it/);
+  assert.match(read('commands', 'build.md'), /ask for the module's approver/);
+  assert.match(read('commands', 'plan.md'), /new module's Approvers team/);
+  assert.match(read('skills', 'authoring', 'templates', 'plan-solution.md'), /^- \[ \] T-02 Console: the approver of `<common>`/m);
+});
+
+test('a module\'s change is found from its solution\'s folder, and a solution\'s build never edits past it', () => {
+  for (const command of ['start', 'status']) {
+    assert.match(read('commands', `${command}.md`), /`ListChanges` with each/, `${command} lists the modules' own changes`);
+  }
+
+  assert.match(read('skills', 'authoring', 'SKILL.md'), /\*\*Which change a command works on\.\*\*/);
+  // LeaveChange naming a module with no change of its own leaves the solution's: it is called only on an active one.
+  assert.match(read('commands', 'build.md'), /With no `active`, don't call `LeaveChange`/);
+  assert.match(read('commands', 'review.md'), /no active change of your own on that module/);
+});
+
+test('a change can be given up, tests run before its build, and a version\'s other changes are named', () => {
+  assert.match(read('skills', 'authoring', 'SKILL.md'), /^### Giving a change up$/m);
+  assert.match(read('commands', 'test.md'), /`LeaveChange`[\s\S]*then `ResumeChange` with the number/);
+  assert.match(read('commands', 'accept.md'), /publishing takes the module's whole draft/);
+  assert.match(read('commands', 'accept.md'), /the Server refuses it \(`OpenChangeInDraft`/);
+  assert.match(read('commands', 'start.md'), /offer it as a choice in your question tool[\s\S]*`CreateSolution`/);
+
+  // The module's page offers no design environment once its solution has other modules.
+  for (const file of [['commands', 'start.md'], ['skills', 'authoring', 'SKILL.md'], ['README.md']]) {
+    assert.match(read(...file), /alone\s+in\s+(?:it|its\s+solution)/, file.join('/'));
+  }
+});
+
+test('a criterion no test can reach is checked by hand: planned, built, reviewed and accepted the same way', () => {
+  for (const template of ['plan', 'plan-solution', 'spec']) {
+    assert.match(read('skills', 'authoring', 'templates', `${template}.md`), /^## Checked by hand$/m, template);
+  }
+
+  assert.match(read('skills', 'testing', 'SKILL.md'), /\*\*Checked by hand\.\*\*/);
+  assert.match(read('commands', 'plan.md'), /`## Checked by hand`/);
+  assert.match(read('commands', 'build.md'), /\*\*checks by hand\*\*/);
+  assert.match(read('commands', 'accept.md'), /checked by hand/);
+  assert.match(read('agents', 'reviewer.md'), /Not a blocker: a criterion no test step can reach/);
+});
+
+test('a phase of a modernization has its own working state, and carries what earlier phases deferred', () => {
+  const skill = read('skills', 'modernizing', 'SKILL.md');
+
+  assert.match(skill, /\.logic-fabric\/modernization\/<phase>\//);
+  assert.match(skill, /`--state`/);
+  assert.match(skill, /^#### In phases$/m);
+  assert.match(skill, /`includeClosed`/);
+  assert.match(skill, /Still deferred: change 12, R-014/);
+  assert.match(skill, /An open change of \*\*another\*\* phase isn't this one/);
 });
